@@ -1,0 +1,33 @@
+{
+  "name": "RO 倖存者 · 戰力榜",
+  "short_name": "戰力榜",
+  "description": "HANS 伺服器每日更新的全服戰力榜 TOP 100，逐人配點、天賦、裝備、卡片",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0d11",
+  "theme_color": "#0a0d11",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./"
+}
