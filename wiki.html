@@ -153,6 +153,28 @@ img{display:block}
 .tag.dev{color:#0e1116;border-color:transparent;
   background:linear-gradient(180deg,#dcbc6a,#b99633);
   font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+/* 卡片按部位分组 */
+.cdgrp{margin-bottom:34px}
+.cdgrp-hd{
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:10px;
+  border-bottom:1px solid var(--line);
+}
+.cdgrp-hd>b{font-size:14px;font-weight:800;color:var(--gold);letter-spacing:1px}
+.cdgrp-hd>em{font-size:11px;color:var(--muted);font-style:normal}
+.cdgrp-hd>i{font-size:10.5px;color:#dcbc6a;font-style:normal;font-variant-numeric:tabular-nums}
+.cdgrp-more{
+  margin-left:auto;font-size:10.5px;padding:3px 10px;border-radius:3px;cursor:pointer;
+  background:transparent;border:1px solid var(--line2);color:var(--muted);
+}
+.cdgrp-more:hover{color:var(--gold);border-color:rgba(216,176,106,.5)}
+/* 侧栏「檢視」切换 */
+.cdgrp-toggle{display:flex;flex-direction:column;gap:4px}
+.cdgt{
+  text-align:left;font-size:11.5px;padding:6px 9px;border-radius:3px;cursor:pointer;
+  background:transparent;border:1px solid transparent;color:var(--muted);
+}
+.cdgt.on{background:rgba(216,176,106,.1);border-color:rgba(216,176,106,.35);color:var(--gold);font-weight:700}
+.cdgt:hover{color:var(--gold)}
 .more{grid-column:1/-1;text-align:center;padding:18px;font-size:12px;color:var(--faint)}
 .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--faint);font-size:13px;line-height:2}
 .empty b{display:block;color:var(--muted);font-size:15px;margin-bottom:4px;font-weight:500}
@@ -481,7 +503,7 @@ img{display:block}
   function tag(txt, c) { return '<span class="tag ' + (c || '') + '">' + esc(txt) + '<\/span>'; }
 
   /* ---------------- 状态 ---------------- */
-  var S = { t: 'cd', q: '', f: {}, n: 72 };
+  var S = { t: 'cd', q: '', f: {}, n: 72, cdGroup: true, cdExp: {} };
   var DEF = {
     cd: { sl: 'all', br: 'all' },
     it: { sl: 'all', jb: 'all' },
@@ -552,6 +574,12 @@ img{display:block}
         ['br', 'all', '全部', D.cd.length], ['br', 'normal', '普通', nb],
         ['br', 'mini', '小BOSS', nm], ['br', 'mvp', 'MVP', nv], ['br', 'raid', '副本限定', nr]
       ]) + '<\/div>';
+      /* 分组查看：按部位分组，每组内按 GS 分数排序 */
+      h += '<div class="sgrp"><h4>檢視<\/h4>' +
+        '<div class="cdgrp-toggle">' +
+        '<button class="cdgt' + (S.cdGroup ? ' on' : '') + '" data-cdgroup="1">按部位分組 · GS 排序<\/button>' +
+        '<button class="cdgt' + (!S.cdGroup ? ' on' : '') + '" data-cdgroup="0">攤平列表<\/button>' +
+        '<\/div><\/div>';
     } else if (S.t === 'it') {
       var c2 = countBy('it', 'sl');
       h += '<div class="sgrp"><h4>部位<\/h4>' + slotOpts(c2, D.it.length) + '<\/div>';
@@ -779,12 +807,76 @@ img{display:block}
     var box = el('body');
     if (S.q) { box.innerHTML = renderSearch(); return; }
     if (S.t === 'bal') { box.innerHTML = renderBal(); return; }
+
+    // 卡片可按「部位分组 + 每组内按 GS 分数排序」显示
+    if (S.t === 'cd' && S.f.sl === 'all' && S.cdGroup) {
+      box.innerHTML = renderCardGrouped();
+      return;
+    }
+
     var arr = list();
     var head = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '<\/em><\/h2>' +
       '<p>' + (arr.length > S.n ? '已顯示 ' + S.n + ' / ' + arr.length : '共 ' + arr.length + ' 筆') + '<\/p><\/div>';
     var items = arr.slice(0, S.n).map(function (x) { return cell(S.t, x); });
     var more = arr.length > S.n ? '<div class="more" id="more">向下滾動載入更多…<\/div>' : '';
     box.innerHTML = head + '<div class="grid">' + (items.join('') || emptyBox()) + more + '<\/div>';
+  }
+
+  /* 卡片：按部位分组，每组内按 GS 分数从高到低排序。
+     每组只显示前 GROUP_N 张，点「展开全部」看完整列表。 */
+  var GROUP_N = 12;
+  function renderCardGrouped() {
+    var arr = list();
+    var bySlot = {};
+    arr.forEach(function (x) {
+      var k = x.sl || 'other';
+      (bySlot[k] = bySlot[k] || []).push(x);
+    });
+    // 部位顺序沿用左栏 SLOT_ORDER，未列出的排后面
+    var order = SLOT_ORDER.concat(['accessory', 'headgear']);
+    var keys = Object.keys(bySlot).filter(function (k) { return bySlot[k].length; });
+    keys.sort(function (a, b) {
+      var ia = order.indexOf(a), ib = order.indexOf(b);
+      if (ia < 0) ia = 99;
+      if (ib < 0) ib = 99;
+      if (ia !== ib) return ia - ib;
+      return bySlot[b].length - bySlot[a].length;
+    });
+
+    // 组内按 GS 分数降序；同分按 id 升序（稳定）
+    keys.forEach(function (k) {
+      bySlot[k].sort(function (a, b) {
+        var va = cardDev(a, 'swordsman'), vb = cardDev(b, 'swordsman');
+        if (va === null) va = -1;
+        if (vb === null) vb = -1;
+        if (vb !== va) return vb - va;
+        return a.i - b.i;
+      });
+    });
+
+    var h = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '<\/em><\/h2>' +
+      '<p>按部位分组 · 组内按 GS 分数排序<\/p><\/div>';
+
+    var expanded = S.cdExp || {};
+    keys.forEach(function (k) {
+      var grp = bySlot[k];
+      var open = !!expanded[k];
+      var show = open ? grp : grp.slice(0, GROUP_N);
+      var top = cardDev(grp[0], 'swordsman');
+      h += '<div class="cdgrp">' +
+        '<div class="cdgrp-hd">' +
+        '<b>' + esc(SLOT[k] || k) + '<\/b>' +
+        '<em>' + grp.length + ' 张<\/em>' +
+        (top !== null ? '<i>最高 +' + num(top) + ' GS<\/i>' : '') +
+        (grp.length > GROUP_N
+          ? '<button class="cdgrp-more" data-grp="' + esc(k) + '">' +
+            (open ? '收起' : '展开全部 ' + grp.length + ' 张') + '<\/button>'
+          : '') +
+        '<\/div><div class="grid">' +
+        show.map(function (x) { return cell('cd', x); }).join('') +
+        '<\/div><\/div>';
+    });
+    return h || emptyBox();
   }
   function emptyBox() {
     return '<div class="empty"><b>沒有符合條件的資料<\/b>換個篩選或關鍵字試試<\/div>';
@@ -1202,8 +1294,24 @@ img{display:block}
 
   /* ---------------- 事件 ---------------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-tab],[data-f],[data-go],[data-lap],[data-clap],[data-tn]');
+    var t = e.target.closest('[data-tab],[data-f],[data-go],[data-lap],[data-clap],[data-tn],[data-cdgroup],[data-grp]');
     if (!t) return;
+    /* 卡片：切换「按部位分组」/「摊平列表」 */
+    if (t.hasAttribute('data-cdgroup')) {
+      S.cdGroup = t.getAttribute('data-cdgroup') === '1';
+      S.cdExp = {};
+      renderSide(); renderBody();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    /* 卡片分组：展开 / 收起某一部位的全部卡片 */
+    if (t.hasAttribute('data-grp')) {
+      var gk = t.getAttribute('data-grp');
+      S.cdExp = S.cdExp || {};
+      S.cdExp[gk] = !S.cdExp[gk];
+      renderBody();
+      return;
+    }
     if (t.hasAttribute('data-tab')) {
       S.t = t.getAttribute('data-tab'); S.q = ''; el('q').value = ''; el('srch').classList.remove('on');
       resetF(); renderTabs(); renderSide(); renderBody(); window.scrollTo({ top: 0, behavior: 'instant' });
