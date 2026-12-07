@@ -758,7 +758,16 @@ img{display:block}
     var mn = null;
     for (var k2 in x) { var v = Number(k2); if (mn === null || v < mn) mn = v; }
     return mn;
-  }  /* 卡片本身的 GS 貢獻分（fanwiki ?mode=gs 抓取值，一周目基準）。
+  }  /* 六周目 GS 分數（排序與「最高 GS」用）。
+     查不到時退回一周目 dev，避免出現 null 打亂排序。 */
+  function cardDev6(c, job) {
+    if (c.dev6 && c.dev6.length === 6) {
+      var v = pickGs(c.dev6[5], job);
+      if (v !== null) return v;
+    }
+    return cardDev(c, job);
+  }
+  /* 卡片本身的 GS 貢獻分（fanwiki ?mode=gs 抓取值，一周目基準）。
      dev 可能是一个数字（全職業同分），或 {分值: [職業...]}（按職業系區分）。 */
   function cardDev(c, job) {
     var d = c.dev;
@@ -775,6 +784,15 @@ img{display:block}
   }
   /* 卡片 GS 徽章：金色實底，與「掉落門檻」的灰藍色明顯區分 */
   /* GS 徽章：跟随当前选中的周目（cardLap）。
+     一到六周目用 dev6 实测值；查不到时退回一周目 dev。 */
+  /* 列表页用的徽标：固定显示六周目（与排序依据一致）。
+     详情页用 devTag()，跟随用户选中的周目。 */
+  function devTag6(c) {
+    var v = cardDev6(c, 'swordsman');
+    if (v === null) return '';
+    return tag('+' + num(v) + ' GS', 'dev');
+  }
+  /* 详情页徽标：跟随当前选中的周目（cardLap）。
      一到六周目用 dev6 实测值；查不到时退回一周目 dev。 */
   function devTag(c) {
     var lap = cardLap || 1;
@@ -817,7 +835,7 @@ img{display:block}
       return '<button class="cell" ' + go + '><span class="th v-' + x.br + '">' + ph(CG[x.sl] || '卡') + '<\/span>' +
         '<span class="tx"><span class="nm"><b>' + esc(x.n) + '<\/b><\/span>' +
         '<span class="sub">' + esc(x.b[0] || '無附加效果') + '<\/span>' +
-        '<span class="mt">' + tag(x.jn) + devTag(x) + gsTag(x) + (x.br !== 'normal' ? tag(BR[x.br], x.br === 'mvp' ? 'r' : 'g') : '') +
+        '<span class="mt">' + tag(x.jn) + devTag6(x) + gsTag(x) + (x.br !== 'normal' ? tag(BR[x.br], x.br === 'mvp' ? 'r' : 'g') : '') +
         (x.src.some(function (s) { return s[0] === 'raid'; }) ? tag('副本', 'b') : '') + '<\/span><\/span><\/button>';
     }
     if (kind === 'it') {
@@ -905,10 +923,10 @@ img{display:block}
       return bySlot[b].length - bySlot[a].length;
     });
 
-    // 组内按 GS 分数降序；同分按 id 升序（稳定）
+    // 组内按六周目 GS 分数降序；同分按 id 升序（稳定）
     keys.forEach(function (k) {
       bySlot[k].sort(function (a, b) {
-        var va = cardDev(a, 'swordsman'), vb = cardDev(b, 'swordsman');
+        var va = cardDev6(a, 'swordsman'), vb = cardDev6(b, 'swordsman');
         if (va === null) va = -1;
         if (vb === null) vb = -1;
         if (vb !== va) return vb - va;
@@ -917,14 +935,14 @@ img{display:block}
     });
 
     var h = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '<\/em><\/h2>' +
-      '<p>按部位分组 · 组内按 GS 分数排序<\/p><\/div>';
+      '<p>按部位分组 · 组内按六周目 GS 排序<\/p><\/div>';
 
     var expanded = S.cdExp || {};
     keys.forEach(function (k) {
       var grp = bySlot[k];
       var open = !!expanded[k];
       var show = open ? grp : grp.slice(0, GROUP_N);
-      var top = cardDev(grp[0], 'swordsman');
+      var top = cardDev6(grp[0], 'swordsman');
       h += '<div class="cdgrp">' +
         '<div class="cdgrp-hd">' +
         '<b>' + esc(SLOT[k] || k) + '<\/b>' +
