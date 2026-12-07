@@ -578,7 +578,11 @@ img{display:block}
   /* ---------------- 侧栏筛选 ---------------- */
   function opts(list) {
     return list.map(function (o) {
-      return '<button class="si' + (S.f[o[0]] === o[1] ? ' on' : '') + '" data-f="' + o[0] + '" data-v="' + o[1] + '">' +
+      /* cardLv 存在 S.cardLv（不是 S.f），其余筛选项存在 S.f */
+      var cur = (o[0] === 'cardLv')
+        ? String(S.cardLv || 6)
+        : S.f[o[0]];
+      return '<button class="si' + (cur === String(o[1]) ? ' on' : '') + '" data-f="' + o[0] + '" data-v="' + o[1] + '">' +
         '<b>' + esc(o[2]) + '<\/b>' + (o[3] != null ? '<span>' + o[3] + '<\/span>' : '') + '<\/button>';
     }).join('');
   }
@@ -621,6 +625,22 @@ img{display:block}
         '<button class="cdgt' + (S.cdGroup ? ' on' : '') + '" data-cdgroup="1">按部位分組 · GS 排序<\/button>' +
         '<button class="cdgt' + (!S.cdGroup ? ' on' : '') + '" data-cdgroup="0">攤平列表<\/button>' +
         '<\/div><\/div>';
+      /* 檔位：切換後列表顯示該檔位的卡（地獄/副本+N 是同一張卡的難度變體） */
+      var curLv = S.cardLv || 6;
+      h += '<div class="sgrp"><h4>檔位<\/h4>' + opts([
+        ['cardLv', '6', '六周目', D.cd.length],
+        ['cardLv', '31', '惡夢', D.cd.length],
+        ['cardLv', '32', '地獄', D.cd.length],
+        ['cardLv', '33', '地獄Ⅱ', D.cd.length],
+        ['cardLv', '34', '地獄Ⅲ', D.cd.length],
+        ['cardLv', '35', '地獄Ⅳ', D.cd.length],
+        ['cardLv', '41', '副本 +1', D.cd.length],
+        ['cardLv', '45', '副本 +5', D.cd.length]
+      ]) + '<\/div>';
+      if (curLv >= 31) {
+        h += '<p class="hint">地獄／副本+N 是同一張卡的難度變體（不是新卡），' +
+          'GS 由六周目按官方倍率外推，可能有 ±3~5% 誤差。<\/p>';
+      }
     } else if (S.t === 'it') {
       var c2 = countBy('it', 'sl');
       h += '<div class="sgrp"><h4>部位<\/h4>' + slotOpts(c2, D.it.length) + '<\/div>';
@@ -764,7 +784,32 @@ img{display:block}
     var mn = null;
     for (var k2 in x) { var v = Number(k2); if (mn === null || v < mn) mn = v; }
     return mn;
-  }  /* 六周目 GS 分數（排序與「最高 GS」用）。
+  }  /* 目前选的档位（S.cardLv）：1-6 用 dev6 实测，31-45 用 high 推算 */
+  function curLv() {
+    var lv = S && S.cardLv ? Number(S.cardLv) : 6;
+    return (lv >= 1 && lv <= 6) || (lv >= 31 && lv <= 45) ? lv : 6;
+  }
+  /* 按档位取 GS：1-6 用 dev6，31-45 用 high，查不到退回六周目 */
+  function cardGsAt(c, job, lv) {
+    lv = lv || curLv();
+    if (lv >= 31 && c.high) {
+      var h = c.high[String(lv)];
+      if (h) return h;
+    }
+    if (lv >= 1 && lv <= 6 && c.dev6 && c.dev6.length === 6) {
+      var v = pickGs(c.dev6[lv - 1], job);
+      if (v !== null) return v;
+    }
+    return cardDev6(c, job);
+  }
+  /* 档位后缀名 */
+  function lvLabel(lv) {
+    if (lv >= 1 && lv <= 6 && D.lr && D.lr.labels) return D.lr.labels[lv - 1];
+    var HIGH = { 31: '・惡夢', 32: '・地獄', 33: '・地獄Ⅱ', 34: '・地獄Ⅲ', 35: '・地獄Ⅳ',
+                 41: '・副本+1', 42: '・副本+2', 43: '・副本+3', 44: '・副本+4', 45: '・副本+5' };
+    return HIGH[lv] || (lv + ' 檔');
+  }
+  /* 六周目 GS 分數（排序與「最高 GS」用）。
      查不到時退回一周目 dev，避免出現 null 打亂排序。 */
   function cardDev6(c, job) {
     if (c.dev6 && c.dev6.length === 6) {
@@ -791,12 +836,13 @@ img{display:block}
   /* 卡片 GS 徽章：金色實底，與「掉落門檻」的灰藍色明顯區分 */
   /* GS 徽章：跟随当前选中的周目（cardLap）。
      一到六周目用 dev6 实测值；查不到时退回一周目 dev。 */
-  /* 列表页用的徽标：固定显示六周目（与排序依据一致）。
-     详情页用 devTag()，跟随用户选中的周目。 */
+  /* 列表页用的徽标：显示当前选定档位的 GS（默认六周目）与排序依据一致。 */
   function devTag6(c) {
-    var v = cardDev6(c, 'swordsman');
+    var lv = curLv();
+    var v = cardGsAt(c, 'swordsman', lv);
     if (v === null) return '';
-    return tag('+' + num(v) + ' GS', 'dev');
+    var sfx = (lv >= 31) ? lvLabel(lv) : '';
+    return tag('+' + num(v) + ' GS' + sfx, 'dev');
   }
   /* 详情页徽标：跟随当前选中的周目（cardLap）。
      一到六周目用 dev6 实测值；查不到时退回一周目 dev。 */
@@ -905,7 +951,7 @@ img{display:block}
     // 卡片（未分组 / 已选单一部位）：一律按六周目 GS 降序，同分按 id
     if (S.t === 'cd') {
       arr = arr.slice().sort(function (a, b) {
-        var va = cardDev6(a, 'swordsman'), vb = cardDev6(b, 'swordsman');
+        var va = cardGsAt(a, 'swordsman', curLv()), vb = cardGsAt(b, 'swordsman', curLv());
         if (va === null) va = -1;
         if (vb === null) vb = -1;
         if (vb !== va) return vb - va;
@@ -913,7 +959,7 @@ img{display:block}
       });
     }
 
-    var sortNote = (S.t === 'cd') ? ' · 按六周目 GS 排序' : '';
+    var sortNote = (S.t === 'cd') ? (' · 按' + lvLabel(curLv()) + ' GS 排序') : '';
     var head = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '<\/em><\/h2>' +
       '<p>' + (arr.length > S.n ? '已顯示 ' + S.n + ' / ' + arr.length : '共 ' + arr.length + ' 筆') +
       sortNote + '<\/p><\/div>';
@@ -946,7 +992,7 @@ img{display:block}
     // 组内按六周目 GS 分数降序；同分按 id 升序（稳定）
     keys.forEach(function (k) {
       bySlot[k].sort(function (a, b) {
-        var va = cardDev6(a, 'swordsman'), vb = cardDev6(b, 'swordsman');
+        var va = cardGsAt(a, 'swordsman', curLv()), vb = cardGsAt(b, 'swordsman', curLv());
         if (va === null) va = -1;
         if (vb === null) vb = -1;
         if (vb !== va) return vb - va;
@@ -955,14 +1001,14 @@ img{display:block}
     });
 
     var h = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '<\/em><\/h2>' +
-      '<p>按部位分组 · 组内按六周目 GS 排序<\/p><\/div>';
+      '<p>按部位分组 · 组内按' + lvLabel(curLv()) + ' GS 排序<\/p><\/div>';
 
     var expanded = S.cdExp || {};
     keys.forEach(function (k) {
       var grp = bySlot[k];
       var open = !!expanded[k];
       var show = open ? grp : grp.slice(0, GROUP_N);
-      var top = cardDev6(grp[0], 'swordsman');
+      var top = cardGsAt(grp[0], 'swordsman', curLv());
       h += '<div class="cdgrp">' +
         '<div class="cdgrp-hd">' +
         '<b>' + esc(SLOT[k] || k) + '<\/b>' +
@@ -1450,7 +1496,12 @@ img{display:block}
       return;
     }
     if (t.hasAttribute('data-f')) {
-      S.f[t.getAttribute('data-f')] = t.getAttribute('data-v');
+      var fk = t.getAttribute('data-f'), fv = t.getAttribute('data-v');
+      if (fk === 'cardLv') {
+        S.cardLv = Number(fv) || 6;
+        S.n = 72; renderSide(); renderBody(); return;
+      }
+      S.f[fk] = fv;
       S.n = 72; renderSide(); renderBody(); return;
     }
     if (t.hasAttribute('data-clap')) {
