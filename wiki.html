@@ -499,8 +499,8 @@ img{display:block}
     if (!path) return '';
     return '<img src="' + CDN + esc(path) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">';
   }
-  function ph(txt) { return '<span class="ph">' + esc(txt) + '<\/span>'; }
-  function tag(txt, c) { return '<span class="tag ' + (c || '') + '">' + esc(txt) + '<\/span>'; }
+  function ph(txt) { return '<span class="ph">' + esc(txt) + '</span>'; }
+  function tag(txt, c) { return '<span class="tag ' + (c || '') + '">' + esc(txt) + '</span>'; }
 
   /* ---------------- 状态 ---------------- */
   var S = { t: 'cd', q: '', f: {}, n: 72, cdGroup: true, cdExp: {} };
@@ -530,7 +530,7 @@ img{display:block}
   function renderTabs() {
     el('tabs').innerHTML = TABS.map(function (t) {
       return '<button class="tab' + (S.t === t[0] && !S.q ? ' on' : '') + '" data-tab="' + t[0] + '">' +
-        t[1] + '<i>' + t[2] + '<\/i><\/button>';
+        t[1] + '<i>' + t[2] + '</i></button>';
     }).join('');
   }
 
@@ -538,7 +538,7 @@ img{display:block}
   function opts(list) {
     return list.map(function (o) {
       return '<button class="si' + (S.f[o[0]] === o[1] ? ' on' : '') + '" data-f="' + o[0] + '" data-v="' + o[1] + '">' +
-        '<b>' + esc(o[2]) + '<\/b>' + (o[3] != null ? '<span>' + o[3] + '<\/span>' : '') + '<\/button>';
+        '<b>' + esc(o[2]) + '</b>' + (o[3] != null ? '<span>' + o[3] + '</span>' : '') + '</button>';
     }).join('');
   }
   function countBy(kind, key) {
@@ -559,59 +559,59 @@ img{display:block}
   }
   function renderSide() {
     if (S.q) {
-      el('side').innerHTML = '<div class="sgrp"><h4>搜尋<\/h4>' + opts([['x', 'all', '全部結果', '']]) + '<\/div>';
+      el('side').innerHTML = '<div class="sgrp"><h4>搜尋</h4>' + opts([['x', 'all', '全部結果', '']]) + '</div>';
       return;
     }
     var h = '';
     if (S.t === 'cd') {
       var c1 = countBy('cd', 'sl');
-      h += '<div class="sgrp"><h4>部位<\/h4>' + slotOpts(c1, D.cd.length) + '<\/div>';
+      h += '<div class="sgrp"><h4>部位</h4>' + slotOpts(c1, D.cd.length) + '</div>';
       var nb = D.cd.filter(function (x) { return x.br === 'normal'; }).length;
       var nm = D.cd.filter(function (x) { return x.br === 'mini'; }).length;
       var nv = D.cd.filter(function (x) { return x.br === 'mvp'; }).length;
       var nr = D.cd.filter(function (x) { return x.src.some(function (s) { return s[0] === 'raid'; }); }).length;
-      h += '<div class="sgrp"><h4>類型<\/h4>' + opts([
+      h += '<div class="sgrp"><h4>類型</h4>' + opts([
         ['br', 'all', '全部', D.cd.length], ['br', 'normal', '普通', nb],
         ['br', 'mini', '小BOSS', nm], ['br', 'mvp', 'MVP', nv], ['br', 'raid', '副本限定', nr]
-      ]) + '<\/div>';
+      ]) + '</div>';
       /* 分组查看：按部位分组，每组内按 GS 分数排序 */
-      h += '<div class="sgrp"><h4>檢視<\/h4>' +
+      h += '<div class="sgrp"><h4>檢視</h4>' +
         '<div class="cdgrp-toggle">' +
-        '<button class="cdgt' + (S.cdGroup ? ' on' : '') + '" data-cdgroup="1">按部位分組 · GS 排序<\/button>' +
-        '<button class="cdgt' + (!S.cdGroup ? ' on' : '') + '" data-cdgroup="0">攤平列表<\/button>' +
-        '<\/div><\/div>';
+        '<button class="cdgt' + (S.cdGroup ? ' on' : '') + '" data-cdgroup="1">按部位分組 · GS 排序</button>' +
+        '<button class="cdgt' + (!S.cdGroup ? ' on' : '') + '" data-cdgroup="0">攤平列表</button>' +
+        '</div></div>';
     } else if (S.t === 'it') {
       var c2 = countBy('it', 'sl');
-      h += '<div class="sgrp"><h4>部位<\/h4>' + slotOpts(c2, D.it.length) + '<\/div>';
+      h += '<div class="sgrp"><h4>部位</h4>' + slotOpts(c2, D.it.length) + '</div>';
       var jc = {};
       D.it.forEach(function (x) {
         if (!x.j || !x.j.length) { jc.common = (jc.common || 0) + 1; return; }
         if (x.j.length > 2) { jc.multi = (jc.multi || 0) + 1; return; }
         x.j.forEach(function (j) { jc[j] = (jc[j] || 0) + 1; });
       });
-      h += '<div class="sgrp"><h4>職業<\/h4>' + opts([['jb', 'all', '全部', D.it.length], ['jb', 'common', '通用', jc.common || 0]].concat(
-        Object.keys(JOB1).map(function (j) { return ['jb', j, JOB1[j], jc[j] || 0]; }))) + '<\/div>';
+      h += '<div class="sgrp"><h4>職業</h4>' + opts([['jb', 'all', '全部', D.it.length], ['jb', 'common', '通用', jc.common || 0]].concat(
+        Object.keys(JOB1).map(function (j) { return ['jb', j, JOB1[j], jc[j] || 0]; }))) + '</div>';
     } else if (S.t === 'sg') {
       var ch = [1, 2, 3];
-      h += '<div class="sgrp"><h4>章節<\/h4>' + opts([['ch', 'all', '全部', D.sg.length]].concat(
+      h += '<div class="sgrp"><h4>章節</h4>' + opts([['ch', 'all', '全部', D.sg.length]].concat(
         ch.map(function (c) {
           return ['ch', String(c), '第 ' + c + ' 章', D.sg.filter(function (s) { return s.ch === c; }).length];
-        }))) + '<\/div>';
+        }))) + '</div>';
     } else if (S.t === 'mn') {
       var nb2 = D.mn.filter(function (m) { return m.b; }).length;
-      h += '<div class="sgrp"><h4>類型<\/h4>' + opts([
+      h += '<div class="sgrp"><h4>類型</h4>' + opts([
         ['b', 'all', '全部', D.mn.length], ['b', 'boss', 'BOSS', nb2], ['b', 'normal', '普通', D.mn.length - nb2]
-      ]) + '<\/div>';
-      h += '<div class="sgrp"><h4>地圖<\/h4>' + opts([['sg', 'all', '全部', D.sg.length]].concat(
-        D.sg.map(function (s) { return ['sg', s.i, s.n, null]; }))) + '<\/div>';
+      ]) + '</div>';
+      h += '<div class="sgrp"><h4>地圖</h4>' + opts([['sg', 'all', '全部', D.sg.length]].concat(
+        D.sg.map(function (s) { return ['sg', s.i, s.n, null]; }))) + '</div>';
     } else if (S.t === 'jb') {
-      h += '<div class="sgrp"><h4>轉職<\/h4>' + opts([['r', 'all', '全部', D.jb.length]].concat(
-        [1, 2, 3].map(function (r) { return ['r', String(r), RANK[r], D.jb.filter(function (j) { return j.r === r; }).length]; }))) + '<\/div>';
+      h += '<div class="sgrp"><h4>轉職</h4>' + opts([['r', 'all', '全部', D.jb.length]].concat(
+        [1, 2, 3].map(function (r) { return ['r', String(r), RANK[r], D.jb.filter(function (j) { return j.r === r; }).length]; }))) + '</div>';
     } else if (S.t === 'sk') {
       var tc = {};
       D.sk.forEach(function (s) { tc[s.ty || 'other'] = (tc[s.ty || 'other'] || 0) + 1; });
-      h += '<div class="sgrp"><h4>類型<\/h4>' + opts([['ty', 'all', '全部', D.sk.length]].concat(
-        Object.keys(TY).map(function (k) { return ['ty', k, TY[k], tc[k] || 0]; }))) + '<\/div>';
+      h += '<div class="sgrp"><h4>類型</h4>' + opts([['ty', 'all', '全部', D.sk.length]].concat(
+        Object.keys(TY).map(function (k) { return ['ty', k, TY[k], tc[k] || 0]; }))) + '</div>';
       var sc = {};
       D.jb.forEach(function (j) {
         var r = j.r === 1 ? j.i : null;
@@ -619,14 +619,14 @@ img{display:block}
       });
       var seen = {};
       D.jb.forEach(function (j) { seen[j.sk[0]] = 1; });
-      h += '<div class="sgrp"><h4>職業<\/h4>' + opts([['jb', 'all', '全部', D.sk.length]].concat(
+      h += '<div class="sgrp"><h4>職業</h4>' + opts([['jb', 'all', '全部', D.sk.length]].concat(
         Object.keys(JOB1).map(function (j) {
           var n = 0;
           D.jb.filter(function (x) { return x.i === j || x.bs === j || (x.bs && IJB[x.bs] && IJB[x.bs].bs === j); })
             .forEach(function (x) { n += x.sk.length; });
           return ['jb', j, JOB1[j], n || 0];
-        }))) + '<\/div>';
-      h += '<p class="hint">技能共 ' + D.sk.length + ' 個，含基礎與進階；天賦在「職業」頁。<\/p>';
+        }))) + '</div>';
+      h += '<p class="hint">技能共 ' + D.sk.length + ' 個，含基礎與進階；天賦在「職業」頁。</p>';
     }
     el('side').innerHTML = h;
   }
@@ -699,10 +699,10 @@ img{display:block}
     var rows = '';
     for (var i = 0; i < x.lt.length; i++) {
       if (x.lt[i] == null) continue;
-      rows += '<div class="rw"><span class="no">' + (i + 1) + '周<\/span>' +
-        '<span class="nm2"><b>' + D.lr.labels[i] + '<\/b>' +
-        '<span style="color:var(--faint);font-size:11.5px">' + (x.gs[i] ? 'GS ≥ ' + num(x.gs[i]) : '無門檻') + '<\/span><\/span>' +
-        '<span class="rt">T' + x.lt[i] + '<\/span><span class="ar"><\/span><\/div>';
+      rows += '<div class="rw"><span class="no">' + (i + 1) + '周</span>' +
+        '<span class="nm2"><b>' + D.lr.labels[i] + '</b>' +
+        '<span style="color:var(--faint);font-size:11.5px">' + (x.gs[i] ? 'GS ≥ ' + num(x.gs[i]) : '無門檻') + '</span></span>' +
+        '<span class="rt">T' + x.lt[i] + '</span><span class="ar"></span></div>';
     }
     return rows;
   }
@@ -752,11 +752,11 @@ img{display:block}
   function cell(kind, x) {
     var go = 'data-go="' + kind + ':' + x.i + '"';
     if (kind === 'cd') {
-      return '<button class="cell" ' + go + '><span class="th v-' + x.br + '">' + ph(CG[x.sl] || '卡') + '<\/span>' +
-        '<span class="tx"><span class="nm"><b>' + esc(x.n) + '<\/b><\/span>' +
-        '<span class="sub">' + esc(x.b[0] || '無附加效果') + '<\/span>' +
+      return '<button class="cell" ' + go + '><span class="th v-' + x.br + '">' + ph(CG[x.sl] || '卡') + '</span>' +
+        '<span class="tx"><span class="nm"><b>' + esc(x.n) + '</b></span>' +
+        '<span class="sub">' + esc(x.b[0] || '無附加效果') + '</span>' +
         '<span class="mt">' + tag(x.jn) + devTag(x) + gsTag(x) + (x.br !== 'normal' ? tag(BR[x.br], x.br === 'mvp' ? 'r' : 'g') : '') +
-        (x.src.some(function (s) { return s[0] === 'raid'; }) ? tag('副本', 'b') : '') + '<\/span><\/span><\/button>';
+        (x.src.some(function (s) { return s[0] === 'raid'; }) ? tag('副本', 'b') : '') + '</span></span></button>';
     }
     if (kind === 'it') {
       /* 基础数值摘要（取主值：武器看攻击/魔攻，其余看防御） */
@@ -766,40 +766,40 @@ img{display:block}
         else if (x.bs.matk) bsv = '魔攻 ' + num(x.bs.matk);
         else if (x.bs.def) bsv = '防禦 ' + num(x.bs.def);
       }
-      return '<button class="cell" ' + go + '><span class="th">' + ph(SLOT[x.sl] ? SLOT[x.sl].charAt(0) : '裝') + img(x.ic) + '<\/span>' +
-        '<span class="tx"><span class="nm"><b>' + esc(x.n) + '<\/b><i>#' + x.i + '<\/i><\/span>' +
-        '<span class="sub">' + esc(x.b[0] || (bsv || '無附加效果')) + '<\/span>' +
-        '<span class="mt">' + tag(x.jn) + (bsv ? '<span class="gstat">' + esc(bsv) + '<\/span>' : '') +
-        (x.j && x.j.length ? tag(x.j.length > 2 ? '多職業' : JOB1[x.j[0]] || x.j[0], 't') : tag('通用', 'g')) + '<\/span><\/span><\/button>';
+      return '<button class="cell" ' + go + '><span class="th">' + ph(SLOT[x.sl] ? SLOT[x.sl].charAt(0) : '裝') + img(x.ic) + '</span>' +
+        '<span class="tx"><span class="nm"><b>' + esc(x.n) + '</b><i>#' + x.i + '</i></span>' +
+        '<span class="sub">' + esc(x.b[0] || (bsv || '無附加效果')) + '</span>' +
+        '<span class="mt">' + tag(x.jn) + (bsv ? '<span class="gstat">' + esc(bsv) + '</span>' : '') +
+        (x.j && x.j.length ? tag(x.j.length > 2 ? '多職業' : JOB1[x.j[0]] || x.j[0], 't') : tag('通用', 'g')) + '</span></span></button>';
     }
     if (kind === 'sg') {
       return '<button class="cell stg" ' + go + '><span class="th"><span class="ch">T' + x.tier +
-        '<s>' + (x.ch === 3 && x.tier === 8 ? '活動' : '第' + x.ch + '章') + '<\/s><\/span><\/span>' +
-        '<span class="tx"><span class="nm"><b>' + esc(x.n) + '<\/b><\/span>' +
-        '<span class="sub">Lv ' + esc(x.lv) + ' · ' + lapSpan(x) + '<\/span>' +
+        '<s>' + (x.ch === 3 && x.tier === 8 ? '活動' : '第' + x.ch + '章') + '</s></span></span>' +
+        '<span class="tx"><span class="nm"><b>' + esc(x.n) + '</b></span>' +
+        '<span class="sub">Lv ' + esc(x.lv) + ' · ' + lapSpan(x) + '</span>' +
         '<span class="mt">' + (!x.open && !x.se && !x.st ? tag('未開放', 'r') : '') +
         (x.se ? tag('節日限定', 'g') : '') + (x.st ? tag('劇情圖', 'b') : '') +
-        tag((x.nm.length + x.bm.length) + ' 隻怪') + '<\/span><\/span><\/button>';
+        tag((x.nm.length + x.bm.length) + ' 隻怪') + '</span></span></button>';
     }
     if (kind === 'mn') {
       var st = x.st.map(function (s) { return ISG[s] ? ISG[s].n : s; });
-      return '<button class="cell" ' + go + '><span class="th">' + ph(x.n.charAt(0)) + '<\/span>' +
-        '<span class="tx"><span class="nm"><b>' + esc(x.n) + '<\/b>' + (x.b ? tag('BOSS', 'r') : '') + '<\/span>' +
-        '<span class="sub">' + esc(st.slice(0, 3).join('、') || '未收錄出沒地圖') + (st.length > 3 ? ' 等 ' + st.length + ' 張圖' : '') + '<\/span>' +
-        '<span class="mt">' + tag('掉落卡 ' + (MNC[x.i] || []).length) + tag('掉落裝 ' + (MNI[x.i] || []).length) + '<\/span><\/span><\/button>';
+      return '<button class="cell" ' + go + '><span class="th">' + ph(x.n.charAt(0)) + '</span>' +
+        '<span class="tx"><span class="nm"><b>' + esc(x.n) + '</b>' + (x.b ? tag('BOSS', 'r') : '') + '</span>' +
+        '<span class="sub">' + esc(st.slice(0, 3).join('、') || '未收錄出沒地圖') + (st.length > 3 ? ' 等 ' + st.length + ' 張圖' : '') + '</span>' +
+        '<span class="mt">' + tag('掉落卡 ' + (MNC[x.i] || []).length) + tag('掉落裝 ' + (MNI[x.i] || []).length) + '</span></span></button>';
     }
     if (kind === 'jb') {
-      return '<button class="cell" ' + go + '><span class="th">' + ph(x.n.charAt(0)) + '<\/span>' +
-        '<span class="tx"><span class="nm"><b>' + esc(x.n) + '<\/b><\/span>' +
-        '<span class="sub">' + esc((x.d || '').slice(0, 46)) + '<\/span>' +
+      return '<button class="cell" ' + go + '><span class="th">' + ph(x.n.charAt(0)) + '</span>' +
+        '<span class="tx"><span class="nm"><b>' + esc(x.n) + '</b></span>' +
+        '<span class="sub">' + esc((x.d || '').slice(0, 46)) + '</span>' +
         '<span class="mt">' + tag(RANK[x.r], x.r === 3 ? 'g' : '') + tag(x.sk.length + ' 技能') +
-        (x.dev ? tag('開發中', 'b') : '') + '<\/span><\/span><\/button>';
+        (x.dev ? tag('開發中', 'b') : '') + '</span></span></button>';
     }
-    return '<button class="cell" ' + go + '><span class="th">' + ph(x.n.charAt(0)) + img(x.ic ? 'icons/' + x.ic + '.png' : null) + '<\/span>' +
-      '<span class="tx"><span class="nm"><b>' + esc(x.n) + '<\/b><\/span>' +
-      '<span class="sub">' + esc((x.d || '').slice(0, 52)) + '<\/span>' +
+    return '<button class="cell" ' + go + '><span class="th">' + ph(x.n.charAt(0)) + img(x.ic ? 'icons/' + x.ic + '.png' : null) + '</span>' +
+      '<span class="tx"><span class="nm"><b>' + esc(x.n) + '</b></span>' +
+      '<span class="sub">' + esc((x.d || '').slice(0, 52)) + '</span>' +
       '<span class="mt">' + tag(x.ty ? TY[x.ty] : '其他') + (x.cd != null ? tag('CD ' + x.cd + 's') : '') +
-      tag((SKJOB[x.i] || []).length + ' 職業') + '<\/span><\/span><\/button>';
+      tag((SKJOB[x.i] || []).length + ' 職業') + '</span></span></button>';
   }
 
   /* ---------------- 主体渲染 ---------------- */
@@ -815,11 +815,11 @@ img{display:block}
     }
 
     var arr = list();
-    var head = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '<\/em><\/h2>' +
-      '<p>' + (arr.length > S.n ? '已顯示 ' + S.n + ' / ' + arr.length : '共 ' + arr.length + ' 筆') + '<\/p><\/div>';
+    var head = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '</em></h2>' +
+      '<p>' + (arr.length > S.n ? '已顯示 ' + S.n + ' / ' + arr.length : '共 ' + arr.length + ' 筆') + '</p></div>';
     var items = arr.slice(0, S.n).map(function (x) { return cell(S.t, x); });
-    var more = arr.length > S.n ? '<div class="more" id="more">向下滾動載入更多…<\/div>' : '';
-    box.innerHTML = head + '<div class="grid">' + (items.join('') || emptyBox()) + more + '<\/div>';
+    var more = arr.length > S.n ? '<div class="more" id="more">向下滾動載入更多…</div>' : '';
+    box.innerHTML = head + '<div class="grid">' + (items.join('') || emptyBox()) + more + '</div>';
   }
 
   /* 卡片：按部位分组，每组内按 GS 分数从高到低排序。
@@ -854,8 +854,8 @@ img{display:block}
       });
     });
 
-    var h = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '<\/em><\/h2>' +
-      '<p>按部位分组 · 组内按 GS 分数排序<\/p><\/div>';
+    var h = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '</em></h2>' +
+      '<p>按部位分组 · 组内按 GS 分数排序</p></div>';
 
     var expanded = S.cdExp || {};
     keys.forEach(function (k) {
@@ -865,50 +865,50 @@ img{display:block}
       var top = cardDev(grp[0], 'swordsman');
       h += '<div class="cdgrp">' +
         '<div class="cdgrp-hd">' +
-        '<b>' + esc(SLOT[k] || k) + '<\/b>' +
-        '<em>' + grp.length + ' 张<\/em>' +
-        (top !== null ? '<i>最高 +' + num(top) + ' GS<\/i>' : '') +
+        '<b>' + esc(SLOT[k] || k) + '</b>' +
+        '<em>' + grp.length + ' 张</em>' +
+        (top !== null ? '<i>最高 +' + num(top) + ' GS</i>' : '') +
         (grp.length > GROUP_N
           ? '<button class="cdgrp-more" data-grp="' + esc(k) + '">' +
-            (open ? '收起' : '展开全部 ' + grp.length + ' 张') + '<\/button>'
+            (open ? '收起' : '展开全部 ' + grp.length + ' 张') + '</button>'
           : '') +
-        '<\/div><div class="grid">' +
+        '</div><div class="grid">' +
         show.map(function (x) { return cell('cd', x); }).join('') +
-        '<\/div><\/div>';
+        '</div></div>';
     });
     return h || emptyBox();
   }
   function emptyBox() {
-    return '<div class="empty"><b>沒有符合條件的資料<\/b>換個篩選或關鍵字試試<\/div>';
+    return '<div class="empty"><b>沒有符合條件的資料</b>換個篩選或關鍵字試試</div>';
   }
 
 
   /* ---------------- 版本更新日志 ---------------- */
   function renderBal() {
     var meta = D.meta || {};
-    var h = '<div class="toolbar"><h2>版本<em>' + BAL.length + '<\/em><\/h2>' +
-      '<p>' + esc(meta.ver || '') + ' · 同步於 ' + esc(meta.syncedAt || '') + '<\/p><\/div>';
+    var h = '<div class="toolbar"><h2>版本<em>' + BAL.length + '</em></h2>' +
+      '<p>' + esc(meta.ver || '') + ' · 同步於 ' + esc(meta.syncedAt || '') + '</p></div>';
     if (!BAL.length) {
-      return h + '<div class="empty"><b>沒有版本記錄<\/b>請先執行 merge_fanwiki.py<\/div>';
+      return h + '<div class="empty"><b>沒有版本記錄</b>請先執行 merge_fanwiki.py</div>';
     }
     h += '<div class="bal-list">';
     BAL.forEach(function (r, i) {
       var open = i < 2 ? ' open' : '';
       h += '<div class="bal-item' + (i === 0 ? ' bal-latest' : '') + '">' +
         '<div class="bal-hd">' +
-        '<b class="bal-ver">v' + esc(r.version || '') + '<\/b>' +
-        '<span class="bal-date">' + esc(r.date || '') + '<\/span>' +
-        '<span class="bal-title">' + esc(r.title || '') + '<\/span>' +
-        '<\/div>';
+        '<b class="bal-ver">v' + esc(r.version || '') + '</b>' +
+        '<span class="bal-date">' + esc(r.date || '') + '</span>' +
+        '<span class="bal-title">' + esc(r.title || '') + '</span>' +
+        '</div>';
       var notes = r.notes || [];
       if (notes.length) {
         h += '<ul class="bal-notes">' +
-          notes.map(function (n) { return '<li>' + esc(n) + '<\/li>'; }).join('') +
-          '<\/ul>';
+          notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') +
+          '</ul>';
       }
-      h += '<\/div>';
+      h += '</div>';
     });
-    h += '<\/div>';
+    h += '</div>';
     return h;
   }
 
@@ -916,16 +916,16 @@ img{display:block}
     var q = S.q, hits = {};
     var groups = [['cd', D.cd], ['it', D.it], ['sg', D.sg], ['mn', D.mn], ['jb', D.jb], ['sk', D.sk]];
     var total = 0;
-    var h = '<div class="toolbar"><h2>搜尋<em>' + esc(q) + '<\/em><\/h2><p><\/p><\/div>';
+    var h = '<div class="toolbar"><h2>搜尋<em>' + esc(q) + '</em></h2><p></p></div>';
     groups.forEach(function (g) {
       var r = g[1].filter(matchQ);
       total += r.length;
       if (!r.length) return;
       hits[g[0]] = r.length;
-      h += '<div class="sgrp2"><h3>' + KIND[g[0]] + '<em>' + r.length + ' 筆<\/em><\/h3><div class="grid">' +
-        r.slice(0, 6).map(function (x) { return cell(g[0], x); }).join('') + '<\/div><\/div>';
+      h += '<div class="sgrp2"><h3>' + KIND[g[0]] + '<em>' + r.length + ' 筆</em></h3><div class="grid">' +
+        r.slice(0, 6).map(function (x) { return cell(g[0], x); }).join('') + '</div></div>';
     });
-    if (!total) return h + '<div class="empty"><b>找不到「' + esc(q) + '」<\/b>試試卡名、怪物名或裝備名的一部分<\/div>';
+    if (!total) return h + '<div class="empty"><b>找不到「' + esc(q) + '」</b>試試卡名、怪物名或裝備名的一部分</div>';
     return h;
   }
 
@@ -963,9 +963,9 @@ img{display:block}
   }
 
   function head(kind, name, en, art, badges, extra) {
-    return '<div class="dh"><div class="art lg">' + (art || ph(name.charAt(0))) + '<\/div><div class="info">' +
-      '<h3>' + esc(name) + '<\/h3>' + (en ? '<div class="en">' + esc(en) + '<\/div>' : '') +
-      '<div class="mt">' + (badges || '') + '<\/div>' + (extra || '') + '<\/div><\/div>';
+    return '<div class="dh"><div class="art lg">' + (art || ph(name.charAt(0))) + '</div><div class="info">' +
+      '<h3>' + esc(name) + '</h3>' + (en ? '<div class="en">' + esc(en) + '</div>' : '') +
+      '<div class="mt">' + (badges || '') + '</div>' + (extra || '') + '</div></div>';
   }
 
   function stageStatus(s) {
@@ -1000,14 +1000,14 @@ img{display:block}
     var lr = D.lr;
     var laps = [1, 2, 3, 4, 5, 6];
     var mul = lr.mult[Math.min(cardLap, 6) - 1] || 1;
-    h += '<div class="sec"><h4>效果 <u>按周目縮放<\/u><\/h4><div class="lapbar">' +
+    h += '<div class="sec"><h4>效果 <u>按周目縮放</u></h4><div class="lapbar">' +
       laps.map(function (n) {
-        return '<button class="lap' + (cardLap === n ? ' on' : '') + '" data-clap="' + n + '">' + lr.labels[n - 1] + '<\/button>';
-      }).join('') + '<\/div><div class="blist">' +
+        return '<button class="lap' + (cardLap === n ? ' on' : '') + '" data-clap="' + n + '">' + lr.labels[n - 1] + '</button>';
+      }).join('') + '</div><div class="blist">' +
       (c.b.length ? c.b.map(function (t) {
-        return '<div class="brow"><span class="dot">·<\/span><span>' + esc(scale(t, mul)) + '<\/span>' +
-          (mul !== 1 ? '<em>×' + mul + '<\/em>' : '') + '<\/div>';
-      }).join('') : '<div class="brow"><span>此卡無附加效果<\/span><\/div>') + '<\/div><\/div>';
+        return '<div class="brow"><span class="dot">·</span><span>' + esc(scale(t, mul)) + '</span>' +
+          (mul !== 1 ? '<em>×' + mul + '</em>' : '') + '</div>';
+      }).join('') : '<div class="brow"><span>此卡無附加效果</span></div>') + '</div></div>';
 
     // 卡片 GS 貢獻分：一周目實測值 + 各周目推算（官方 MK 倍率）
     var dv = cardDev(c, 'swordsman');
@@ -1016,9 +1016,9 @@ img{display:block}
       var gsRows = [];
       for (var li = 0; li < 6; li++) {
         var gv = Math.round(dv * MK[li]);
-        gsRows.push('<div class="rw"><span class="no">' + (li + 1) + '周<\/span>' +
-          '<span class="nm2"><b>' + D.lr.labels[li] + '<\/b><\/span>' +
-          '<span class="rt">+' + num(gv) + ' GS<\/span><span class="ar"><\/span><\/div>');
+        gsRows.push('<div class="rw"><span class="no">' + (li + 1) + '周</span>' +
+          '<span class="nm2"><b>' + D.lr.labels[li] + '</b></span>' +
+          '<span class="rt">+' + num(gv) + ' GS</span><span class="ar"></span></div>');
       }
       var devNote = '';
       if (typeof c.dev === 'object' && c.dev) {
@@ -1029,10 +1029,10 @@ img{display:block}
         }
         if (pairs.length > 1) devNote = ' —— 不同職業系分數不同：' + pairs.join('；');
       }
-      h += '<div class="sec"><h4>GS 貢獻分 <u>一周目基準<\/u><\/h4>' +
-        '<div class="rows">' + gsRows.join('') + '<\/div>' +
+      h += '<div class="sec"><h4>GS 貢獻分 <u>一周目基準</u></h4>' +
+        '<div class="rows">' + gsRows.join('') + '</div>' +
         '<div class="note">一周目為 fanwiki 實測值，其餘周目按官方倍率 ' + MK.join(' / ') +
-        ' 推算（六周目之後為 ・改⁵+N，倍率依卡片分級）' + esc(devNote) + '。<\/div><\/div>';
+        ' 推算（六周目之後為 ・改⁵+N，倍率依卡片分級）' + esc(devNote) + '。</div></div>';
     }
 
     // 掉落
@@ -1040,38 +1040,38 @@ img{display:block}
     c.src.forEach(function (s) {
       if (s[0] === 'raid') {
         var boss = s[1] && IMON[s[1]] ? IMON[s[1]].n : (c.ms && IMON[c.ms] ? IMON[c.ms].n : '');
-        rows.push('<div class="brow"><span class="dot">·<\/span><span>團隊副本' +
-          (boss ? ' · BOSS <b>' + esc(boss) + '<\/b>' : '') + '<\/span><\/div>');
+        rows.push('<div class="brow"><span class="dot">·</span><span>團隊副本' +
+          (boss ? ' · BOSS <b>' + esc(boss) + '</b>' : '') + '</span></div>');
         return;
       }
       s[2].forEach(function (r) {
         var st = ISG[r[0]];
         if (!st) return;
         var mn = s[1] && IMON[s[1]] ? IMON[s[1]].n : '';
-        rows.push('<button class="rw" data-go="sg:' + st.i + '"><span class="no">' + (r[1] ? 'BOSS' : '—') + '<\/span>' +
-          '<span class="nm2"><b>' + esc(st.n) + '<\/b>' + (mn ? '<span style="color:var(--faint);font-size:11.5px">' + esc(mn) + '<\/span>' : '') + '<\/span>' +
+        rows.push('<button class="rw" data-go="sg:' + st.i + '"><span class="no">' + (r[1] ? 'BOSS' : '—') + '</span>' +
+          '<span class="nm2"><b>' + esc(st.n) + '</b>' + (mn ? '<span style="color:var(--faint);font-size:11.5px">' + esc(mn) + '</span>' : '') + '</span>' +
           '<span class="rt">T' + st.lt[0] + '–' + st.lt[5] +
-          (st.gs && st.gs[r[1]] != null ? ' · GS ' + num(st.gs[r[1]]) : '') + '<\/span><span class="ar">›<\/span><\/button>');
+          (st.gs && st.gs[r[1]] != null ? ' · GS ' + num(st.gs[r[1]]) : '') + '</span><span class="ar">›</span></button>');
       });
     });
-    h += '<div class="sec"><h4>掉落來源 <u>' + (isRaid ? '副本' : rows.length + ' 處') + '<\/u><\/h4><div class="rows">' +
-      (rows.join('') || '<div class="brow"><span>未收錄<\/span><\/div>') + '<\/div><\/div>';
+    h += '<div class="sec"><h4>掉落來源 <u>' + (isRaid ? '副本' : rows.length + ' 處') + '</u></h4><div class="rows">' +
+      (rows.join('') || '<div class="brow"><span>未收錄</span></div>') + '</div></div>';
 
     if (c.ms && IMON[c.ms]) {
       var m = IMON[c.ms];
-      h += '<div class="sec"><h4>對應怪物<\/h4><div class="rows">' +
-        '<button class="rw" data-go="mn:' + m.i + '"><span class="no">' + (m.b ? 'BOSS' : '—') + '<\/span>' +
-        '<span class="nm2"><b>' + esc(m.n) + '<\/b><span style="color:var(--faint);font-size:11.5px">出沒 ' + m.st.length + ' 張圖<\/span><\/span>' +
-        '<span class="rt">' + (m.b ? 'BOSS' : '普通') + '<\/span><span class="ar">›<\/span><\/button><\/div><\/div>';
+      h += '<div class="sec"><h4>對應怪物</h4><div class="rows">' +
+        '<button class="rw" data-go="mn:' + m.i + '"><span class="no">' + (m.b ? 'BOSS' : '—') + '</span>' +
+        '<span class="nm2"><b>' + esc(m.n) + '</b><span style="color:var(--faint);font-size:11.5px">出沒 ' + m.st.length + ' 張圖</span></span>' +
+        '<span class="rt">' + (m.b ? 'BOSS' : '普通') + '</span><span class="ar">›</span></button></div></div>';
     }
     var same = D.cd.filter(function (x) { return x.sl === c.sl && x.i !== c.i; }).slice(0, 4);
     if (same.length) {
-      h += '<div class="sec"><h4>同部位卡片 <u>' + esc(c.jn) + '<\/u><\/h4><div class="grid">' +
-        same.map(function (x) { return cell('cd', x); }).join('') + '<\/div><\/div>';
+      h += '<div class="sec"><h4>同部位卡片 <u>' + esc(c.jn) + '</u></h4><div class="grid">' +
+        same.map(function (x) { return cell('cd', x); }).join('') + '</div></div>';
     }
-    if (isRaid) h += '<div class="note">此卡為 <b>副本限定<\/b>，一般地圖不掉落。副本版本效果 ×' + (lr.mult[6] || 4.2) + '，獨立分檔，不計周目。<\/div>';
+    if (isRaid) h += '<div class="note">此卡為 <b>副本限定</b>，一般地圖不掉落。副本版本效果 ×' + (lr.mult[6] || 4.2) + '，獨立分檔，不計周目。</div>';
     h += '<div class="note">周目倍率：一至六周目 ' + lr.mult.join(' / ') + '；六周目之後以同名卡合成「・改⁵+N」，倍率依卡片分級（官方 V0.18.3 起）。<br>' +
-      '資料來源：' + esc(D.meta.ver || '') + ' · ' + D.meta.gen + '<\/div>';
+      '資料來源：' + esc(D.meta.ver || '') + ' · ' + D.meta.gen + '</div>';
     return h;
   }
 
@@ -1083,9 +1083,9 @@ img{display:block}
       tag(x.jn) + (x.j && x.j.length ? x.j.map(function (j) { return tag(JOB1[j] || j, 't'); }).join('') : tag('通用', 'g')) +
       (x.g ? tag(x.g === 'm' ? '男性' : '女性', 'b') : ''));
 
-    h += '<div class="sec"><h4>效果<\/h4><div class="blist">' +
-      (x.b.length ? x.b.map(function (t) { return '<div class="brow"><span class="dot">·<\/span><span>' + esc(t) + '<\/span><\/div>'; }).join('')
-        : '<div class="brow"><span style="color:var(--faint)">無附加效果<\/span><\/div>') + '<\/div><\/div>';
+    h += '<div class="sec"><h4>效果</h4><div class="blist">' +
+      (x.b.length ? x.b.map(function (t) { return '<div class="brow"><span class="dot">·</span><span>' + esc(t) + '</span></div>'; }).join('')
+        : '<div class="brow"><span style="color:var(--faint)">無附加效果</span></div>') + '</div></div>';
 
     /* 基礎數值（fanwiki baseStats：atk / matk / def / wlv / elv）
        之前 merge_fanwiki.py 漏搬這個欄位，裝備詳情看不到任何數值。 */
@@ -1097,75 +1097,75 @@ img{display:block}
       if (bs.wlv) kvp.push(['武器等級', bs.wlv]);
       if (bs.elv) kvp.push(['裝備等級', bs.elv]);
       if (kvp.length) {
-        h += '<div class="sec"><h4>基礎數值<\/h4><div class="blist">' +
+        h += '<div class="sec"><h4>基礎數值</h4><div class="blist">' +
           kvp.map(function (p) {
-            return '<div class="brow"><span class="dot">·<\/span><span>' +
-              esc(p[0]) + ' <b>' + num(p[1]) + '<\/b><\/span><\/div>';
-          }).join('') + '<\/div><\/div>';
+            return '<div class="brow"><span class="dot">·</span><span>' +
+              esc(p[0]) + ' <b>' + num(p[1]) + '</b></span></div>';
+          }).join('') + '</div></div>';
       }
     }
 
     var rows = [];
     x.src.forEach(function (s) {
-      if (s[0] === 'starter') { rows.push('<div class="brow"><span class="dot">·<\/span><span>角色初始裝備<\/span><\/div>'); return; }
+      if (s[0] === 'starter') { rows.push('<div class="brow"><span class="dot">·</span><span>角色初始裝備</span></div>'); return; }
       s[2].forEach(function (r) {
         var st = ISG[r[0]]; if (!st) return;
         var mn = s[1] && IMON[s[1]] ? IMON[s[1]].n : '';
-        rows.push('<button class="rw" data-go="sg:' + st.i + '"><span class="no">' + (r[1] ? 'BOSS' : '—') + '<\/span>' +
-          '<span class="nm2"><b>' + esc(st.n) + '<\/b>' + (mn ? '<span style="color:var(--faint);font-size:11.5px">' + esc(mn) + '<\/span>' : '') + '<\/span>' +
-          '<span class="rt">Lv ' + esc(st.lv) + '<\/span><span class="ar">›<\/span><\/button>');
+        rows.push('<button class="rw" data-go="sg:' + st.i + '"><span class="no">' + (r[1] ? 'BOSS' : '—') + '</span>' +
+          '<span class="nm2"><b>' + esc(st.n) + '</b>' + (mn ? '<span style="color:var(--faint);font-size:11.5px">' + esc(mn) + '</span>' : '') + '</span>' +
+          '<span class="rt">Lv ' + esc(st.lv) + '</span><span class="ar">›</span></button>');
       });
     });
-    h += '<div class="sec"><h4>取得方式 <u>' + rows.length + ' 處<\/u><\/h4><div class="rows">' +
-      (rows.join('') || '<div class="brow"><span>未收錄<\/span><\/div>') + '<\/div><\/div>';
+    h += '<div class="sec"><h4>取得方式 <u>' + rows.length + ' 處</u></h4><div class="rows">' +
+      (rows.join('') || '<div class="brow"><span>未收錄</span></div>') + '</div></div>';
     var sameI = D.it.filter(function (o) { return o.sl === x.sl && o.i !== x.i; }).slice(0, 4);
     if (sameI.length) {
-      h += '<div class="sec"><h4>同部位裝備 <u>' + esc(x.jn) + '<\/u><\/h4><div class="grid">' +
-        sameI.map(function (o) { return cell('it', o); }).join('') + '<\/div><\/div>';
+      h += '<div class="sec"><h4>同部位裝備 <u>' + esc(x.jn) + '</u></h4><div class="grid">' +
+        sameI.map(function (o) { return cell('it', o); }).join('') + '</div></div>';
     }
-    h += '<div class="note">裝備數值為基礎版本；實際掉落可能帶品質與詞條浮動。資料：' + esc(D.meta.ver || '') + '<\/div>';
+    h += '<div class="note">裝備數值為基礎版本；實際掉落可能帶品質與詞條浮動。資料：' + esc(D.meta.ver || '') + '</div>';
     return h;
   }
 
   /* ---- 关卡 ---- */
   function dStage(id) {
     var s = ISG[id]; if (!s) return '';
-    var h = head('sg', s.n, '', '<span class="ch">T' + s.tier + '<\/span>',
+    var h = head('sg', s.n, '', '<span class="ch">T' + s.tier + '</span>',
       tag('第 ' + s.ch + ' 章') + stageStatus(s) + tag('Lv ' + s.lv));
 
     // 周目表
     var validLap = s.lt.filter(function (v) { return v != null; }).length;
-    h += '<div class="sec"><h4>周目門檻 <u>' + (validLap === 1 ? '劇情圖 · 僅一周目' : '裝備 T 級 / GS') + '<\/u><\/h4>' +
-      '<div class="rows">' + lapRows(s) + '<\/div><\/div>';
+    h += '<div class="sec"><h4>周目門檻 <u>' + (validLap === 1 ? '劇情圖 · 僅一周目' : '裝備 T 級 / GS') + '</u></h4>' +
+      '<div class="rows">' + lapRows(s) + '</div></div>';
 
     // 怪物
     var mb = s.bm.map(function (m) { return IMON[m]; }).filter(Boolean);
     var mn = s.nm.map(function (m) { return IMON[m]; }).filter(Boolean);
-    h += '<div class="sec"><h4>BOSS <u>' + mb.length + '<\/u><\/h4><div class="rows">' +
+    h += '<div class="sec"><h4>BOSS <u>' + mb.length + '</u></h4><div class="rows">' +
       (mb.map(function (m) {
-        return '<button class="rw" data-go="mn:' + m.i + '"><span class="no">BOSS<\/span><span class="nm2"><b>' + esc(m.n) + '<\/b><\/span>' +
-          '<span class="rt">掉落卡 ' + (MNC[m.i] || []).length + '<\/span><span class="ar">›<\/span><\/button>';
-      }).join('') || '<div class="brow"><span>未收錄<\/span><\/div>') + '<\/div><\/div>';
+        return '<button class="rw" data-go="mn:' + m.i + '"><span class="no">BOSS</span><span class="nm2"><b>' + esc(m.n) + '</b></span>' +
+          '<span class="rt">掉落卡 ' + (MNC[m.i] || []).length + '</span><span class="ar">›</span></button>';
+      }).join('') || '<div class="brow"><span>未收錄</span></div>') + '</div></div>';
 
-    h += '<div class="sec"><h4>普通怪物 <u>' + mn.length + '<\/u><\/h4><div class="rows">' +
+    h += '<div class="sec"><h4>普通怪物 <u>' + mn.length + '</u></h4><div class="rows">' +
       (mn.slice(0, 30).map(function (m) {
-        return '<button class="rw" data-go="mn:' + m.i + '"><span class="no">—<\/span><span class="nm2"><b>' + esc(m.n) + '<\/b><\/span>' +
-          '<span class="rt">掉落卡 ' + (MNC[m.i] || []).length + '<\/span><span class="ar">›<\/span><\/button>';
-      }).join('') || '<div class="brow"><span>未收錄<\/span><\/div>') +
-      (mn.length > 30 ? '<div class="more">另有 ' + (mn.length - 30) + ' 隻<\/div>' : '') + '<\/div><\/div>';
+        return '<button class="rw" data-go="mn:' + m.i + '"><span class="no">—</span><span class="nm2"><b>' + esc(m.n) + '</b></span>' +
+          '<span class="rt">掉落卡 ' + (MNC[m.i] || []).length + '</span><span class="ar">›</span></button>';
+      }).join('') || '<div class="brow"><span>未收錄</span></div>') +
+      (mn.length > 30 ? '<div class="more">另有 ' + (mn.length - 30) + ' 隻</div>' : '') + '</div></div>';
 
     var its = (SGI[s.i] || []).map(function (i) { return IM[i]; }).filter(Boolean);
-    h += '<div class="sec"><h4>此地圖裝備 <u>' + its.length + '<\/u><\/h4>' +
+    h += '<div class="sec"><h4>此地圖裝備 <u>' + its.length + '</u></h4>' +
       (its.length ? '<div class="rows">' + its.slice(0, 10).map(function (x) {
-        return '<button class="rw" data-go="it:' + x.i + '"><span class="no">' + esc(SLOT[x.sl] || '') + '<\/span>' +
-          '<span class="nm2"><b>' + esc(x.n) + '<\/b><\/span><span class="rt">' + esc((x.b[0] || '').slice(0, 14)) + '<\/span><span class="ar">›<\/span><\/button>';
-      }).join('') + (its.length > 10 ? '<div class="more">另有 ' + (its.length - 10) + ' 件<\/div>' : '') + '<\/div>'
-        : '<div class="brow"><span style="color:var(--faint)">未收錄裝備<\/span><\/div>') + '<\/div>';
+        return '<button class="rw" data-go="it:' + x.i + '"><span class="no">' + esc(SLOT[x.sl] || '') + '</span>' +
+          '<span class="nm2"><b>' + esc(x.n) + '</b></span><span class="rt">' + esc((x.b[0] || '').slice(0, 14)) + '</span><span class="ar">›</span></button>';
+      }).join('') + (its.length > 10 ? '<div class="more">另有 ' + (its.length - 10) + ' 件</div>' : '') + '</div>'
+        : '<div class="brow"><span style="color:var(--faint)">未收錄裝備</span></div>') + '</div>';
 
     // 掉落卡
     var cs = (SGC[s.i] || []).map(function (i) { return D.cd.filter(function (c) { return c.i === i; })[0]; }).filter(Boolean);
-    h += '<div class="sec"><h4>此地圖卡片 <u>' + cs.length + '<\/u><\/h4><div class="grid">' +
-      (cs.map(function (c) { return cell('cd', c); }).join('') || '<div class="empty" style="padding:24px">此圖不掉卡片<\/div>') + '<\/div><\/div>';
+    h += '<div class="sec"><h4>此地圖卡片 <u>' + cs.length + '</u></h4><div class="grid">' +
+      (cs.map(function (c) { return cell('cd', c); }).join('') || '<div class="empty" style="padding:24px">此圖不掉卡片</div>') + '</div></div>';
     return h;
   }
 
@@ -1173,26 +1173,26 @@ img{display:block}
   function dMon(id) {
     var m = IMON[id]; if (!m) return '';
     var h = head('mn', m.n, '', ph(m.n.charAt(0)), m.b ? tag('BOSS', 'r') : tag('普通'));
-    h += '<div class="sec"><h4>出沒地圖 <u>' + m.st.length + '<\/u><\/h4><div class="rows">' +
+    h += '<div class="sec"><h4>出沒地圖 <u>' + m.st.length + '</u></h4><div class="rows">' +
       (m.st.map(function (sid) {
         var s = ISG[sid]; if (!s) return '';
         var isBoss = s.bm.indexOf(m.i) >= 0;
-        return '<button class="rw" data-go="sg:' + s.i + '"><span class="no">' + (isBoss ? 'BOSS' : '—') + '<\/span>' +
-          '<span class="nm2"><b>' + esc(s.n) + '<\/b><span style="color:var(--faint);font-size:11.5px">Lv ' + esc(s.lv) + '<\/span><\/span>' +
-          '<span class="rt">第' + s.ch + '章<\/span><span class="ar">›<\/span><\/button>';
-      }).join('') || '<div class="brow"><span>未收錄<\/span><\/div>') + '<\/div><\/div>';
+        return '<button class="rw" data-go="sg:' + s.i + '"><span class="no">' + (isBoss ? 'BOSS' : '—') + '</span>' +
+          '<span class="nm2"><b>' + esc(s.n) + '</b><span style="color:var(--faint);font-size:11.5px">Lv ' + esc(s.lv) + '</span></span>' +
+          '<span class="rt">第' + s.ch + '章</span><span class="ar">›</span></button>';
+      }).join('') || '<div class="brow"><span>未收錄</span></div>') + '</div></div>';
 
     var cs = (MNC[m.i] || []).map(function (i) { return D.cd.filter(function (c) { return c.i === i; })[0]; }).filter(Boolean);
-    h += '<div class="sec"><h4>掉落卡片 <u>' + cs.length + '<\/u><\/h4>' +
-      (cs.length ? '<div class="grid">' + cs.map(function (c) { return cell('cd', c); }).join('') + '<\/div>' : '<div class="brow"><span style="color:var(--faint)">不掉卡片<\/span><\/div>') + '<\/div>';
+    h += '<div class="sec"><h4>掉落卡片 <u>' + cs.length + '</u></h4>' +
+      (cs.length ? '<div class="grid">' + cs.map(function (c) { return cell('cd', c); }).join('') + '</div>' : '<div class="brow"><span style="color:var(--faint)">不掉卡片</span></div>') + '</div>';
 
     var is = (MNI[m.i] || []);
-    h += '<div class="sec"><h4>掉落裝備 <u>' + is.length + '<\/u><\/h4>' +
+    h += '<div class="sec"><h4>掉落裝備 <u>' + is.length + '</u></h4>' +
       (is.length ? '<div class="rows">' + is.slice(0, 24).map(function (i) {
         var x = IM[i]; if (!x) return '';
-        return '<button class="rw" data-go="it:' + x.i + '"><span class="no">' + esc(SLOT[x.sl] || '') + '<\/span>' +
-          '<span class="nm2"><b>' + esc(x.n) + '<\/b><\/span><span class="rt">' + esc(x.b[0] || '').slice(0, 14) + '<\/span><span class="ar">›<\/span><\/button>';
-      }).join('') + (is.length > 24 ? '<div class="more">另有 ' + (is.length - 24) + ' 件<\/div>' : '') + '<\/div>' : '<div class="brow"><span style="color:var(--faint)">不掉裝備<\/span><\/div>') + '<\/div>';
+        return '<button class="rw" data-go="it:' + x.i + '"><span class="no">' + esc(SLOT[x.sl] || '') + '</span>' +
+          '<span class="nm2"><b>' + esc(x.n) + '</b></span><span class="rt">' + esc(x.b[0] || '').slice(0, 14) + '</span><span class="ar">›</span></button>';
+      }).join('') + (is.length > 24 ? '<div class="more">另有 ' + (is.length - 24) + ' 件</div>' : '') + '</div>' : '<div class="brow"><span style="color:var(--faint)">不掉裝備</span></div>') + '</div>';
     return h;
   }
 
@@ -1205,8 +1205,8 @@ img{display:block}
       tag(RANK[j.r], j.r === 3 ? 'g' : '') + (j.bs ? tag('前置 ' + (IJB[j.bs] ? IJB[j.bs].n : j.bs)) : '') +
       tag(j.sk.length + ' 技能') + (j.dev ? tag('開發中', 'b') : ''));
 
-    h += '<div class="sec"><h4>職業說明<\/h4><div class="blist"><div class="brow"><span>' + esc(j.d || (ITL[j.i] && ITL[j.i].d) || '—') + '<\/span><\/div>' +
-      (t && t.rule ? '<div class="brow"><span style="color:var(--muted)">' + esc(t.rule) + '<\/span><\/div>' : '') + '<\/div><\/div>';
+    h += '<div class="sec"><h4>職業說明</h4><div class="blist"><div class="brow"><span>' + esc(j.d || (ITL[j.i] && ITL[j.i].d) || '—') + '</span></div>' +
+      (t && t.rule ? '<div class="brow"><span style="color:var(--muted)">' + esc(t.rule) + '</span></div>' : '') + '</div></div>';
 
     // 技能
     var basics = j.sk.filter(function (k) { return ISK[k] && ISK[k].st === 'basic'; });
@@ -1214,26 +1214,26 @@ img{display:block}
     function skRows(arr) {
       return arr.map(function (k) {
         var s = ISK[k]; if (!s) return '';
-        return '<button class="rw" data-go="sk:' + s.i + '"><span class="no">' + (s.cd != null ? s.cd + 's' : '—') + '<\/span>' +
-          '<span class="nm2"><b>' + esc(s.n) + '<\/b><span style="color:var(--faint);font-size:11px">' + esc(s.en || '') + '<\/span><\/span>' +
-          '<span class="rt">' + (s.ty ? TY[s.ty] : '') + '<\/span><span class="ar">›<\/span><\/button>';
+        return '<button class="rw" data-go="sk:' + s.i + '"><span class="no">' + (s.cd != null ? s.cd + 's' : '—') + '</span>' +
+          '<span class="nm2"><b>' + esc(s.n) + '</b><span style="color:var(--faint);font-size:11px">' + esc(s.en || '') + '</span></span>' +
+          '<span class="rt">' + (s.ty ? TY[s.ty] : '') + '</span><span class="ar">›</span></button>';
       }).join('');
     }
-    if (basics.length) h += '<div class="sec"><h4>基礎技能 <u>' + basics.length + '<\/u><\/h4><div class="rows">' + skRows(basics) + '<\/div><\/div>';
-    if (advs.length) h += '<div class="sec"><h4>進階技能 <u>' + advs.length + '<\/u><\/h4><div class="rows">' + skRows(advs) + '<\/div><\/div>';
+    if (basics.length) h += '<div class="sec"><h4>基礎技能 <u>' + basics.length + '</u></h4><div class="rows">' + skRows(basics) + '</div></div>';
+    if (advs.length) h += '<div class="sec"><h4>進階技能 <u>' + advs.length + '</u></h4><div class="rows">' + skRows(advs) + '</div></div>';
 
     // 天赋
     if (t) {
-      h += '<div class="sec"><h4>天賦 <u>三條分支 · 點節點看說明<\/u><\/h4>';
+      h += '<div class="sec"><h4>天賦 <u>三條分支 · 點節點看說明</u></h4>';
       t.br.forEach(function (b, bi) {
-        h += '<div class="brn"><h5>' + esc(b.n) + '<span>' + esc(b.en || '') + '<\/span><u>' + b.t.length + ' 節點<\/u><\/h5>' +
+        h += '<div class="brn"><h5>' + esc(b.n) + '<span>' + esc(b.en || '') + '</span><u>' + b.t.length + ' 節點</u></h5>' +
           '<div class="tgrid" style="grid-template-columns:repeat(' + b.cols + ',1fr)">' +
           b.t.map(function (n) {
             return '<button class="tn' + (n.ul ? ' ul' : '') + '" data-tn="' + esc(n.i) + '" data-b="' + bi + '">' +
-              img(n.ic ? 'icons/' + n.ic + '.png' : null) + '<b>' + esc(n.n) + '<\/b><s>' + n.mr + '<\/s><\/button>';
-          }).join('') + '<\/div><\/div>';
+              img(n.ic ? 'icons/' + n.ic + '.png' : null) + '<b>' + esc(n.n) + '</b><s>' + n.mr + '</s></button>';
+          }).join('') + '</div></div>';
       });
-      h += '<div id="tdet"><\/div>';
+      h += '<div id="tdet"></div>';
     }
     return h;
   }
@@ -1246,23 +1246,23 @@ img{display:block}
       tag(s.ty ? TY[s.ty] : '其他') + tag(s.st === 'basic' ? '基礎' : '進階', s.st === 'basic' ? 'b' : 'g') +
       (s.cd != null ? tag('冷卻 ' + s.cd + ' 秒', 't') : '') + (s.dm ? tag('傷害 ' + s.dm) : ''));
 
-    h += '<div class="sec"><h4>技能說明<\/h4><div class="blist"><div class="brow"><span>' + esc(s.d || '—') + '<\/span><\/div>' +
-      (s.u ? '<div class="brow"><span style="color:var(--gold)">' + esc(s.u) + '<\/span><\/div>' : '') + '<\/div><\/div>';
+    h += '<div class="sec"><h4>技能說明</h4><div class="blist"><div class="brow"><span>' + esc(s.d || '—') + '</span></div>' +
+      (s.u ? '<div class="brow"><span style="color:var(--gold)">' + esc(s.u) + '</span></div>' : '') + '</div></div>';
 
     var ca = (s.ca || []).filter(Boolean);
-    h += '<div class="sec"><h4>屬性<\/h4><dl class="kv">' +
-      '<dt>類型<\/dt><dd>' + (s.ty ? TY[s.ty] : '—') + '<\/dd>' +
-      (ca.length ? '<dt>判定<\/dt><dd>' + ca.map(function (x) { return tag(TG[x] || x); }).join('') + '<\/dd>' : '') +
-      '<dt>冷卻<\/dt><dd>' + (s.cd != null ? s.cd + ' 秒' : '—') + '<\/dd>' +
-      (s.dm ? '<dt>基礎傷害<\/dt><dd>' + s.dm + '<\/dd>' : '') +
-      '<dt>標籤<\/dt><dd>' + ((s.tg || []).map(function (t) { return tag(TG[t] || t); }).join('') || '—') + '<\/dd>' +
-      '<\/dl><\/div>';
+    h += '<div class="sec"><h4>屬性</h4><dl class="kv">' +
+      '<dt>類型</dt><dd>' + (s.ty ? TY[s.ty] : '—') + '</dd>' +
+      (ca.length ? '<dt>判定</dt><dd>' + ca.map(function (x) { return tag(TG[x] || x); }).join('') + '</dd>' : '') +
+      '<dt>冷卻</dt><dd>' + (s.cd != null ? s.cd + ' 秒' : '—') + '</dd>' +
+      (s.dm ? '<dt>基礎傷害</dt><dd>' + s.dm + '</dd>' : '') +
+      '<dt>標籤</dt><dd>' + ((s.tg || []).map(function (t) { return tag(TG[t] || t); }).join('') || '—') + '</dd>' +
+      '</dl></div>';
 
-    h += '<div class="sec"><h4>擁有此技能的職業 <u>' + jobs.length + '<\/u><\/h4><div class="rows">' +
+    h += '<div class="sec"><h4>擁有此技能的職業 <u>' + jobs.length + '</u></h4><div class="rows">' +
       (jobs.map(function (j) {
-        return '<button class="rw" data-go="jb:' + j.i + '"><span class="no">' + RANK[j.r] + '<\/span>' +
-          '<span class="nm2"><b>' + esc(j.n) + '<\/b><\/span><span class="rt">技能 ' + j.sk.length + '<\/span><span class="ar">›<\/span><\/button>';
-      }).join('') || '<div class="brow"><span style="color:var(--faint)">未對應職業<\/span><\/div>') + '<\/div><\/div>';
+        return '<button class="rw" data-go="jb:' + j.i + '"><span class="no">' + RANK[j.r] + '</span>' +
+          '<span class="nm2"><b>' + esc(j.n) + '</b></span><span class="rt">技能 ' + j.sk.length + '</span><span class="ar">›</span></button>';
+      }).join('') || '<div class="brow"><span style="color:var(--faint)">未對應職業</span></div>') + '</div></div>';
     return h;
   }
 
@@ -1283,11 +1283,11 @@ img{display:block}
       var q = b.t.filter(function (x) { return x.i === r; })[0];
       return q ? q.n : r;
     });
-    var hh = '<div class="tdet"><h6>' + esc(n.n) + '<\/h6>' +
-      '<p class="full">' + esc(n.sm || '') + '<\/p>' +
-      (n.me ? '<p>' + esc(n.me) + '<\/p>' : '') +
-      (n.nt && n.nt.length ? '<p style="color:var(--faint);font-size:11.5px">' + n.nt.map(esc).join('<br>') + '<\/p>' : '') +
-      '<div class="rq">最高 ' + n.mr + ' 級' + (n.ul ? ' · 終極天賦' : '') + (req.length ? ' · 前置：' + esc(req.join('、')) : '') + '<\/div><\/div>';
+    var hh = '<div class="tdet"><h6>' + esc(n.n) + '</h6>' +
+      '<p class="full">' + esc(n.sm || '') + '</p>' +
+      (n.me ? '<p>' + esc(n.me) + '</p>' : '') +
+      (n.nt && n.nt.length ? '<p style="color:var(--faint);font-size:11.5px">' + n.nt.map(esc).join('<br>') + '</p>' : '') +
+      '<div class="rq">最高 ' + n.mr + ' 級' + (n.ul ? ' · 終極天賦' : '') + (req.length ? ' · 前置：' + esc(req.join('、')) : '') + '</div></div>';
     var box = el('tdet');
     if (box) box.innerHTML = hh;
   }
