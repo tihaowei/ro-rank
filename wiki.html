@@ -368,6 +368,47 @@ img{display:block}
   *{transition:none!important;animation:none!important}
 }
 
+/* ===== 移动端修正（小屏 ≤430px）=====
+   问题：
+   1. 侧栏 .sgrp 未设 flex:none，被内容撑到 415px 超出 390px 视口
+   2. 顶部页签 .tabs 横向滚动但没有可视提示，末尾「技能/版本」被切掉
+   3. 卡片分组标题 .cdgrp-hd 在窄屏挤压换行
+   4. 卡片详情 .dh 标题区在窄屏溢出 */
+@media(max-width:430px){
+  .main{padding:10px 10px 70px}
+  /* 侧栏：每段独立横向滚动，段本身不超出视口 */
+  .side{margin:0 -10px 10px;padding:7px 10px;gap:5px}
+  .sgrp{flex:none;min-width:0}
+  .sgrp .si{padding:4px 9px;font-size:11.5px}
+  /* 顶部页签：左右留出可滚动暗示 */
+  .tabs{padding:0 10px;scroll-padding-left:10px}
+  .tab{padding:7px 8px 9px;font-size:11.5px}
+  .tab i{font-size:9px;margin-left:2px}
+  /* 卡片分组标题：允许换行，按钮不再挤压 */
+  .cdgrp-hd{flex-wrap:wrap;gap:6px 8px}
+  .cdgrp-hd>b{font-size:13px}
+  .cdgrp-more{margin-left:0;padding:3px 8px;font-size:10px}
+  /* 卡片单元 */
+  .grid{gap:7px}
+  .cell{padding:9px}
+  .cell .nm b{font-size:13px}
+  .cell .sub{font-size:11.5px}
+  .tag{font-size:9px;padding:1px 4px}
+  /* 详情面板头部（头像 + 标题 + 徽标）*/
+  .dh{gap:9px;flex-wrap:wrap}
+  .dh .art,.dh .art.lg{width:64px;height:64px}
+  .dh h3{font-size:16px;line-height:1.3}
+  .dh .sub{font-size:10.5px}
+  /* 周目切换按钮：一行放不下时允许换行 */
+  .lapbar{flex-wrap:wrap;gap:4px}
+  .lap{padding:5px 8px;font-size:11px}
+  /* GS / 掉落 行列表 */
+  .rw{padding:8px 9px}
+  .rw .no{min-width:30px;font-size:10.5px}
+  .rw .rt{font-size:11px}
+  .dr-bd{padding:12px 10px 66px}
+}
+
 /* ===== 版本更新日志 ===== */
 .bal-list{padding:4px 0 40px}
 .bal-item{border-left:3px solid #2a3140;padding:12px 0 12px 16px;margin:0 0 4px}
@@ -717,8 +758,7 @@ img{display:block}
     var mn = null;
     for (var k2 in x) { var v = Number(k2); if (mn === null || v < mn) mn = v; }
     return mn;
-  }
-  /* 卡片本身的 GS 貢獻分（fanwiki ?mode=gs 抓取值，一周目基準）。
+  }  /* 卡片本身的 GS 貢獻分（fanwiki ?mode=gs 抓取值，一周目基準）。
      dev 可能是一个数字（全職業同分），或 {分值: [職業...]}（按職業系區分）。 */
   function cardDev(c, job) {
     var d = c.dev;
@@ -734,9 +774,19 @@ img{display:block}
     return mn;
   }
   /* 卡片 GS 徽章：金色實底，與「掉落門檻」的灰藍色明顯區分 */
+  /* GS 徽章：跟随当前选中的周目（cardLap）。
+     一到六周目用 dev6 实测值；查不到时退回一周目 dev。 */
   function devTag(c) {
-    var v = cardDev(c, 'swordsman');
-    return v === null ? '' : tag('+' + num(v) + ' GS', 'dev');
+    var lap = cardLap || 1;
+    var v = null;
+    if (c.dev6 && c.dev6.length === 6) {
+      v = pickGs(c.dev6[lap - 1], 'swordsman');
+    }
+    if (v === null) v = cardDev(c, 'swordsman');
+    if (v === null) return '';
+    /* 一周目不标周目；二周目以上在徽标里带上后缀，避免误读 */
+    var lsuf = lap > 1 && D.lr && D.lr.suffix ? (D.lr.suffix[lap - 1] || '') : '';
+    return tag('+' + num(v) + ' GS' + lsuf, 'dev');
   }
   /* 卡片對應的 GS：取掉落地點中最容易的一處（該周目入場門檻）
      —— 這不是卡片分數，是「打得到這張卡的最低門檻」。 */
