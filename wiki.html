@@ -888,15 +888,29 @@ img{display:block}
     if (S.q) { box.innerHTML = renderSearch(); return; }
     if (S.t === 'bal') { box.innerHTML = renderBal(); return; }
 
-    // 卡片可按「部位分组 + 每组内按 GS 分数排序」显示
+    // 卡片可按「部位分组 + 每组内按 GS 排序」显示
     if (S.t === 'cd' && S.f.sl === 'all' && S.cdGroup) {
       box.innerHTML = renderCardGrouped();
       return;
     }
 
     var arr = list();
+
+    // 卡片（未分组 / 已选单一部位）：一律按六周目 GS 降序，同分按 id
+    if (S.t === 'cd') {
+      arr = arr.slice().sort(function (a, b) {
+        var va = cardDev6(a, 'swordsman'), vb = cardDev6(b, 'swordsman');
+        if (va === null) va = -1;
+        if (vb === null) vb = -1;
+        if (vb !== va) return vb - va;
+        return a.i - b.i;
+      });
+    }
+
+    var sortNote = (S.t === 'cd') ? ' · 按六周目 GS 排序' : '';
     var head = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '<\/em><\/h2>' +
-      '<p>' + (arr.length > S.n ? '已顯示 ' + S.n + ' / ' + arr.length : '共 ' + arr.length + ' 筆') + '<\/p><\/div>';
+      '<p>' + (arr.length > S.n ? '已顯示 ' + S.n + ' / ' + arr.length : '共 ' + arr.length + ' 筆') +
+      sortNote + '<\/p><\/div>';
     var items = arr.slice(0, S.n).map(function (x) { return cell(S.t, x); });
     var more = arr.length > S.n ? '<div class="more" id="more">向下滾動載入更多…<\/div>' : '';
     box.innerHTML = head + '<div class="grid">' + (items.join('') || emptyBox()) + more + '<\/div>';
