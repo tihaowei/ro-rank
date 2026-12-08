@@ -480,46 +480,42 @@ input[type='file']::file-selector-button:hover{
 }
 .calc-view li{margin:3px 0}
 
-/* ══════════════ 图标：图集转为单色，与主站线性图标一致 ══════════════
-   实测结论（2026-12-08）：
-     页面上并无任何文本 emoji（检测 0 处）。所有图标都是
-     <span class="game-art art-xxx"><svg><image href="blob:…"/></svg></span>，
-     即 SVG 内嵌 atlas.webp 的雪碧图切片。
-     它们在 19×24px 下是彩色物品小图，视觉上与 emoji 无异，与主站
-     的单色线性图标风格冲突。
-   处理：用 CSS 把位图转成单色剪影（灰度 + 亮度映射为透明度 + 主题色染色），
-     保持形状可辨识，但去掉彩色噪点。不修改 artwork.js 与图集本身。
-   ──────────────────────────────────────────────────────────────────── */
-.calc-view .game-art{
-  /* 先把彩色位图压成单位透明度的灰阶剪影 */
-  filter: grayscale(1) brightness(0) invert(1);
-  opacity:.62;
-  transition:opacity .15s, filter .15s;
+/* ══════════════ 图标：字形遮罩 + 主题色染色，与主站线性图标一致 ══════════════
+   图集 lab/assets/game-icons/atlas.webp 是彩色圆角方块，直接缩到 19–35px
+   会糊成一团色块。因此另备一张同网格、同坐标的纯字形图集
+   glyph-atlas.webp（只有字形 alpha，无底色无投影），用 mask 取形状、
+   用 background-color 染色，得到与主站一致的单色图标。
+   坐标由 artwork.js 以 CSS 变量下发：--gi 尺寸 / --gx,--gy 偏移 / --gw,--gh 整图尺寸。
+   ─────────────────────────────────────────────────────────────────────────── */
+.game-art{
+  display:inline-block; flex:none; vertical-align:middle;
+  width:var(--gi, 24px); height:var(--gi, 24px);
+  background-color:currentColor; opacity:.74;
+  -webkit-mask-image:var(--atlas-img); mask-image:var(--atlas-img);
+  -webkit-mask-size:var(--gw) var(--gh); mask-size:var(--gw) var(--gh);
+  -webkit-mask-position:var(--gx) var(--gy); mask-position:var(--gx) var(--gy);
+  -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+  transition:opacity .15s, background-color .15s;
 }
-.calc-view .game-art svg,
-.calc-view .game-art image{
-  /* 裁掉 SVG 视口外的溢出，避免切片互相压叠 */
-  overflow:hidden;
+/* 图集未就绪时用淡色方块占位，避免闪白 */
+html:not(.atlas-ready) .game-art{
+  background-color:currentColor; opacity:.12; border-radius:4px;
+  -webkit-mask-image:none; mask-image:none;
 }
-/* 交互态：hover / 选中时提亮，用主题金色 */
+/* 交互态：hover / 选中时提亮为金色 */
 .calc-view .game-art:hover,
 .calc-view .bd-node:hover .game-art,
-.calc-view .bd-node.selected .game-art,
-.calc-view .bd-node.has-rank .game-art{
-  opacity:1;
-  filter:grayscale(1) brightness(0) invert(1) sepia(.7) saturate(3) hue-rotate(2deg);
-}
-/* 已点选的天赋节点内的图标用金色 */
-.calc-view .bd-node.has-rank .game-art,
 .calc-view .bd-node.selected .game-art{
-  filter:grayscale(1) brightness(0) invert(.82) sepia(.95) saturate(4.5) hue-rotate(354deg);
-  opacity:.95;
+  opacity:1; background-color:var(--m-gold2);
 }
-/* 大尺寸装饰图标（职业徽章）保留轻微彩色，避免完全失去辨识 */
+/* 已点选的天赋节点：金色实心 */
+.calc-view .bd-node.has-rank .game-art{
+  opacity:.95; background-color:var(--m-gold);
+}
+/* 大尺寸装饰图标（职业徽章）更实一些 */
 .calc-view .bd-class-badge .game-art,
 .calc-view .calc-role-chip .game-art{
-  filter:none;
-  opacity:1;
+  opacity:.92;
 }
 
 /* ══════════════ 页脚 ══════════════ */
