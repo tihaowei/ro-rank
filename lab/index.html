@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="RO 幸存者 · 实验室：BD 配装模拟、万能计算器、强度排行榜">
+<meta name="theme-color" content="#0a0d11">
+<title>實驗室 · BD 模擬器 / 計算器 / 強度榜</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   实验室外壳样式 —— 只负责顶栏、页签、加载态与错误兜底。
+   各功能的内部样式由各自模块自带的 CSS 提供
+   （bd.css / calculator.css / strength.css，由模块动态注入）。
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#0a0d11; --panel:#12171d; --line:rgba(255,255,255,.08);
+  --gold:#d8b06a; --gold2:#f3dcae;
+  --tx:#e9e5dc; --tx2:#939aa3; --tx3:#5f666f;
+  --red:#d8624f; --ok:#54ab8d;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--tx); font-size:14px; line-height:1.55;
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ── 顶栏 ── */
+.lab-hd{
+  position:sticky; top:0; z-index:40;
+  background:linear-gradient(180deg,rgba(10,13,17,.98),rgba(10,13,17,.92));
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.lab-hd-in{
+  max-width:1400px; margin:0 auto; padding:11px 20px;
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+}
+.lab-brand{
+  display:flex; align-items:baseline; gap:9px; flex:none;
+}
+.lab-brand b{font-size:16px; letter-spacing:1.2px; color:#fff}
+.lab-brand em{
+  font-style:normal; font-size:9.5px; letter-spacing:1.4px;
+  color:var(--tx3); font-weight:600;
+}
+.lab-back{
+  margin-left:auto; font-size:11.5px; color:var(--tx2);
+  padding:5px 11px; border-radius:6px; border:1px solid var(--line);
+  transition:.15s;
+}
+.lab-back:hover{border-color:rgba(216,176,106,.4); color:var(--gold2)}
+
+/* ── 页签 ── */
+.lab-tabs{
+  max-width:1400px; margin:0 auto; padding:0 20px;
+  display:flex; gap:2px; border-bottom:1px solid var(--line);
+  overflow-x:auto; scrollbar-width:none;
+}
+.lab-tabs::-webkit-scrollbar{display:none}
+.lab-tab{
+  padding:10px 16px 11px; font-size:12.5px; color:var(--tx3);
+  white-space:nowrap; position:relative; transition:.15s;
+}
+.lab-tab:hover{color:var(--tx2)}
+.lab-tab.on{color:var(--gold2); font-weight:600}
+.lab-tab.on:after{
+  content:""; position:absolute; left:14px; right:14px; bottom:0;
+  height:2px; background:var(--gold); border-radius:1px;
+}
+.lab-tab i{
+  font-style:normal; font-size:9.5px; color:var(--tx3);
+  margin-left:5px; font-weight:400;
+}
+
+/* ── 主体 ── */
+.lab-main{
+  max-width:1400px; margin:0 auto; padding:18px 20px 80px;
+}
+
+/* ── 加载 / 错误 / 空态 ── */
+.lab-state{
+  padding:52px 20px; text-align:center;
+  border:1px dashed var(--line); border-radius:12px;
+  background:rgba(255,255,255,.014);
+}
+.lab-state b{
+  display:block; font-size:14px; color:var(--tx); margin-bottom:6px;
+  font-weight:600;
+}
+.lab-state p{font-size:12px; color:var(--tx3); line-height:1.8}
+.lab-state .spinner{
+  display:inline-block; width:18px; height:18px; margin-bottom:14px;
+  border:2px solid rgba(216,176,106,.22);
+  border-top-color:var(--gold);
+  border-radius:50%;
+  animation:lab-spin .8s linear infinite;
+}
+@keyframes lab-spin{to{transform:rotate(360deg)}}
+.lab-state.err{border-color:rgba(216,98,79,.3); background:rgba(216,98,79,.05)}
+.lab-state.err b{color:#e88b7c}
+.lab-state code{
+  font-size:11px; color:var(--tx2); background:rgba(0,0,0,.35);
+  padding:2px 6px; border-radius:4px;
+  font-family:ui-monospace,Consolas,monospace;
+}
+.lab-retry{
+  margin-top:14px; padding:6px 16px; border-radius:7px;
+  border:1px solid rgba(216,176,106,.34);
+  color:var(--gold2); font-size:12px; transition:.15s;
+}
+.lab-retry:hover{background:rgba(216,176,106,.1)}
+
+/* ── 挂载点 ── */
+.lab-view{min-height:320px}
+
+/* ── 页脚说明 ── */
+.lab-foot{
+  margin-top:34px; padding-top:14px; border-top:1px solid var(--line);
+  font-size:10.5px; color:var(--tx3); line-height:1.9;
+}
+.lab-foot a{color:var(--tx2); border-bottom:1px dotted var(--line)}
+.lab-foot a:hover{color:var(--gold2)}
+
+@media(max-width:640px){
+  .lab-hd-in{padding:9px 12px; gap:10px}
+  .lab-brand b{font-size:14px}
+  .lab-tabs{padding:0 12px}
+  .lab-tab{padding:9px 11px 10px; font-size:11.5px}
+  .lab-main{padding:12px 12px 60px}
+}
+</style>
+</head>
+<body>
+
+<header class="lab-hd">
+  <div class="lab-hd-in">
+    <div class="lab-brand">
+      <b>實驗室</b>
+      <em>BD 模擬器 · 計算器 · 強度榜</em>
+    </div>
+    <a class="lab-back" href="../index.html">← 回戰力榜</a>
+  </div>
+  <nav class="lab-tabs" id="labTabs" role="tablist">
+    <button class="lab-tab on" data-view="bd" role="tab">BD 模擬器<i>配裝</i></button>
+    <button class="lab-tab" data-view="calculator" role="tab">萬能計算器<i>收益</i></button>
+    <button class="lab-tab" data-view="strength" role="tab">強度排行榜<i>職業</i></button>
+  </nav>
+</header>
+
+<main class="lab-main">
+  <div class="lab-view" id="labView">
+    <div class="lab-state" id="labState">
+      <span class="spinner"></span>
+      <b>正在載入</b>
+      <p>首次載入需下載資料檔（約 2.7 MB），請稍候。</p>
+    </div>
+  </div>
+
+  <footer class="lab-foot">
+    本頁為 <code>RO 倖存者 · 戰力榜</code> 的實驗室擴充，獨立於主站。
+    資料檔與引擎模組置於 <code>lab/</code> 目錄，可整目錄刪除而不影響主站。
+    <br>
+    來源站：<a href="https://8.213.147.25/" target="_blank" rel="noopener noreferrer">ROHANS 萬能瀏覽器</a>
+    （自簽憑證，僅供比對）。強度排名為純數值推算，僅供參考。
+  </footer>
+</main>
+
+<script type="module">
+/* ═══════════════════════════════════════════════════════════════
+   实验室外壳：按需加载三个功能模块，统一处理加载态与失败兜底。
+   任何一个模块或数据加载失败，只在本页显示错误，不影响主站。
+   ═══════════════════════════════════════════════════════════════ */
+
+const VIEW = document.getElementById('labView');
+const TABS = document.getElementById('labTabs');
+
+// 各功能的加载器（动态 import，首次点击才拉取模块）
+const LOADERS = {
+  bd: {
+    label: 'BD 模擬器',
+    mount: async () => {
+      const m = await import('./modules/features/bd.js');
+      return (root) => m.mountBD(root, LAB_CTX);
+    },
+  },
+  calculator: {
+    label: '萬能計算器',
+    mount: async () => {
+      const m = await import('./modules/features/calculator.js');
+      return (root) => m.mountCalculator(root, LAB_CTX, '');
+    },
+  },
+  strength: {
+    label: '強度排行榜',
+    mount: async () => {
+      const m = await import('./modules/features/strength.js');
+      return (root) => m.mountStrength(root, LAB_CTX, '');
+    },
+  },
+};
+
+const cache = new Map();   // viewId -> mountFn
+let current = '';
+
+/* ── ctx 适配层 ────────────────────────────────────────────────
+   源站三个模块共用一套 ctx 依赖（由 app.js 注入）。这里提供最小
+   等价实现：只补齐它们实际会用到的字段，其余给安全空实现，
+   避免因缺失而抛错。语言固定繁体（t 直接回传原文，不做简繁转换）。
+   ──────────────────────────────────────────────────────────── */
+const LAB_CTX = {
+  // 翻译函数：不启用简繁转换，回传原文
+  t: (traditional) => traditional,
+
+  // 语言固定 zh-TW
+  get lang() { return 'zh-TW'; },
+
+  // 导航：在实验室内部切换页签（模块内部有跳转时会用到）
+  navigate(id) {
+    if (LOADERS[id]) {
+      location.hash = '#' + id;
+      void render(id);
+    }
+  },
+  href(id, detail = '') {
+    return '#' + id + (detail ? '/' + encodeURIComponent(detail) : '');
+  },
+
+  // 角色数据：源站靠浏览器扩展从 HANS 读取，静态站无此能力 → 返回空
+  getCharacter: () => null,
+  getCharacters: () => [],
+  async refreshCharacter() { return null; },
+  getCombatLedger: () => null,
+
+  // 配装快照：源站跨页签传递用，实验室里不需要 → 安全空实现
+  consumeBuildSnapshot: () => null,
+  openBuild: () => false,
+  getExampleBuild: () => null,
+  openExampleBuild: () => false,
+
+  // 书签：主站已有收藏机制，实验室不重复实现
+  listBookmarks: () => [],
+  isBookmarked: () => false,
+  toggleBookmark: () => false,
+
+  // 图标函数由各模块自行 import，这里留空避免误用
+  icon: () => document.createElement('span'),
+};
+
+function showLoading(label) {
+  VIEW.innerHTML = `
+    <div class="lab-state">
+      <span class="spinner"></span>
+      <b>正在載入${label}</b>
+      <p>模組與資料檔載入中…</p>
+    </div>`;
+}
+
+function showError(label, err) {
+  const msg = String(err && err.message ? err.message : err);
+  const isNetwork = /fetch|HTTP|Failed to fetch|NetworkError|net::/i.test(msg);
+  VIEW.innerHTML = `
+    <div class="lab-state err">
+      <b>${label}資料未就緒</b>
+      <p>
+        無法載入所需模組或資料檔。<br>
+        ${isNetwork
+          ? '請確認 <code>lab/modules/data/catalog.json</code> 是否存在，或網路是否可用。'
+          : '模組載入發生錯誤，詳情見下方。'}
+        <br><code>${msg.slice(0, 180)}</code>
+      </p>
+      <button class="lab-retry" id="labRetry">重試</button>
+    </div>`;
+  const btn = document.getElementById('labRetry');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      cache.delete(current);
+      void render(current);
+    });
+  }
+}
+
+async function render(id) {
+  const def = LOADERS[id];
+  if (!def) return;
+  current = id;
+
+  // 页签高亮
+  for (const b of TABS.querySelectorAll('.lab-tab')) {
+    b.classList.toggle('on', b.dataset.view === id);
+  }
+
+  showLoading(def.label);
+
+  try {
+    let mountFn = cache.get(id);
+    if (!mountFn) {
+      mountFn = await def.mount();
+      if (typeof mountFn !== 'function') {
+        throw new Error('模組未匯出掛載函式');
+      }
+      cache.set(id, mountFn);
+    }
+
+    // 清空后交给模块接管
+    VIEW.innerHTML = '';
+    const host = document.createElement('div');
+    host.className = 'lab-host';
+    host.dataset.view = id;
+    VIEW.appendChild(host);
+
+    await mountFn(host);
+  } catch (err) {
+    console.error('[lab] ' + id + ' 載入失敗', err);
+    showError(def.label, err);
+  }
+}
+
+// 页签切换
+TABS.addEventListener('click', (e) => {
+  const btn = e.target.closest('.lab-tab');
+  if (!btn) return;
+  const id = btn.dataset.view;
+  if (id && id !== current) {
+    location.hash = '#' + id;
+    void render(id);
+  }
+});
+
+// hash 路由（支持直接打开 #calculator）
+function routeFromHash() {
+  const id = (location.hash || '').replace(/^#/, '') || 'bd';
+  return LOADERS[id] ? id : 'bd';
+}
+
+window.addEventListener('hashchange', () => {
+  const id = routeFromHash();
+  if (id !== current) void render(id);
+});
+
+// 启动
+void render(routeFromHash());
+</script>
+</body>
+</html>
