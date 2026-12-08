@@ -480,6 +480,48 @@ input[type='file']::file-selector-button:hover{
 }
 .calc-view li{margin:3px 0}
 
+/* ══════════════ 图标：图集转为单色，与主站线性图标一致 ══════════════
+   实测结论（2026-12-08）：
+     页面上并无任何文本 emoji（检测 0 处）。所有图标都是
+     <span class="game-art art-xxx"><svg><image href="blob:…"/></svg></span>，
+     即 SVG 内嵌 atlas.webp 的雪碧图切片。
+     它们在 19×24px 下是彩色物品小图，视觉上与 emoji 无异，与主站
+     的单色线性图标风格冲突。
+   处理：用 CSS 把位图转成单色剪影（灰度 + 亮度映射为透明度 + 主题色染色），
+     保持形状可辨识，但去掉彩色噪点。不修改 artwork.js 与图集本身。
+   ──────────────────────────────────────────────────────────────────── */
+.calc-view .game-art{
+  /* 先把彩色位图压成单位透明度的灰阶剪影 */
+  filter: grayscale(1) brightness(0) invert(1);
+  opacity:.62;
+  transition:opacity .15s, filter .15s;
+}
+.calc-view .game-art svg,
+.calc-view .game-art image{
+  /* 裁掉 SVG 视口外的溢出，避免切片互相压叠 */
+  overflow:hidden;
+}
+/* 交互态：hover / 选中时提亮，用主题金色 */
+.calc-view .game-art:hover,
+.calc-view .bd-node:hover .game-art,
+.calc-view .bd-node.selected .game-art,
+.calc-view .bd-node.has-rank .game-art{
+  opacity:1;
+  filter:grayscale(1) brightness(0) invert(1) sepia(.7) saturate(3) hue-rotate(2deg);
+}
+/* 已点选的天赋节点内的图标用金色 */
+.calc-view .bd-node.has-rank .game-art,
+.calc-view .bd-node.selected .game-art{
+  filter:grayscale(1) brightness(0) invert(.82) sepia(.95) saturate(4.5) hue-rotate(354deg);
+  opacity:.95;
+}
+/* 大尺寸装饰图标（职业徽章）保留轻微彩色，避免完全失去辨识 */
+.calc-view .bd-class-badge .game-art,
+.calc-view .calc-role-chip .game-art{
+  filter:none;
+  opacity:1;
+}
+
 /* ══════════════ 页脚 ══════════════ */
 .calc-foot{
   margin-top:36px; padding-top:15px;
@@ -494,11 +536,196 @@ input[type='file']::file-selector-button:hover{
   font-family:ui-monospace,Consolas,monospace;
 }
 
-/* ══════════════ 响应式 ══════════════ */
+/* ═══════════════════════════════════════════════════════════════════════
+   响应式
+   ───────────────────────────────────────────────────────────────────────
+   桌面三列（204 / 804 / 320）必须保留 —— 所有覆盖都写在 max-width 断点内。
+
+   实测残留问题（2026-12-08，逐项修复）：
+     ① .strength-layout 在 390px 仍为 minmax(165px,205px)+1fr 两列
+        → 标题被挤成竖排；"溢出=0" 只因内容被裁，属假象
+     ② .strength-controls 三列最小 135+140+200=475px，窄屏必溢
+     ③ .strength-math-link 的 white-space:nowrap 在 375/360px 造成 1px/16px 溢出
+     ④ .bd-statgrid 6 列被挤成 21px/列
+     ⑤ .bd-branches 天赋树三列 → 每列 44px
+     ⑥ .strength-table min-width:740px / .calc-table 480px 需可横滚的父容器
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 通用兜底：宽表容器可横滚，不撑破父级 ── */
+.calc-view :is(.calc-table-wrap, .strength-table-wrap){
+  max-width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.calc-view :is(h1,h2,h3,h4,p,li,td,th,label,span){
+  overflow-wrap:break-word;
+}
+
+/* ── 1180px：BD 仍三列，只压间距（模块自带，这里不动） ── */
+
+/* ── 900px：外壳主体收窄 ── */
 @media(max-width:900px){
   .calc-main{padding:14px 14px 60px}
   .page-heading{flex-direction:column; align-items:flex-start; gap:10px}
+  /* 强度榜左右两栏在此宽度下仍可保留，但侧栏需可收窄 */
+  .calc-view .strength-layout{
+    grid-template-columns:minmax(140px,170px) minmax(0,1fr);
+    gap:12px;
+  }
 }
+
+/* ── 760px：全面降为单列 ── */
+@media(max-width:760px){
+
+  /* ① 强度榜：左右两栏 → 单列（侧栏移到顶部） */
+  .calc-view .strength-layout{
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:12px;
+  }
+  .calc-view .strength-nav{
+    /* 侧栏导航改为横向药丸条，不再占满一屏 */
+    display:flex; flex-wrap:wrap; gap:6px;
+    padding:8px;
+  }
+  .calc-view .strength-nav a{
+    padding:7px 12px; font-size:12.5px;
+  }
+  .calc-view .strength-content{min-width:0}
+
+  /* ② 强度榜控制区三列 → 单列 */
+  .calc-view .strength-controls{
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:9px; margin:13px 0;
+  }
+  .calc-view .strength-control select{width:100%; min-width:0}
+
+  /* 其它 auto-fit 网格：收窄最小宽度，避免横向溢出 */
+  .calc-view .strength-compare-grid{
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  }
+  .calc-view .strength-facts{
+    grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  }
+  .calc-view .strength-profile-sections{
+    grid-template-columns:minmax(0,1fr);
+  }
+
+  /* ③ BD 三列 → 单列 */
+  .calc-view .bd-layout{
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:12px;
+  }
+  .calc-view .bd-results{grid-column:auto}
+
+  /* ④ 属性格子 6 列 → 3 列 */
+  .calc-view .bd-statgrid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;
+  }
+  .calc-view .bd-stat{padding:7px 6px; font-size:12.5px}
+  .calc-view .bd-stat-name{font-size:12px; gap:3px}
+
+  /* ⑤ 天赋树三列 → 单列，节点改为流式排列 */
+  .calc-view .bd-branches{
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  .calc-view .bd-tree{
+    position:relative;
+    min-height:auto;
+    display:flex; flex-wrap:wrap; gap:6px;
+    padding:10px;
+  }
+  .calc-view .bd-tree-links{display:none}
+  .calc-view .bd-node{
+    position:static !important;
+    transform:none !important;
+    width:calc(25% - 5px);
+    min-width:56px;
+    height:auto;
+    min-height:50px;
+  }
+
+  /* 计算器：字段两列 → 单列 */
+  .calc-view .calc-fields{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  .calc-view .calc-role-chip{
+    grid-template-columns:auto minmax(0,1fr);
+    row-gap:6px;
+  }
+
+  /* 页签：横向滚动，不换行挤压 */
+  .calc-tabs{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .calc-tabs::-webkit-scrollbar{display:none}
+  .calc-tab{flex:none}
+}
+
+/* ── 520px：按钮与页头换行，解决 math-link 的 nowrap 溢出 ── */
+@media(max-width:520px){
+  .calc-view :is(.page-heading, .bd-heading, .strength-heading){
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  /* 所有按钮允许换行，不再用 nowrap 顶破视口 */
+  .calc-view .button,
+  .calc-view .strength-math-link{
+    white-space:normal;
+    min-height:30px;
+    padding:5px 10px;
+    font-size:11.5px;
+    max-width:100%;
+    flex:none;
+  }
+  .calc-view .strength-math-link{margin-left:0}
+
+  /* 表格：保持可横滚，最小宽度下调以免过度溢出 */
+  .calc-view .strength-table{min-width:640px}
+  .calc-view .calc-table{min-width:420px}
+  .calc-view :is(.calc-table, .strength-table){font-size:12px}
+  .calc-view :is(.calc-table, .strength-table) :is(th, td){padding:7px 8px}
+
+  /* 强度榜动作按钮区允许换行 */
+  .calc-view .strength-actions{
+    white-space:normal;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+}
+
+/* ── 560px：属性格子 2 列，节点 3 列 ── */
+@media(max-width:560px){
+  .calc-view .bd-statgrid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .calc-view .bd-node{
+    width:calc(33.333% - 5px);
+    min-width:52px;
+  }
+  .calc-view .bd-levels{gap:6px}
+}
+
+/* ── 400px：最窄，确保零溢出 ── */
+@media(max-width:400px){
+  .calc-view .bd-node{width:calc(50% - 5px)}
+  .calc-view .bd-statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .calc-view .strength-compare-grid{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .calc-view .strength-facts{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .calc-view .strength-table{min-width:560px}
+  .calc-view .calc-table{min-width:380px}
+  /* 表格字号再降，减少横向滚动距离 */
+  .calc-view :is(.calc-table, .strength-table){font-size:11.5px}
+}
+
+/* ── 外壳页签（640px 以下隐藏副标签） ── */
 @media(max-width:640px){
   .calc-hd-in{padding:9px 12px; gap:10px}
   .calc-brand b{font-size:14px}
