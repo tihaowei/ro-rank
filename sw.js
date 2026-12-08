@@ -1,6 +1,6 @@
 ﻿/* RO 倖存者 · 戰力榜 Service Worker
    策略：页面走网络优先（保证每天看到最新），失败回退缓存；静态资源缓存优先 */
-const V = 'ro-rank-v86';
+const V = 'ro-rank-v88';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
