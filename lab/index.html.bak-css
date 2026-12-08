@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="RO 倖存者 · 計算器：BD 配裝模擬、萬能計算器、強度排行榜">
+<meta name="theme-color" content="#0a0d11">
+<title>計算器 · BD 模擬器 / 收益試算 / 強度榜</title>
+<!--
+  模块样式：源自源站 src/features/*.css
+  bd.js 与 calculator.js 不会自己注入 CSS（依赖源站 HTML 的 <link>），
+  必须在这里显式引入；strength.js 会自行注入 strength.css，这里一并预载避免 FOUC。
+-->
+<link rel="stylesheet" href="./modules/features/bd.css">
+<link rel="stylesheet" href="./modules/features/calculator.css">
+<link rel="stylesheet" href="./modules/features/strength.css">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════
+   計算器（lab）样式层
+   ───────────────────────────────────────────────────────────────────────
+   本文件做两件事：
+     1. 定义源站三个引擎所需的 CSS 变量（--surface / --accent / --border …）
+        映射到主站配色，让 bd.css / calculator.css / strength.css 正常生效；
+     2. 补齐源站 styles.css 里的通用组件（.panel / .button / .pill / 表单），
+        使嵌入的模块与主站观感一致。
+   配色来源：主站 index.html/wiki.html 的 :root
+     --bg #0a0d11 / --panel #12171d / --gold #d8b06a / --line rgba(255,255,255,.075)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root{
+  /* ── 主站配色（外壳自用）── */
+  --m-bg:#0a0d11;
+  --m-panel:#12171d;
+  --m-panel2:#161c24;
+  --m-line:rgba(255,255,255,.075);
+  --m-line2:rgba(255,255,255,.12);
+  --m-gold:#d8b06a;
+  --m-gold2:#f3dcae;
+  --m-text:#e9e5dc;
+  --m-muted:#939aa3;
+  --m-faint:#5f666f;
+
+  /* ── 源站引擎所需变量（映射到主站暗色）── */
+  --bg:var(--m-bg);
+  --bg-lit:var(--m-panel);
+  --surface:var(--m-panel);
+  --surface-muted:rgba(255,255,255,.028);
+  --surface-raised:var(--m-panel2);
+  --text:var(--m-text);
+  --muted-strong:#b9c0c9;
+  --muted:var(--m-muted);
+  --border:var(--m-line);
+  --border-strong:var(--m-line2);
+  --accent:var(--m-gold);
+  --accent-text:var(--m-gold2);
+  --accent-soft:rgba(216,176,106,.13);
+  --ok:#54ab8d;
+  --danger:#d8624f;
+  --warning:#d9a95c;
+  --shadow:0 8px 24px rgba(0,0,0,.28);
+  --radius:12px;
+  --header:rgba(10,13,17,.96);
+  --font:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--m-bg);
+  color:var(--m-text);
+  font-family:var(--font);
+  font-size:14px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+/* ══════════════ 顶栏 ══════════════ */
+.calc-hd{
+  position:sticky; top:0; z-index:40;
+  background:linear-gradient(180deg,rgba(10,13,17,.98),rgba(10,13,17,.92));
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--m-line);
+}
+.calc-hd-in{
+  max-width:1400px; margin:0 auto; padding:12px 20px 11px;
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+}
+.calc-brand{display:flex; align-items:baseline; gap:9px; flex:none}
+.calc-brand b{
+  font-size:16px; letter-spacing:1.1px; color:#fff; font-weight:700;
+}
+.calc-brand em{
+  font-style:normal; font-size:9.5px; letter-spacing:1.3px;
+  color:var(--m-faint); font-weight:600;
+}
+.calc-back{
+  margin-left:auto; flex:none;
+  font-size:11.5px; color:var(--m-muted);
+  padding:5px 12px; border-radius:6px;
+  border:1px solid var(--m-line);
+  transition:.15s; line-height:1.5;
+}
+.calc-back:hover{
+  border-color:rgba(216,176,106,.42);
+  color:var(--m-gold2);
+  background:rgba(216,176,106,.06);
+}
+
+/* ══════════════ 页签 ══════════════ */
+.calc-tabs{
+  max-width:1400px; margin:0 auto; padding:0 20px;
+  display:flex; gap:2px;
+  border-bottom:1px solid var(--m-line);
+  overflow-x:auto; scrollbar-width:none;
+}
+.calc-tabs::-webkit-scrollbar{display:none}
+.calc-tab{
+  padding:9px 14px 10px;
+  font-size:12.5px; color:var(--m-faint);
+  white-space:nowrap; position:relative;
+  transition:color .15s, background .15s;
+  border-radius:6px 6px 0 0;
+  display:inline-flex; align-items:baseline; gap:6px;
+}
+.calc-tab .lb{font-weight:600}
+.calc-tab .sub{
+  font-size:9.5px; font-weight:400;
+  color:var(--m-faint); opacity:.85;
+}
+.calc-tab:hover{color:var(--m-muted); background:rgba(255,255,255,.028)}
+.calc-tab.on{color:var(--m-gold2); background:rgba(216,176,106,.07)}
+.calc-tab.on .lb{font-weight:700}
+.calc-tab.on .sub{color:rgba(216,176,106,.72)}
+.calc-tab.on:after{
+  content:""; position:absolute; left:12px; right:12px; bottom:0;
+  height:2px; background:var(--m-gold); border-radius:1px;
+}
+
+/* ══════════════ 主体 ══════════════ */
+.calc-main{
+  max-width:1400px; margin:0 auto; padding:18px 20px 80px;
+}
+
+/* ══════════════ 加载 / 错误态 ══════════════ */
+.calc-state{
+  padding:54px 22px; text-align:center;
+  border:1px dashed var(--m-line); border-radius:var(--radius);
+  background:rgba(255,255,255,.014);
+}
+.calc-state b{
+  display:block; font-size:14.5px; color:var(--m-text);
+  margin-bottom:7px; font-weight:650;
+}
+.calc-state p{
+  font-size:12px; color:var(--m-muted); line-height:1.85;
+}
+.calc-state .spin{
+  display:inline-block; width:19px; height:19px; margin-bottom:15px;
+  border:2px solid rgba(216,176,106,.22);
+  border-top-color:var(--m-gold);
+  border-radius:50%;
+  animation:calc-spin .8s linear infinite;
+}
+@keyframes calc-spin{to{transform:rotate(360deg)}}
+.calc-state.err{
+  border-color:rgba(216,98,79,.32);
+  background:rgba(216,98,79,.045);
+}
+.calc-state.err b{color:#e88b7c}
+.calc-state code{
+  display:inline-block; margin-top:4px;
+  font-size:11px; color:var(--m-muted);
+  background:rgba(0,0,0,.38); padding:3px 7px; border-radius:5px;
+  font-family:ui-monospace,Consolas,monospace;
+  max-width:100%; overflow-wrap:anywhere;
+}
+.calc-retry{
+  margin-top:15px; padding:7px 18px; border-radius:7px;
+  border:1px solid rgba(216,176,106,.36);
+  color:var(--m-gold2); font-size:12px; font-weight:600;
+  transition:.15s;
+}
+.calc-retry:hover{background:rgba(216,176,106,.12)}
+
+.calc-view{min-height:320px}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   通用组件补齐（源站 styles.css 的对应项，按主站配色重写）
+   模块内部大量使用这些类，缺一个就会退回浏览器默认样式
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 面板 ── */
+.panel{
+  min-width:0;
+  border:1px solid var(--m-line);
+  border-radius:var(--radius);
+  background:var(--m-panel);
+  box-shadow:0 2px 10px rgba(0,0,0,.22);
+}
+
+/* ── 文字 ── */
+.muted{color:var(--m-muted)}
+.muted-strong{color:var(--muted-strong)}
+
+/* ── 按钮 ── */
+.button{
+  display:inline-flex; min-height:34px; gap:7px;
+  align-items:center; justify-content:center;
+  padding:6px 13px;
+  border:1px solid var(--m-line2);
+  border-radius:7px;
+  background:rgba(255,255,255,.04);
+  color:var(--m-text);
+  font-size:12.5px; font-weight:600;
+  text-decoration:none;
+  transition:background .15s, border-color .15s, color .15s;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.button:hover{
+  background:rgba(255,255,255,.075);
+  border-color:rgba(255,255,255,.18);
+}
+.button.primary,
+button.primary{
+  background:linear-gradient(180deg,rgba(216,176,106,.22),rgba(216,176,106,.12));
+  border-color:rgba(216,176,106,.42);
+  color:var(--m-gold2);
+}
+.button.primary:hover,
+button.primary:hover{
+  background:linear-gradient(180deg,rgba(216,176,106,.3),rgba(216,176,106,.18));
+  border-color:rgba(216,176,106,.55);
+}
+.button:disabled,
+button:disabled{opacity:.45; cursor:not-allowed}
+
+/* ── 药丸标签 ── */
+.pill{
+  display:inline-flex; gap:5px; align-items:center;
+  border-radius:30px;
+  background:rgba(216,176,106,.12);
+  color:var(--m-gold2);
+  min-height:22px; padding:2px 9px;
+  font-size:10.5px; font-weight:650;
+  white-space:nowrap;
+}
+
+/* ── 标题区 ── */
+.page-heading{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:18px; margin-bottom:18px;
+}
+.page-heading h1{
+  font-size:22px; font-weight:700; letter-spacing:.3px;
+  color:#fff; line-height:1.3;
+}
+.page-heading p{
+  margin-top:6px; font-size:12.5px; color:var(--m-muted);
+}
+
+/* ── 空态 / 载入 ── */
+.empty-state{
+  text-align:center; padding:44px 22px;
+  display:grid; justify-items:center; gap:11px;
+}
+.loading{
+  display:grid; place-items:center; min-height:200px;
+  color:var(--m-muted); font-size:12.5px;
+}
+
+/* ── 折叠区：统一图标替代裸露 ▶ ── */
+summary{
+  cursor:pointer;
+  list-style:none;
+  display:flex; align-items:center; gap:7px;
+  padding:7px 0;
+  color:var(--m-muted);
+  font-size:12.5px;
+  font-weight:600;
+  transition:color .15s;
+  user-select:none;
+}
+summary:hover{color:var(--m-text)}
+summary::-webkit-details-marker{display:none}
+summary::marker{content:""}
+/* 自绘三角 */
+summary::before{
+  content:"";
+  flex:none;
+  width:0; height:0;
+  border-left:5px solid currentColor;
+  border-top:4px solid transparent;
+  border-bottom:4px solid transparent;
+  opacity:.6;
+  transition:transform .18s ease, opacity .15s;
+  transform-origin:22% 50%;
+}
+details[open] > summary::before{
+  transform:rotate(90deg);
+  opacity:.9;
+}
+details[open] > summary{color:var(--m-text)}
+/* 折叠内容缩进对齐 */
+details > *:not(summary){
+  margin-left:12px;
+  padding-left:11px;
+  border-left:1px solid rgba(255,255,255,.055);
+}
+
+/* ── 表单控件：清掉白底原生框 ── */
+:where(input:not([type='file']):not([type='checkbox']):not([type='radio']),
+       select, textarea){
+  min-height:32px;
+  padding:5px 9px;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--m-line2);
+  border-radius:7px;
+  color:var(--m-text);
+  font:inherit;
+  font-size:12.5px;
+  font-weight:500;
+  transition:border-color .15s, background .15s, box-shadow .15s;
+  appearance:none;
+  -webkit-appearance:none;
+}
+:where(input:not([type='file']):not([type='checkbox']):not([type='radio']),
+       select, textarea):hover{
+  border-color:rgba(255,255,255,.2);
+  background:rgba(255,255,255,.05);
+}
+:where(input, select, textarea):focus,
+:where(input, select, textarea):focus-visible{
+  outline:none;
+  border-color:rgba(216,176,106,.55);
+  background:rgba(255,255,255,.06);
+  box-shadow:0 0 0 3px rgba(216,176,106,.11);
+}
+input::placeholder, textarea::placeholder{
+  color:var(--m-faint); opacity:1;
+}
+
+/* 数字输入：去掉上下微调箭头，保持宽度紧凑 */
+input[type='number']{-moz-appearance:textfield}
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button{
+  -webkit-appearance:none; margin:0;
+}
+
+/* select：自绘下拉箭头 */
+select{
+  padding-right:26px;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23939aa3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 9px center;
+  background-size:9px 5px;
+}
+select option{
+  background:var(--m-panel2);
+  color:var(--m-text);
+}
+
+/* checkbox：自绘，与主站一致 */
+input[type='checkbox'],
+input[type='radio']{
+  appearance:none;
+  -webkit-appearance:none;
+  width:15px; height:15px;
+  flex:none;
+  border:1px solid var(--m-line2);
+  border-radius:4px;
+  background:rgba(255,255,255,.035);
+  cursor:pointer;
+  position:relative;
+  transition:background .15s, border-color .15s;
+  vertical-align:-2px;
+  margin:0 5px 0 0;
+}
+input[type='radio']{border-radius:50%}
+input[type='checkbox']:hover,
+input[type='radio']:hover{
+  border-color:rgba(255,255,255,.22);
+  background:rgba(255,255,255,.055);
+}
+input[type='checkbox']:checked,
+input[type='radio']:checked{
+  background:rgba(216,176,106,.85);
+  border-color:rgba(216,176,106,.95);
+}
+input[type='checkbox']:checked::after{
+  content:"";
+  position:absolute;
+  left:4px; top:1px;
+  width:5px; height:9px;
+  border-right:2px solid #14100a;
+  border-bottom:2px solid #14100a;
+  transform:rotate(42deg);
+}
+input[type='radio']:checked::after{
+  content:"";
+  position:absolute;
+  left:4px; top:4px;
+  width:5px; height:5px;
+  border-radius:50%;
+  background:#14100a;
+}
+input[type='file']{
+  max-width:100%;
+  font-size:11.5px;
+  color:var(--m-muted);
+}
+input[type='file']::file-selector-button{
+  margin-right:8px;
+  padding:4px 10px;
+  border:1px solid var(--m-line2);
+  border-radius:6px;
+  background:rgba(255,255,255,.045);
+  color:var(--m-text);
+  font:inherit; font-size:11.5px;
+  cursor:pointer;
+  transition:background .15s;
+}
+input[type='file']::file-selector-button:hover{
+  background:rgba(255,255,255,.08);
+}
+
+/* 焦点可见性（键盘操作） */
+:where(button, a, summary, input, select, textarea):focus-visible{
+  outline:2px solid rgba(216,176,106,.75);
+  outline-offset:2px;
+}
+:where(input, select, textarea):focus-visible{outline:none}
+
+/* ══════════════ 模块内部通用排版修正 ══════════════ */
+/* 区块标题：与上方内容拉开距离，与紧邻控件成组 */
+.calc-view :is(h2, h3, h4){
+  color:var(--m-text);
+  font-weight:650;
+  line-height:1.3;
+}
+.calc-view h2{
+  font-size:17px;
+  margin:22px 0 10px;
+  padding-bottom:0;
+}
+.calc-view h2:first-child{margin-top:0}
+.calc-view h3{font-size:14.5px; margin:16px 0 8px}
+.calc-view h4{font-size:13px; margin:12px 0 6px}
+
+/* 段落说明文字 */
+.calc-view p{font-size:12.5px; color:var(--m-muted); line-height:1.7}
+.calc-view p + p{margin-top:6px}
+
+/* 表格 */
+.calc-view table{
+  border-collapse:collapse;
+  font-size:12.5px;
+}
+.calc-view :is(th, td){
+  padding:6px 9px;
+  border-bottom:1px solid rgba(255,255,255,.045);
+}
+.calc-view th{
+  color:var(--m-muted); font-weight:600; text-align:left;
+  font-size:11px; letter-spacing:.4px;
+}
+
+/* 分隔线 */
+.calc-view hr{
+  border:0; border-top:1px solid var(--m-line); margin:16px 0;
+}
+
+/* 列表 */
+.calc-view :is(ul, ol){
+  padding-left:18px;
+  font-size:12.5px; color:var(--m-muted);
+}
+.calc-view li{margin:3px 0}
+
+/* ══════════════ 图标：图集转为单色，与主站线性图标一致 ══════════════
+   实测结论（2026-12-08）：
+     页面上并无任何文本 emoji（检测 0 处）。所有图标都是
+     <span class="game-art art-xxx"><svg><image href="blob:…"/></svg></span>，
+     即 SVG 内嵌 atlas.webp 的雪碧图切片。
+     它们在 19×24px 下是彩色物品小图，视觉上与 emoji 无异，与主站
+     的单色线性图标风格冲突。
+   处理：用 CSS 把位图转成单色剪影（灰度 + 亮度映射为透明度 + 主题色染色），
+     保持形状可辨识，但去掉彩色噪点。不修改 artwork.js 与图集本身。
+   ──────────────────────────────────────────────────────────────────── */
+.calc-view .game-art{
+  /* 先把彩色位图压成单位透明度的灰阶剪影 */
+  filter: grayscale(1) brightness(0) invert(1);
+  opacity:.62;
+  transition:opacity .15s, filter .15s;
+}
+.calc-view .game-art svg,
+.calc-view .game-art image{
+  /* 裁掉 SVG 视口外的溢出，避免切片互相压叠 */
+  overflow:hidden;
+}
+/* 交互态：hover / 选中时提亮，用主题金色 */
+.calc-view .game-art:hover,
+.calc-view .bd-node:hover .game-art,
+.calc-view .bd-node.selected .game-art,
+.calc-view .bd-node.has-rank .game-art{
+  opacity:1;
+  filter:grayscale(1) brightness(0) invert(1) sepia(.7) saturate(3) hue-rotate(2deg);
+}
+/* 已点选的天赋节点内的图标用金色 */
+.calc-view .bd-node.has-rank .game-art,
+.calc-view .bd-node.selected .game-art{
+  filter:grayscale(1) brightness(0) invert(.82) sepia(.95) saturate(4.5) hue-rotate(354deg);
+  opacity:.95;
+}
+/* 大尺寸装饰图标（职业徽章）保留轻微彩色，避免完全失去辨识 */
+.calc-view .bd-class-badge .game-art,
+.calc-view .calc-role-chip .game-art{
+  filter:none;
+  opacity:1;
+}
+
+/* ══════════════ 页脚 ══════════════ */
+.calc-foot{
+  margin-top:36px; padding-top:15px;
+  border-top:1px solid var(--m-line);
+  font-size:10.5px; color:var(--m-faint); line-height:1.95;
+}
+.calc-foot a{color:var(--m-muted); border-bottom:1px dotted var(--m-line)}
+.calc-foot a:hover{color:var(--m-gold2)}
+.calc-foot code{
+  font-size:10px; color:var(--m-muted);
+  background:rgba(0,0,0,.3); padding:1px 5px; border-radius:4px;
+  font-family:ui-monospace,Consolas,monospace;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   响应式
+   桌面三列（204 / 804 / 320）必须保留 —— 只在 max-width 断点内覆盖。
+   实测移动端问题（390px，2026-12-08）：
+     · BD     横向溢出 32px：.bd-statgrid 6 列被挤成 21px/列，内容顶破视口
+     · 強度榜  横向溢出 365px：.strength-controls 三列最小 475px
+     · 两处宽表（min-width 480 / 740）父容器未给出可滚动边界
+   逐项修复如下。
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 中等宽度：BD 由三列降为两列（模块自带 930px 断点，这里补 760px）── */
+@media(max-width:760px){
+  /* BD 布局降为单列 */
+  .calc-view .bd-layout{
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:12px;
+  }
+  .calc-view .bd-results{grid-column:auto}
+  /* 属性格子：6 列 → 3 列 → 再窄则 2 列 */
+  .calc-view .bd-statgrid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;
+  }
+  .calc-view .bd-stat{padding:7px 6px; font-size:12.5px}
+  .calc-view .bd-stat-name{font-size:12px; gap:3px}
+  /* 天赋树三列 → 单列 */
+  .calc-view .bd-branches{
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  /* 天赋节点：不再用绝对定位百分比宽度，避免挤压成 44px */
+  .calc-view .bd-tree{
+    min-height:auto;
+    display:flex; flex-wrap:wrap; gap:6px;
+    padding:10px;
+  }
+  .calc-view .bd-tree-links{display:none}
+  .calc-view .bd-node{
+    position:static !important;
+    transform:none !important;
+    width:calc(25% - 5px);
+    min-width:56px;
+    height:auto;
+    min-height:50px;
+  }
+  /* 强度榜控制区三列 → 单列 */
+  .calc-view .strength-controls{
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:9px;
+    margin:13px 0;
+  }
+  /* 计算器字段两列 → 单列 */
+  .calc-view .calc-fields{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+  /* 计算器角色卡：三列 → 两行 */
+  .calc-view .calc-role-chip{
+    grid-template-columns:auto minmax(0,1fr);
+    row-gap:6px;
+  }
+  /* 页签：允许横向滚动，不换行挤压 */
+  .calc-tabs{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  .calc-tabs::-webkit-scrollbar{display:none}
+  .calc-tab{flex:none}
+}
+
+/* ── 窄屏（≤560px）：进一步压缩 ── */
+@media(max-width:560px){
+  /* 属性格子 2 列 */
+  .calc-view .bd-statgrid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .calc-view .bd-node{
+    width:calc(33.333% - 5px);
+    min-width:52px;
+  }
+  /* 等级输入两列保持，但压缩间距 */
+  .calc-view .bd-levels{gap:6px}
+  /* 表格：确保父级可横滚且不吃掉高度 */
+  .calc-view .calc-table-wrap,
+  .calc-view .strength-table-wrap{
+    overflow-x:auto;
+    max-width:100%;
+    -webkit-overflow-scrolling:touch;
+  }
+  .calc-view .calc-table,
+  .calc-view .strength-table{
+    /* 窄屏保持最小宽度以便横滚读全列 */
+    min-width:100%;
+  }
+  .calc-view .strength-table{min-width:640px}
+  .calc-view .calc-table{min-width:420px}
+  /* 表格字号略降 */
+  .calc-view :is(.calc-table, .strength-table){font-size:12px}
+  .calc-view :is(.calc-table, .strength-table) :is(th, td){padding:7px 8px}
+}
+
+/* ── 超窄（≤400px）：最少列，杜绝溢出 ── */
+@media(max-width:400px){
+  .calc-view .bd-node{width:calc(50% - 5px)}
+  .calc-view .bd-statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* 长文本允许断行，不撑破容器 */
+  .calc-view :is(h1,h2,h3,h4,p,span,label,td,th){
+    overflow-wrap:anywhere;
+  }
+  .calc-view .strength-table{min-width:560px}
+  .calc-view .calc-table{min-width:380px}
+}
+
+/* ── 通用：所有宽表容器兜底，防止撑破父级 ── */
+.calc-view :is(.calc-table-wrap, .strength-table-wrap){
+  max-width:100%;
+  overflow-x:auto;
+}
+/* 长内容不断词导致溢出的兜底 */
+.calc-view :is(h1,h2,h3,h4,p,li,td,th,label){
+  overflow-wrap:break-word;
+}
+
+/* 窄屏页头按钮：strength-math-link 等带 nowrap 的按钮会顶破视口
+   （实测 375/360px 下 right=376，把文档宽撑到 376） */
+@media(max-width:520px){
+  .calc-view :is(.page-heading, .bd-heading, .strength-heading){
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .calc-view .button{
+    white-space:normal;
+    min-height:30px;
+    padding:5px 10px;
+    font-size:11.5px;
+    max-width:100%;
+  }
+  .calc-view .strength-math-link{
+    white-space:normal;
+    flex:none;
+    max-width:100%;
+    margin-left:0;
+  }
+}
+
+/* ══════════════ 响应式（外壳） ══════════════ */
+@media(max-width:900px){
+  .calc-main{padding:14px 14px 60px}
+  .page-heading{flex-direction:column; align-items:flex-start; gap:10px}
+}
+@media(max-width:640px){
+  .calc-hd-in{padding:9px 12px; gap:10px}
+  .calc-brand b{font-size:14px}
+  .calc-brand em{display:none}
+  .calc-tabs{padding:0 12px}
+  .calc-tab{padding:8px 10px 9px; font-size:11.5px}
+  .calc-tab .sub{display:none}
+  .calc-main{padding:12px 12px 60px}
+  .calc-view h2{font-size:15.5px; margin:18px 0 9px}
+  .page-heading h1{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<header class="calc-hd">
+  <div class="calc-hd-in">
+    <div class="calc-brand">
+      <b>計算器</b>
+      <em>BD 模擬器 · 收益試算 · 強度榜</em>
+    </div>
+    <a class="calc-back" href="../index.html">← 回戰力榜</a>
+  </div>
+  <nav class="calc-tabs" id="calcTabs" role="tablist">
+    <button class="calc-tab on" data-view="bd" role="tab">
+      <span class="lb">BD 模擬器</span><span class="sub">配裝</span>
+    </button>
+    <button class="calc-tab" data-view="calculator" role="tab">
+      <span class="lb">萬能計算器</span><span class="sub">收益</span>
+    </button>
+    <button class="calc-tab" data-view="strength" role="tab">
+      <span class="lb">強度排行榜</span><span class="sub">職業</span>
+    </button>
+  </nav>
+</header>
+
+<main class="calc-main">
+  <div class="calc-view" id="calcView">
+    <div class="calc-state" id="calcState">
+      <span class="spin"></span>
+      <b>正在載入</b>
+      <p>首次載入需下載資料檔（約 2.6 MB），請稍候。</p>
+    </div>
+  </div>
+
+  <footer class="calc-foot">
+    本頁為 <code>RO 倖存者 · 戰力榜</code> 的計算器擴充，獨立於主站。
+    資料檔與引擎模組置於 <code>lab/</code> 目錄，可整目錄刪除而不影響主站。
+    <br>
+    強度排名為純數值推算，僅供參考，請以實際遊玩體驗為準。
+  </footer>
+</main>
+
+<script type="module">
+/* ═══════════════════════════════════════════════════════════════════════
+   計算器外壳：按需加载三个功能模块，统一处理加载态与失败兜底。
+   任一模块或数据加载失败，只在本页显示错误，不影响主站。
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const VIEW = document.getElementById('calcView');
+const TABS = document.getElementById('calcTabs');
+
+/* ── ctx 适配层 ────────────────────────────────────────────────────────
+   源站三个模块共用一套由 app.js 注入的 ctx。这里提供最小等价实现：
+   只补齐实际会用到的字段，其余给安全空实现。
+   ──────────────────────────────────────────────────────────────────── */
+const CALC_CTX = {
+  t: (traditional) => traditional,      // 不启用简繁转换
+  get lang() { return 'zh-TW'; },
+
+  navigate(id) {
+    if (LOADERS[id]) { location.hash = '#' + id; void render(id); }
+  },
+  href(id, detail = '') {
+    return '#' + id + (detail ? '/' + encodeURIComponent(detail) : '');
+  },
+
+  // 角色数据：源站靠浏览器扩展读 HANS，静态站无此能力 → 空
+  getCharacter: () => null,
+  getCharacters: () => [],
+  async refreshCharacter() { return null; },
+  getCombatLedger: () => null,
+
+  // 配装快照跨页签传递：计算器内部不需要 → 安全空实现
+  consumeBuildSnapshot: () => null,
+  openBuild: () => false,
+  getExampleBuild: () => null,
+  openExampleBuild: () => false,
+
+  // 书签：主站已有收藏机制，不重复实现
+  listBookmarks: () => [],
+  isBookmarked: () => false,
+  toggleBookmark: () => false,
+
+  icon: () => document.createElement('span'),
+};
+
+const LOADERS = {
+  bd: {
+    label: 'BD 模擬器',
+    mount: async () => {
+      const m = await import('./modules/features/bd.js');
+      return (root) => m.mountBD(root, CALC_CTX);
+    },
+  },
+  calculator: {
+    label: '萬能計算器',
+    mount: async () => {
+      const m = await import('./modules/features/calculator.js');
+      return (root) => m.mountCalculator(root, CALC_CTX, '');
+    },
+  },
+  strength: {
+    label: '強度排行榜',
+    mount: async () => {
+      const m = await import('./modules/features/strength.js');
+      return (root) => m.mountStrength(root, CALC_CTX, '');
+    },
+  },
+};
+
+const cache = new Map();
+let current = '';
+
+function showLoading(label) {
+  VIEW.innerHTML = `
+    <div class="calc-state">
+      <span class="spin"></span>
+      <b>正在載入${label}</b>
+      <p>模組與資料檔載入中…</p>
+    </div>`;
+}
+
+function showError(label, err) {
+  const msg = String(err && err.message ? err.message : err);
+  const isNet = /fetch|HTTP|Failed to fetch|NetworkError|net::/i.test(msg);
+  VIEW.innerHTML = `
+    <div class="calc-state err">
+      <b>${label}資料未就緒</b>
+      <p>
+        無法載入所需模組或資料檔。<br>
+        ${isNet
+          ? '請確認 <code>lab/modules/data/catalog.json</code> 是否存在，或網路是否可用。'
+          : '模組載入發生錯誤，詳情見下方。'}
+        <br><code>${msg.slice(0, 180)}</code>
+      </p>
+      <button class="calc-retry" id="calcRetry">重試</button>
+    </div>`;
+  const btn = document.getElementById('calcRetry');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      cache.delete(current);
+      void render(current);
+    });
+  }
+}
+
+async function render(id) {
+  const def = LOADERS[id];
+  if (!def) return;
+  current = id;
+
+  for (const b of TABS.querySelectorAll('.calc-tab')) {
+    const on = b.dataset.view === id;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  }
+
+  showLoading(def.label);
+
+  try {
+    let mountFn = cache.get(id);
+    if (!mountFn) {
+      mountFn = await def.mount();
+      if (typeof mountFn !== 'function') {
+        throw new Error('模組未匯出掛載函式');
+      }
+      cache.set(id, mountFn);
+    }
+
+    VIEW.innerHTML = '';
+    const host = document.createElement('div');
+    host.className = 'calc-host';
+    host.dataset.view = id;
+    VIEW.appendChild(host);
+
+    await mountFn(host);
+  } catch (err) {
+    console.error('[calc] ' + id + ' 載入失敗', err);
+    showError(def.label, err);
+  }
+}
+
+TABS.addEventListener('click', (e) => {
+  const btn = e.target.closest('.calc-tab');
+  if (!btn) return;
+  const id = btn.dataset.view;
+  if (id && id !== current) {
+    location.hash = '#' + id;
+    void render(id);
+  }
+});
+
+function routeFromHash() {
+  const id = (location.hash || '').replace(/^#/, '') || 'bd';
+  return LOADERS[id] ? id : 'bd';
+}
+
+window.addEventListener('hashchange', () => {
+  const id = routeFromHash();
+  if (id !== current) void render(id);
+});
+
+void render(routeFromHash());
+</script>
+</body>
+</html>
