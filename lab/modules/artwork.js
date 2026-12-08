@@ -1,6 +1,7 @@
 import { tiles, atlasWidth, atlasHeight, tileSize } from './data/artwork-atlas.js';
 
 const atlasUrl = new URL('../assets/game-icons/atlas.webp', import.meta.url).href;
+const glyphUrl = new URL('../assets/game-icons/glyph-atlas.webp', import.meta.url).href;
 let atlas;
 let objectUrl;
 let loading;
@@ -87,23 +88,119 @@ const stock = {
     refine: ['anvil', 'sand'], materials: ['crystal-bars', 'aqua'], trade: ['coins', 'gold'], daily: ['sunbeams', 'gold'], weekly: ['hourglass', 'violet'], custom: ['scroll-unfurled', 'aqua'],
   },
   classes: {
-    swordsman: ['broadsword', 'steel'], knight: ['winged-sword', 'steel'], crusader: ['holy-symbol', 'gold'], lord_knight: ['two-handed-sword', 'ruby'], paladin: ['checked-shield', 'gold'], rune_knight: ['dragon-head', 'ruby'], royal_guard: ['shield-reflect', 'gold'],
-    mage: ['magic-hat', 'violet'], wizard: ['wizard-staff', 'violet'], sage: ['spell-book', 'aqua'], high_wizard: ['burning-meteor', 'ruby'], professor: ['book-aura', 'violet'], warlock: ['vortex', 'violet'], sorcerer: ['crystal-ball', 'aqua'],
-    archer: ['bow-arrow', 'jade'], hunter: ['archery-target', 'jade'], bard: ['harp', 'aqua'], dancer: ['feather', 'ruby'], sniper: ['high-shot', 'steel'], clown: ['juggler', 'violet'], gypsy: ['sunbeams', 'ruby'], ranger: ['quiver', 'jade'], minstrel: ['harp', 'gold'], wanderer: ['wind-slap', 'aqua'],
-    acolyte: ['first-aid-kit', 'gold'], priest: ['holy-symbol', 'gold'], monk: ['fist', 'ruby'], high_priest: ['holy-grail', 'gold'], champion: ['gauntlet', 'ruby'], arch_bishop: ['angel-wings', 'gold'], archbishop: ['angel-wings', 'gold'], sura: ['armor-punch', 'ruby'],
-    thief: ['cloak-dagger', 'violet'], assassin: ['knife-thrust', 'violet'], rogue: ['ninja-mask', 'aqua'], assassin_cross: ['poison-bottle', 'jade'], stalker: ['hood', 'violet'], guillotine_cross: ['dripping-blade', 'ruby'], shadow_chaser: ['triple-skulls', 'violet'],
-    merchant: ['cash', 'gold'], blacksmith: ['anvil', 'steel'], alchemist: ['potion-ball', 'jade'], whitesmith: ['hammer-drop', 'steel'], creator: ['round-bottom-flask', 'violet'], mechanic: ['gears', 'steel'], genetic: ['tree-growth', 'jade'],
-    taekwon: ['wingfoot', 'steel'], star_gladiator: ['round-star', 'gold'], soul_linker: ['magic-palm', 'aqua'], ninja: ['shuriken', 'steel'], gunslinger: ['silver-bullet', 'sand'], novice: ['light-backpack', 'sand'], super_novice: ['backup', 'gold'],
+    'swordsman': ['broadsword', 'steel'], 'mage': ['magic-hat', 'violet'], 'archer': ['bow-arrow', 'jade'],
+    'acolyte': ['first-aid-kit', 'gold'], 'thief': ['cloak-dagger', 'violet'], 'merchant': ['cash', 'gold'],
+    'taekwon': ['boot-kick', 'steel'], 'ninja': ['shuriken', 'steel'], 'gunslinger': ['revolver', 'sand'],
+    'knight': ['winged-sword', 'steel'], 'crusader': ['cross-shield', 'gold'], 'wizard': ['wizard-staff', 'violet'],
+    'sage': ['spell-book', 'aqua'], 'hunter': ['archery-target', 'jade'], 'bard': ['harp', 'aqua'],
+    'priest': ['holy-symbol', 'gold'], 'monk': ['mailed-fist', 'ruby'], 'assassin': ['knife-thrust', 'violet'],
+    'rogue': ['ninja-mask', 'aqua'], 'blacksmith': ['anvil', 'steel'], 'alchemist': ['potion-ball', 'jade'],
+    'star_gladiator': ['round-star', 'gold'], 'soul_linker': ['magic-palm', 'aqua'], 'arch_bishop': ['angel-wings', 'gold'],
+    'genetic': ['tree-growth', 'jade'], 'guillotine_cross': ['dripping-blade', 'ruby'], 'kagerou': ['ninja-star', 'violet'],
+    'mechanic': ['gears', 'steel'], 'minstrel': ['lyre', 'gold'], 'ranger': ['quiver', 'jade'],
+    'rebellion': ['winchester-rifle', 'sand'], 'royal_guard': ['bordered-shield', 'gold'], 'rune_knight': ['rune-sword', 'ruby'],
+    'shadow_chaser': ['triple-skulls', 'violet'], 'sorcerer': ['crystal-ball', 'aqua'], 'soul_reaper': ['soul', 'violet'],
+    'star_emperor': ['star-formation', 'gold'], 'sura': ['armor-punch', 'ruby'], 'warlock': ['vortex', 'violet'],
+    'lord_knight': ['two-handed-sword', 'ruby'], 'paladin': ['checked-shield', 'gold'], 'high_wizard': ['burning-meteor', 'ruby'],
+    'professor': ['book-aura', 'violet'], 'dancer': ['feather', 'ruby'], 'sniper': ['high-shot', 'steel'],
+    'clown': ['juggler', 'violet'], 'gypsy': ['sunbeams', 'ruby'], 'wanderer': ['wind-slap', 'aqua'],
+    'high_priest': ['holy-grail', 'gold'], 'champion': ['gauntlet', 'ruby'], 'archbishop': ['angel-wings', 'gold'],
+    'assassin_cross': ['poison-bottle', 'jade'], 'stalker': ['hood', 'violet'], 'whitesmith': ['hammer-drop', 'steel'],
+    'creator': ['round-bottom-flask', 'violet'], 'novice': ['light-backpack', 'sand'], 'super_novice': ['backup', 'gold'],
   },
   skills: {
-    bash: ['sword-wound', 'steel'], sword_dance: ['sword-clash', 'steel'],
-    shield_bash: ['shield-bash', 'steel'], magnum: ['fire-breath', 'ruby'],
-    firebolt: ['burning-meteor', 'ruby'], firewall: ['wall-light', 'ruby'], fire_wall: ['wall-light', 'ruby'],
-    coldbolt: ['ice-bolt', 'aqua'], frost_diver: ['snowflake-2', 'aqua'],
-    lightning: ['lightning-arc', 'gold'], thunderstorm: ['lightning-arc', 'violet'],
-    napalm: ['magic-palm', 'violet'], soul_strike: ['holy-symbol', 'gold'],
-    double_strafe: ['winged-arrow', 'jade'], stone_curse: ['stone-pile', 'violet'],
-    provoke: ['wolf-head', 'ruby'], demoralizing_shout: ['wolf-head', 'violet'],
+    'bash': ['broadsword', 'steel'], 'magnum': ['fire-breath', 'steel'], 'sword_dance': ['katana', 'steel'],
+    'provoke': ['pointy-sword', 'steel'], 'demoralizing_shout': ['wolf-head', 'steel'], 'shield_bash': ['checked-shield', 'steel'],
+    'sword_mastery': ['two-handed-sword', 'steel'], 'two_hand': ['ancient-sword', 'steel'], 'endure': ['shield-reflect', 'steel'],
+    'hp_recovery': ['regeneration', 'steel'], 'auto_berserk': ['mailed-fist', 'steel'], 'firebolt': ['fire-bomb', 'violet'],
+    'coldbolt': ['ice-bolt', 'violet'], 'lightning': ['lightning-arc', 'violet'], 'soul_strike': ['holy-symbol', 'violet'],
+    'napalm': ['psychic-waves', 'violet'], 'fire_wall': ['fire-zone', 'violet'], 'frost_diver': ['snowflake-1', 'violet'],
+    'sight': ['fire-ring', 'violet'], 'thunderstorm': ['chain-lightning', 'violet'], 'sp_recovery': ['health-increase', 'steel'],
+    'energy_coat': ['shining-sword', 'steel'], 'stone_curse': ['triple-skulls', 'steel'], 'double_strafe': ['bow-arrow', 'jade'],
+    'arrow_shower': ['high-shot', 'jade'], 'arrow_rain': ['arrow-scope', 'jade'], 'retreat': ['spears', 'jade'],
+    'arcane_shot': ['winged-arrow', 'jade'], 'fire_arrow': ['arrow-cluster', 'jade'], 'arrow_repel': ['barbed-spear', 'jade'],
+    'owls_eye': ['falcon-moon', 'steel'], 'vultures_eye': ['hawk-emblem', 'steel'], 'concentration': ['brain', 'jade'],
+    'making_arrow': ['arrow-flights', 'steel'], 'heal': ['health-normal', 'gold'], 'holy_light': ['holy-grail', 'gold'],
+    'ruwach': ['holy-water', 'gold'], 'decrease_agi': ['angel-outfit', 'gold'], 'signum_crucis': ['angel-wings', 'gold'],
+    'aqua_benedicta': ['water-splash', 'gold'], 'blessing': ['prayer-beads', 'gold'], 'holy_smite': ['prayer', 'gold'],
+    'increase_agi': ['wingfoot', 'steel'], 'angelus': ['shield-bash', 'steel'], 'divine_protection': ['bell-shield', 'steel'],
+    'demon_bane': ['energy-sword', 'steel'], 'envenom': ['poison-gas', 'violet'], 'sand_attack': ['rock', 'violet'],
+    'throw_stone': ['stone-sphere', 'violet'], 'hiding': ['skull', 'violet'], 'poison_bomb': ['poison-bottle', 'violet'],
+    'shadowstep': ['skull-crossed-bones', 'violet'], 'fan_of_knives': ['bowie-knife', 'violet'], 'caltrops': ['caltrops', 'violet'],
+    'double_attack': ['fist', 'steel'], 'improve_dodge': ['crowned-skull', 'steel'], 'steal': ['coins', 'steel'],
+    'mammonite': ['two-coins', 'gold'], 'cart_revolution': ['wheelbarrow', 'gold'], 'crazy_uproar': ['wolf-howl', 'gold'],
+    'overcharge': ['running-shoe', 'steel'], 'discount': ['coinflip', 'steel'], 'enlarge_weight': ['backpack', 'gold'],
+    'zeny_rain': ['coins-pile', 'gold'], 'cart_rush': ['running-ninja', 'gold'], 'vending': ['crown-coin', 'gold'],
+    'pushcart': ['hand-truck', 'steel'], 'tornado_kick': ['tornado', 'steel'], 'heel_drop': ['boot-kick', 'steel'],
+    'roundhouse': ['high-kick', 'steel'], 'counter_kick': ['boot-stomp', 'steel'], 'sprint': ['sprint', 'steel'],
+    'peaceful_break': ['sunbeams', 'steel'], 'kihop': ['brain-dump', 'steel'], 'mild_wind': ['whirlwind', 'steel'],
+    'shuriken': ['shuriken', 'steel'], 'kunai': ['knife-thrust', 'steel'], 'huuma': ['stone-spear', 'steel'],
+    'flaming_petals': ['fire-shield', 'steel'], 'lightning_strike': ['lightning-slashes', 'steel'], 'dagger_throwing': ['stabbed-note', 'steel'],
+    'cicada': ['ninja-star', 'steel'], 'ninja_soul': ['death-skull', 'steel'], 'triple_action': ['revolver', 'sand'],
+    'rapid_shower': ['winchester-rifle', 'sand'], 'spread_attack': ['fire-wave', 'sand'], 'desperado': ['pistol-gun', 'sand'],
+    'ground_drift': ['wolf-trap', 'sand'], 'tracking': ['arrowhead', 'sand'], 'single_action': ['arrow-wings', 'steel'],
+    'snake_eye': ['arrow-cursor', 'steel'], 'chain_action': ['breaking-chain', 'steel'], 'madness_canceller': ['rune-sword', 'steel'],
+    'peco': ['winged-sword', 'steel'], 'brandish_spear': ['harpoon-trident', 'steel'], 'charge_attack': ['jump-across', 'steel'],
+    'pierce': ['trident', 'steel'], 'spear_boomerang': ['sharp-halberd', 'steel'], 'auto_counter': ['magic-swirl', 'steel'],
+    'bowling_bash': ['arrow-dunk', 'steel'], 'spear_quicken': ['halberd', 'gold'], 'shield_charge': ['edged-shield', 'gold'],
+    'holy_cross': ['bordered-shield', 'gold'], 'grand_cross': ['cross-shield', 'gold'], 'shield_boomerang': ['spiked-shield', 'gold'],
+    'auto_guard': ['magic-palm', 'gold'], 'meteor_storm': ['round-star', 'violet'], 'fire_pillar': ['fire-punch', 'violet'],
+    'frost_nova': ['star-formation', 'violet'], 'storm_gust': ['snowflake-2', 'violet'], 'jupitel_thunder': ['lightning-shield', 'violet'],
+    'lord_of_vermilion': ['lightning-storm', 'violet'], 'volcano': ['fire-ray', 'aqua'], 'deluge': ['water-bolt', 'aqua'],
+    'earth_spike': ['stone-tower', 'aqua'], 'heavens_drive': ['stone-pile', 'aqua'], 'hindsight': ['eagle-head', 'aqua'],
+    'abracadabra': ['magic-hat', 'aqua'], 'blitz_beat': ['lightning-tree', 'jade'], 'detecting': ['owl', 'jade'],
+    'claymore_trap': ['mantrap', 'jade'], 'sandman': ['box-trap', 'jade'], 'beast_strafing': ['barn-owl', 'jade'],
+    'phantasmic_arrow': ['glaive', 'jade'], 'adoramus': ['chalice-drops', 'gold'], 'judex': ['sun-priest', 'gold'],
+    'epiclesis': ['hand-of-god', 'gold'], 'lauda_ramus': ['candle-holder', 'gold'], 'oratio': ['candlebright', 'gold'],
+    'highness_heal': ['health-potion', 'gold'], 'cart_cannon': ['caravan', 'jade'], 'cart_tornado': ['wind-slap', 'jade'],
+    'spore_explosion': ['carnivorous-plant', 'jade'], 'acid_demonstration': ['fire-spell-cast', 'jade'], 'hells_plant': ['plant-seed', 'jade'],
+    'mandragora_howl': ['crow-dive', 'jade'], 'rolling_cutter': ['saber-slash', 'ruby'], 'cross_ripper_slasher': ['magic-shield', 'ruby'],
+    'cross_impact': ['energy-shield', 'ruby'], 'dark_claw': ['brainstorm', 'ruby'], 'poison_smoke': ['poison-cloud', 'ruby'],
+    'hallucination_walk': ['daemon-skull', 'ruby'], 'swirling_petal': ['ninja-mask', 'violet'], 'spirit_charm': ['fire-tail', 'violet'],
+    'kunai_explosion': ['thrown-daggers', 'violet'], 'kunai_splash': ['pitchfork', 'violet'], 'cross_slash': ['riot-shield', 'violet'],
+    'shadow_warrior': ['horned-skull', 'violet'], 'arms_cannon': ['machine-gun', 'steel'], 'flame_launcher': ['fire-flower', 'steel'],
+    'vulcan_arm': ['shotgun', 'steel'], 'silver_sniper': ['arrowed', 'steel'], 'cold_slower': ['ice-shield', 'steel'],
+    'neutral_barrier': ['roman-shield', 'steel'], 'severe_rainstorm': ['harp', 'gold'], 'reverberation': ['lyre', 'gold'],
+    'metallic_sound': ['musical-notes', 'gold'], 'great_echo': ['direwolf', 'gold'], 'windmill_rush': ['wind-hole', 'gold'],
+    'frigg_song': ['musical-score', 'gold'], 'arrow_storm': ['barbed-arrow', 'jade'], 'cluster_bomb': ['fire-silhouette', 'jade'],
+    'warg_strike': ['raven', 'jade'], 'aimed_bolt': ['sun-spear', 'jade'], 'fear_breeze': ['windsock', 'jade'],
+    'electric_shocker': ['gift-trap', 'jade'], 'fire_dance': ['fireball', 'sand'], 'round_trip': ['harpoon-chain', 'sand'],
+    'crimson_marker': ['bleeding-wound', 'sand'], 'dragon_tail': ['fireflake', 'sand'], 'hammer_of_god': ['hammer-drop', 'sand'],
+    'howling_mine': ['sinking-trap', 'sand'], 'cannon_spear': ['spear-feather', 'gold'], 'earth_drive': ['stone-tablet', 'gold'],
+    'shield_press': ['round-shield', 'gold'], 'genesis_ray': ['candles', 'gold'], 'prestige': ['crenulated-shield', 'gold'],
+    'inspiration': ['attached-shield', 'gold'], 'ignition_break': ['fire-dash', 'ruby'], 'wind_cutter': ['windy-stripes', 'ruby'],
+    'dragon_breath': ['fire-gem', 'ruby'], 'hundred_spear': ['war-axe', 'ruby'], 'giant_growth': ['sword-brandish', 'ruby'],
+    'dragon_howling': ['feather', 'ruby'], 'triangle_shot': ['thrown-spear', 'violet'], 'fatal_menace': ['burning-skull', 'violet'],
+    'feint_bomb': ['fire-iris', 'violet'], 'reproduce': ['magic-portal', 'violet'], 'masquerade': ['broken-skull', 'violet'],
+    'auto_shadow_spell': ['brain-freeze', 'violet'], 'elemental_spirit': ['fairy', 'aqua'], 'varetyr_spear': ['ice-spear', 'aqua'],
+    'psychic_wave': ['brain-leak', 'aqua'], 'vacuum_extreme': ['wind-turbine', 'aqua'], 'fire_walk': ['fire-shrine', 'aqua'],
+    'diamond_dust': ['frozen-orb', 'aqua'], 'espa': ['magic-gate', 'violet'], 'eswhoo': ['chewed-skull', 'violet'],
+    'soul_curse': ['dread-skull', 'violet'], 'curse_explosion': ['fanged-skull', 'violet'], 'soul_collect': ['goo-skull', 'violet'],
+    'soul_explosion': ['leaky-skull', 'violet'], 'prominence_kick': ['flame', 'gold'], 'flash_kick': ['boot-prints', 'gold'],
+    'star_emperor_advent': ['star-swirl', 'gold'], 'nova_explosion': ['star-cycle', 'gold'], 'universe_stance': ['star-gate', 'gold'],
+    'gravity_control': ['brain-stem', 'gold'], 'skynet_blow': ['crossed-chains', 'ruby'], 'rampage_blaster': ['thor-fist', 'ruby'],
+    'tiger_cannon': ['sawed-off-shotgun', 'ruby'], 'knuckle_arrow': ['branch-arrow', 'ruby'], 'raising_dragon': ['dragon-head', 'ruby'],
+    'howling_of_lion': ['feather-necklace', 'ruby'], 'comet': ['star-altar', 'violet'], 'crimson_rock': ['flame-claws', 'violet'],
+    'jack_frost': ['ice-bomb', 'violet'], 'tetra_vortex': ['magic-lamp', 'violet'], 'summon_spheres': ['fairy-wings', 'violet'],
+    'frost_misty': ['ice-cube', 'violet'], 'arrow_vulcan': ['broadhead-arrow', 'aqua'], 'dissonance': ['musical-keyboard', 'aqua'],
+    'lullaby': ['music', 'aqua'], 'lokis_veil': ['music-spell', 'aqua'], 'drum_battlefield': ['drum', 'aqua'],
+    'siegfried': ['cherish', 'aqua'], 'sanctuary': ['ankh', 'gold'], 'safety_wall': ['arrows-shield', 'gold'],
+    'benedictio': ['aspergillum', 'gold'], 'magnus_exorcismus': ['caduceus', 'gold'], 'impositio': ['holy-hand-grenade', 'gold'],
+    'magnificat': ['dove', 'gold'], 'call_spirits': ['brain-tentacle', 'ruby'], 'finger_offensive': ['gauntlet', 'ruby'],
+    'chain_combo': ['armor-punch', 'ruby'], 'combo_finish': ['brass-knuckles', 'ruby'], 'fury': ['boxing-glove', 'ruby'],
+    'asura_strike': ['boxing-glove-surprise', 'ruby'], 'sonic_blow': ['drum-kit', 'violet'], 'grimtooth': ['skull-bolt', 'violet'],
+    'enchant_poison': ['poison', 'violet'], 'venom_dust': ['acid', 'violet'], 'cloaking': ['skull-crack', 'violet'],
+    'venom_knife': ['acid-blob', 'violet'], 'back_stab': ['thrown-knife', 'aqua'], 'raid': ['butterfly-knife', 'aqua'],
+    'divest_weapon': ['bolt-shield', 'aqua'], 'intimidate': ['skull-mask', 'aqua'], 'steal_coin': ['cash', 'aqua'],
+    'graffiti': ['book-aura', 'aqua'], 'axe_tornado': ['battle-axe', 'steel'], 'axe_boomerang': ['sharp-axe', 'steel'],
+    'weapon_perfection': ['sun', 'steel'], 'rush_quake': ['thor-hammer', 'steel'], 'greed': ['banknote', 'steel'],
+    'ore_discovery': ['gears', 'steel'], 'acid_terror': ['hand', 'jade'], 'demonstration': ['flaming-claw', 'jade'],
+    'homunculus': ['striped-sword', 'steel'], 'call_homunculus': ['fairy-wand', 'jade'], 'summon_flora': ['soul', 'jade'],
+    'potion_pitcher': ['big-wave', 'jade'], 'chemical_protection': ['dragon-shield', 'jade'], 'warmth_sun': ['flaming-arrow', 'gold'],
+    'solar_burst': ['inferno-bomb', 'gold'], 'full_moon_kick': ['foot-trip', 'gold'], 'new_moon_kick': ['footprint', 'gold'],
+    'falling_star': ['star-flag', 'gold'], 'union': ['falling-star', 'gold'], 'esma': ['skull-signet', 'aqua'],
+    'estin': ['windmill', 'aqua'], 'estun': ['skull-staff', 'aqua'], 'kaizel': ['sun-radiations', 'aqua'],
+    'kaahi': ['sunrise', 'aqua'], 'kaupe': ['sunset', 'aqua'], 'firewall': ['wall-light', 'ruby'],
   },
   dungeons: { r1: ['minotaur', 'jade'], r2: ['tentacle-strike', 'aqua'], r3: ['factory', 'ruby'], r4: ['dragon-head', 'ruby'], r5: ['forest-camp', 'jade'], r6: ['tower', 'violet'], r7: ['dungeon-gate', 'steel'], r8: ['vortex', 'violet'] },
   stages: { prontera: ['castle', 'jade'], sewer: ['water-splash', 'aqua'], sunken: ['anchor', 'aqua'], byalan: ['fish-monster', 'aqua'], payon: ['pine-tree', 'jade'] },
@@ -198,12 +295,20 @@ function tileFor(kind, entry) {
 
 const escape = text => String(text ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 
+const round = value => Math.round(value * 1000) / 1000;
+
 export function artworkMarkup(kind, row, { size = 36, className = '', label = '' } = {}) {
   const { icon, palette, x, y } = tileFor(kind, row);
   const dimension = Number.isFinite(Number(size)) ? Math.max(12, Math.min(160, Number(size))) : 36;
-  const picture = objectUrl ? `<image href="${escape(objectUrl)}" width="${atlasWidth}" height="${atlasHeight}"/>`
-    : `<rect data-artwork-placeholder width="${tileSize}" height="${tileSize}" x="${x}" y="${y}" rx="9" fill="currentColor" opacity=".14"/>`;
-  return `<span class="game-art art-${palette} ${escape(className)}" data-game-art="${escape(icon)}" ${label ? `role="img" aria-label="${escape(label)}"` : 'aria-hidden="true"'}><svg width="${dimension}" height="${dimension}" viewBox="${x} ${y} ${tileSize} ${tileSize}" focusable="false" aria-hidden="true">${picture}</svg></span>`;
+  const scale = dimension / tileSize;
+  const style = [
+    `--gi:${round(dimension)}px`,
+    `--gx:${round(-x * scale)}px`,
+    `--gy:${round(-y * scale)}px`,
+    `--gw:${round(atlasWidth * scale)}px`,
+    `--gh:${round(atlasHeight * scale)}px`,
+  ].join(';');
+  return `<span class="game-art art-${palette} ${escape(className)}" data-game-art="${escape(icon)}" ${label ? `role="img" aria-label="${escape(label)}"` : 'aria-hidden="true"'} style="${style}"></span>`;
 }
 
 export function artworkElement(kind, row, options) {
@@ -213,27 +318,30 @@ export function artworkElement(kind, row, options) {
 }
 
 export function preloadArtwork() {
-  loading ??= fetch(atlasUrl, { signal: AbortSignal.timeout(12_000) }).then(async response => {
+  loading ??= fetch(glyphUrl, { signal: AbortSignal.timeout(12_000) }).then(async response => {
     if (!response.ok) return false;
     const url = URL.createObjectURL(await response.blob());
     const image = new Image();
     image.src = url;
     try {
       await image.decode();
-      atlas = image;
       objectUrl = url;
-      for (const placeholder of document.querySelectorAll('rect[data-artwork-placeholder]')) {
-        const tile = document.createElementNS('http://www.w3.org/2000/svg', 'image');
-        tile.setAttribute('href', url);
-        tile.setAttribute('width', atlasWidth);
-        tile.setAttribute('height', atlasHeight);
-        placeholder.replaceWith(tile);
-      }
-      return true;
+      document.documentElement.style.setProperty('--atlas-img', `url("${url}")`);
+      document.documentElement.classList.add('atlas-ready');
     } catch {
       URL.revokeObjectURL(url);
       return false;
     }
+    // 彩色图集仅用于 canvas 导出（paintArtwork），失败不影响页面图标
+    await fetch(atlasUrl, { signal: AbortSignal.timeout(12_000) }).then(async response => {
+      if (!response.ok) return;
+      const blob = await response.blob();
+      const fallback = new Image();
+      fallback.src = URL.createObjectURL(blob);
+      await fallback.decode();
+      atlas = fallback;
+    }).catch(() => {});
+    return true;
   }).catch(() => false);
   return loading;
 }
