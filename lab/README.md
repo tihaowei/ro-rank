@@ -1,4 +1,4 @@
-# 實驗室（lab）
+# 計算器（lab）
 
 BD 模擬器、萬能計算器、強度排行榜三個功能的獨立子頁面。
 
@@ -30,7 +30,7 @@ lab/
 │       ├── strength.js + strength-engine/strength-profile/strength-skill-data
 │       │                + strength-worker.js + strength.css
 │       ├── reading-data.js       被 calculator / bd 依賴（僅讀本機狀態，不連外）
-│       └── reading-extension.js  同上（擴展橋接，實驗室內退化為空實現）
+│       └── reading-extension.js  同上（擴展橋接，計算器內退化為空實現）
 └── assets/game-icons/atlas.webp  圖集
 ```
 
@@ -54,7 +54,7 @@ Remove-Item lab -Recurse -Force
 再移除主站導航那一行（`tpl.html`）：
 
 ```html
-<a class="stab stab-link" href="lab/index.html" ...>實驗室</a>
+<a class="stab stab-link" href="lab/index.html" ...>計算器</a>
 ```
 
 以及对应的 CSS（`.stab-link` 相关三行）。之后重新构建发布即可。
@@ -75,7 +75,7 @@ Remove-Item lab -Recurse -Force
 | 項目 | 說明 |
 |---|---|
 | 對局與收益（源站 `#reading`） | 未移植。依賴瀏覽器擴展讀取 HANS 登入態，靜態 PWA 無法取得 |
-| 「讀取目前角色」 | 同上，需要擴展橋接 → 實驗室內退化為空 |
+| 「讀取目前角色」 | 同上，需要擴展橋接 → 計算器內退化為空 |
 | 冒險清單 / 書籤 / 工作台 | 未移植（與主站功能重疊或價值低） |
 | 遊戲百科 | 未重複搬遷，主站 `wiki.html` 已具備等價能力 |
 
