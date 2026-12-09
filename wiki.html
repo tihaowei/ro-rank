@@ -255,6 +255,12 @@ img{display:block}
 .tag.z{color:#0e1116;border-color:transparent;
   background:linear-gradient(180deg,#8fd3c8,#4fae9f);
   font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+/* 无当前挂单：灰描边、不加底色，明确是「查过但没有」而不是渲染失败 */
+.tag.noz{color:var(--faint);border-color:var(--line2);background:none;
+  font-variant-numeric:tabular-nums;letter-spacing:.2px}
+/* 有历史成交但今日无挂单：最后一次成交价，弱化显示，不冒充当前最低价 */
+.tag.nz{color:var(--muted);border-color:var(--line2);background:none;
+  font-variant-numeric:tabular-nums;letter-spacing:.2px}
 /* ===== 市场行情页 ===== */
 .mkt-sum{display:flex;gap:10px;margin:0 0 18px;flex-wrap:wrap}
 .mkt-sum .mi{
@@ -1665,10 +1671,19 @@ img{display:block}
     var key = (x.i !== undefined && x.i !== null) ? x.i : x.id;
     var go = 'data-go="' + kind + ':' + key + '"';
     if (kind === 'cd') {
-      /* 拍卖最低价徽标（只有 MVP・改⁵ 以上才有数据） */
+      /* 拍卖最低价徽标（只有 MVP・改⁵ 以上才有数据）
+         没有行情时不静默留空：明确标「無行情」，与详情页的说明一致，
+         避免读者把「缺一个标签」误读成渲染故障。 */
       var mktTag = '';
       if (x.mkt && x.mkt.min) {
         mktTag = tag(num(x.mkt.min) + ' z', 'z');
+      } else if (x.hist && x.hist.length) {
+        /* 今日无挂单但有历史成交：标最后一次成交价，不冒充当前最低价 */
+        var lh = x.hist[x.hist.length - 1];
+        mktTag = tag('無行情', 'noz') +
+          '<span class="tag nz" title="最後成交 ' + esc(lh[0]) + '">' + num(lh[1]) + ' z 成交<\/span>';
+      } else {
+        mktTag = tag('無行情', 'noz');
       }
       return '<button class="cell" ' + go + '><span class="th card v-' + x.br + '">' + cardThumb(x.i, x.n) + '<\/span>' +
         '<span class="tx"><span class="nm"><b>' + esc(x.n) + '<\/b><\/span>' +
@@ -3245,6 +3260,19 @@ img{display:block}
         '<div class="rows">' + mRows.join('') + '<\/div>' +
         '<div class="note">資料來自遊戲內拍賣所（含在售掛單，非成交價）。' +
         '抓取時間 ' + esc(c.mkt.at || '') + '。收錄拍賣所「・改⁵ 以上」的全部檔位（不分等級）。<\/div><\/div>';
+    } else {
+      /* 沒有 mkt：明说是「这次没挂单」还是「从没抓到过」，不要留白 */
+      var lastHist = (c.hist && c.hist.length) ? c.hist[c.hist.length - 1] : null;
+      h += '<div class="sec"><h4>市場行情 <u>目前無掛單<\/u><\/h4>' +
+        '<div class="rows"><div class="rw"><span class="no">—<\/span>' +
+        '<span class="nm2"><b>拍賣所沒有這張卡的掛單<\/b><\/span>' +
+        '<span class="rt">無行情<\/span><span class="ar"><\/span><\/div>' +
+        (lastHist ? '<div class="rw"><span class="no">史<\/span>' +
+          '<span class="nm2"><b>最後一次成交<\/b><\/span>' +
+          '<span class="rt">' + num(lastHist[1]) + ' z<\/span><span class="ar"><\/span><\/div>' : '') +
+        '<\/div><div class="note">收錄的是拍賣所「・改⁵ 以上」的在售掛單；' +
+        (lastHist ? '最後一次記錄在 ' + esc(lastHist[0]) + '，' : '') +
+        '之後沒再出現掛單，因此這裡不顯示價格，也不做估算。<\/div><\/div>';
     }
 
     /* 價格走勢（每日最低價） */
