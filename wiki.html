@@ -156,7 +156,7 @@ img{display:block}
 }
 
 /* ---------- 列表 ---------- */
-.toolbar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.toolbar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .toolbar h2{font-size:19px;font-weight:600;letter-spacing:.5px}
 .toolbar h2 em{font-style:normal;color:var(--gold);font-size:13px;margin-left:8px;letter-spacing:1px}
 .toolbar p{font-size:11.5px;color:var(--faint)}
@@ -479,7 +479,7 @@ img{display:block}
 
 /* ---------- 移动端 ---------- */
 @media(max-width:960px){
-  .main{grid-template-columns:1fr;gap:0;padding:14px 14px 80px}
+  .main{grid-template-columns:minmax(0,1fr);gap:0;padding:14px 14px 80px}
   /* 移动端侧栏：横向滚动条。
      关键修正（2026-12-08）：
        1. .sgrp 必须 flex-wrap:nowrap，否则按钮在窄容器里竖排，
@@ -529,6 +529,12 @@ img{display:block}
   .dh h3{font-size:19px}
   .dr-bd .grid{grid-template-columns:1fr}
   .toolbar h2{font-size:17px}
+}
+/* 13 個分頁在 1024–1100px 會超出 1320px 容器（實測 scrollWidth 1081 vs client 1024），
+   收緊標籤內距與字距，讓 1024 寬也能一行放下而不依賴被隱藏的橫向滾動條 */
+@media(max-width:1100px){
+  .tab{padding:9px 11px 12px;font-size:13px;letter-spacing:0}
+  .tab.on:after{left:11px;right:11px}
 }
 @media(max-width:560px){
   .hd-in{padding:10px 12px 8px;gap:9px}
@@ -635,18 +641,21 @@ img{display:block}
   color:var(--muted);font-size:11.5px;cursor:pointer;font-family:inherit}
 .lvchips button.on{background:rgba(216,176,106,.14);border-color:rgba(216,176,106,.5);color:var(--gold2)}
 /* 數據表 */
+.dtsc{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .dt{width:100%;border-collapse:collapse;font-size:12.5px}
 .dt th,.dt td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .dt th{color:var(--faint);font-weight:500;font-size:11px;letter-spacing:.6px;white-space:nowrap}
 .dt td.n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.dt th.n{text-align:right}
 .dt tr:last-child td{border-bottom:0}
 .dt tbody tr:hover{background:var(--panel2)}
 /* 经验计算机 */
 .xp{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:9px;margin-bottom:14px}
-.xp label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--faint);letter-spacing:.4px}
+.xp label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--faint);letter-spacing:.4px;
+  min-width:0}
 .xp label em{font-style:normal;color:var(--faint);opacity:.75;font-size:10.5px;letter-spacing:0}
 .xp select,.xp input{background:var(--panel2);border:1px solid var(--line2);border-radius:7px;color:var(--text);
-  padding:7px 9px;font-size:13px;font-family:inherit;width:100%}
+  padding:7px 9px;font-size:13px;font-family:inherit;width:100%;min-width:0}
 .xp select:focus,.xp input:focus{outline:0;border-color:rgba(216,176,106,.5)}
 .xp-flags{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px;font-size:12px;color:var(--muted)}
 .xp-flags label{display:flex;align-items:center;gap:6px;cursor:pointer}
@@ -689,6 +698,21 @@ img{display:block}
 .mkt-sum .mi b{display:block;font-size:19px;color:var(--gold2);font-variant-numeric:tabular-nums}
 .mkt-sum .mi span{display:block;font-size:11px;color:var(--faint);margin-top:2px}
 #xpres .note{margin-top:12px}
+/* 新增分頁的窄屏修正（2026-12-09）
+   1. .toolbar 兩欄在 <640px 會把 h2 與說明擠在同一行、右側說明溢出 → 改為換行堆疊
+   2. .mkt-sum 的 mi b 可能是長地圖名（生體工學研究所・最深處） → 允許斷行
+   3. .dt 表格在窄屏列寬不足 → 外層 .dtsc 橫向滾動，避免撐破 #body */
+@media(max-width:640px){
+  .toolbar{align-items:flex-start;gap:3px}
+  .toolbar p{flex:1 1 100%;line-height:1.5}
+  .mkt-sum .mi b{line-height:1.25;overflow-wrap:anywhere}
+  .dt th,.dt td{padding:5px 7px;font-size:11.5px}
+  .dt th{letter-spacing:.3px}
+  /* 經驗表有 8 欄，390px 下會被壓成一字一行；
+     給最小寬度讓 .dtsc 橫向滾動，欄位保持可讀 */
+  .dtsc .dt{min-width:600px}
+  .dtsc .dt td:first-child{white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -1267,9 +1291,13 @@ img{display:block}
   function matchQ(s) {
     if (!S.q) return true;
     var q = S.q.toLowerCase();
+    /* 經驗計算機的地圖用的是 name / id（不是 n / i），必須一併比對，
+       否則「迷宮森林」在搜尋頁永遠不會出現。 */
     return (s.n && s.n.toLowerCase().indexOf(q) >= 0) ||
+      (s.name && s.name.toLowerCase().indexOf(q) >= 0) ||
       (s.en && String(s.en).toLowerCase().indexOf(q) >= 0) ||
-      (s.i && String(s.i).indexOf(q) >= 0);
+      (s.i !== undefined && s.i !== null && String(s.i).indexOf(q) >= 0) ||
+      (s.id !== undefined && s.id !== null && String(s.id).indexOf(q) >= 0);
   }
   function list() {
     var f = S.f, out;
@@ -1495,7 +1523,9 @@ img{display:block}
   function xpLapCount(s) { return (s.lapCount && s.lapCount.length) || (D.xp.maxLap || 6); }
 
   function cell(kind, x) {
-    var go = 'data-go="' + kind + ':' + x.i + '"';
+    /* 經驗計算機的地圖主鍵是 id（字串），其他類別是 i（數字） */
+    var key = (x.i !== undefined && x.i !== null) ? x.i : x.id;
+    var go = 'data-go="' + kind + ':' + key + '"';
     if (kind === 'cd') {
       /* 拍卖最低价徽标（只有 MVP・改⁵ 以上才有数据） */
       var mktTag = '';
@@ -1814,14 +1844,22 @@ img{display:block}
   }
 
   function feeRes() {
-    var amt = Number(String(FEE_AMT).replace(/[^\d]/g, '')) || 0;
+    /* 只接受純數字（可帶千分位逗號與空白）。
+       負號、小數點、e 記號一律當成「不是金額」，避免 -100 被剝成 100、
+       1e3 被剝成 13 這種看起來像算錯的結果。 */
+    var raw = String(FEE_AMT).trim();
+    var badChar = /[^\d,\s]/.test(raw);
+    var amt = badChar ? 0 : (Number(raw.replace(/[,\s]/g, '')) || 0);
+    if (badChar && raw) {
+      return '<div class="note">只接受整數金額（可加千分位逗號）。請輸入像 <b>500000<\/b> 這樣的數字。<\/div>';
+    }
     if (!amt) {
       return '<div class="note">輸入金額後顯示各管道的平台抽成。<b>費率不預填<\/b>，' +
         '以遊戲結算視窗為準 —— 目前只有「未滿 100 萬」這一級距有公開數值。<\/div>';
     }
     var tier = feeTierFor(amt);
     var rows = [['auction', '拍賣所上架'], ['stall', '擺攤'], ['trade', '玩家交易']];
-    var h = '<table class="dt"><thead><tr><th>管道<\/th><th class="n">費率<\/th>' +
+    var h = '<div class="dtsc"><table class="dt"><thead><tr><th>管道<\/th><th class="n">費率<\/th>' +
       '<th class="n">手續費<\/th><th class="n">實收<\/th><\/tr><\/thead><tbody>';
     rows.forEach(function (r) {
       var rate = tier ? tier[r[0]] : null;
@@ -1831,7 +1869,7 @@ img{display:block}
         (fee === null ? '—' : num(fee)) + '<\/td><td class="n">' +
         (fee === null ? '—' : num(amt - fee)) + '<\/td><\/tr>';
     });
-    h += '<\/tbody><\/table>';
+    h += '<\/tbody><\/table><\/div>';
     h += '<div class="note">' + (tier ? '' : '金額已超過 100 萬，該級距官方未公開；') +
       esc(D.fee.note || '') + '<\/div>';
     return h;
@@ -2110,7 +2148,7 @@ img{display:block}
       '<div class="mi"><b>' + rows.length + '<\/b><span>候選組合<\/span><\/div>' +
       '<div class="mi"><b>' + esc(bestB.stage.name) + '<\/b><span>' +
       bestB.lap + ' 週目 · ' + bestB.secs + ' 秒<\/span><\/div><\/div>';
-    h += '<table class="dt"><thead><tr><th>地圖<\/th><th>週目<\/th><th>章<\/th>' +
+    h += '<div class="dtsc"><table class="dt"><thead><tr><th>地圖<\/th><th>週目<\/th><th>章<\/th>' +
       '<th class="n">單場 Base<\/th><th class="n">單場 Job<\/th><th class="n">Base/秒<\/th>' +
       '<th class="n">結束 Lv<\/th><th class="n">平均 Lv<\/th><\/tr><\/thead><tbody>';
     top.forEach(function (r) {
@@ -2120,9 +2158,9 @@ img{display:block}
         '<td class="n">' + num(r.base) + '<\/td><td class="n">' + num(r.job) + '<\/td>' +
         '<td class="n">' + num(r.basePerSec) + '<\/td>' +
         '<td class="n">' + r.baseNow + ' / ' + r.jobNow + '<\/td>' +
-        '<td>' + num(r.rule.averageLevel.toFixed(1)) + '<\/td><\/tr>';
+        '<td class="n">' + num(r.rule.averageLevel.toFixed(1)) + '<\/td><\/tr>';
     });
-    h += '<\/tbody><\/table>';
+    h += '<\/tbody><\/table><\/div>';
     h += '<div class="note">逐秒模擬：波次、菁英（每 ' + XP.p.spawn.eliteInterval + '/' +
       (Number(XP_SET.events) || 20) + ' 秒）、獸潮（每 ' + XP.p.spawn.hordeInterval + '/' +
       (Number(XP_SET.events) || 20) + ' 秒）與首領都依 fanwiki 的結算規則推進，' +
@@ -2147,8 +2185,8 @@ img{display:block}
     if (!XP.ready) return '<div class="empty"><b>沒有經驗資料<\/b>wiki-data.json 缺少 xp 區塊。<\/div>';
     var p = XP.p;
     var h = '<div class="toolbar"><h2>經驗<em>' + XP.stages.length + ' 張地圖 × ' + (p.maxLap || 6) +
-      ' 週目<\/em><\/h2><p>依 HANS V' + esc(p.version || '') +
-      ' 客戶端的怪物經驗與週目設定逐秒重算 · 不預測掉寶<\/p><\/div>';
+      ' 週目<\/em><\/h2><p>依 ' + esc(p.version || '客戶端') +
+      ' 的怪物經驗與週目設定逐秒重算 · 不預測掉寶<\/p><\/div>';
 
     h += '<div class="xp">' +
       xpField('baseLevel', '目前 Base Lv', null, XP_SET.baseLevel, '1–' + p.base.max) +
@@ -2187,41 +2225,37 @@ img{display:block}
 
   /* ---------------- 合成計算（難度卡合成鏈 / 副本卡 +N 倍率） ---------------- */
   var FZ_RANK = 'mvp';   // mvp | mini
-  var FZ_FROM = 0;       // 起點難度索引（0 = 普通）
+  var FZ_FROM = 0;       // 起點難度索引（0 = 惡夢，對應 D.df.chain 下標）
   var FZ_TYPE = 'mvp';   // 副本卡預覽：卡片類型
   var FZ_LV = 1;         // 副本卡預覽：目標等級
 
-  /* A8 移植：從難度 c 升到 u 需要幾張、手續費合計、目標倍率 */
+  /* A8 移植：chain 索引 from → to（0=惡夢 … 4=地獄Ⅳ）。
+     fanwiki 的起點選單只給 chain.slice(0,-1)，終點 must > 起點且 < chain.length，
+     倍率取 it[to+1].cardMultiplier（普通=4.2 不在鏈上）。
+     手續費只公開 4 檔（→地獄／→地獄Ⅱ／→地獄Ⅲ／→地獄Ⅳ），故「・副本→・惡夢」不在可算範圍。 */
   function fzStep(rank, from, to) {
     var df = D.df;
     if (!df || !df.chain) return null;
     var base = df.need[rank];
-    var chainLen = df.chain.length + 1;      // 普通 + 5 檔
-    if (!(from >= 0) || !(to > from) || to >= chainLen) return null;
+    if (!(from >= 0) || !(to > from) || to >= df.chain.length) return null;
     var cards = Math.pow(base, to - from);
     var fee = 0;
     for (var h = from; h < to; h++) {
       fee += (df.fees[h] || 0) * Math.pow(base, to - 1 - h);
     }
-    return { cards: cards, fee: fee, mul: (df.rt[to] || {}).mul };
-  }
-
-  function fzNames() {
-    var df = D.df || {};
-    return ['普通'].concat(df.chain || []);
+    return { cards: cards, fee: fee, mul: (df.rt[to + 1] || {}).mul, name: df.chain[to] };
   }
 
   function fzChainTable() {
     var df = D.df;
     if (!df) return '';
-    var names = fzNames();
+    var chain = df.chain;
     var rank = FZ_RANK;
     var rows = '';
-    for (var i = 0; i < names.length; i++) {
-      if (i <= FZ_FROM) continue;
-      var s = fzStep(rank, FZ_FROM, i);
+    for (var to = FZ_FROM + 1; to < chain.length; to++) {
+      var s = fzStep(rank, FZ_FROM, to);
       if (!s) continue;
-      rows += '<tr><td>' + esc(names[i]) + '<\/td><td class="n">×' + s.mul + '<\/td>' +
+      rows += '<tr><td>' + esc(s.name) + '<\/td><td class="n">×' + s.mul + '<\/td>' +
         '<td class="n">' + num(s.cards) + ' 張<\/td>' +
         '<td class="n">' + num(s.fee) + '<\/td>' +
         '<td class="n">' + num(Math.round(s.fee / s.cards)) + '<\/td><\/tr>';
@@ -2232,12 +2266,12 @@ img{display:block}
       '<option value="mini"' + (rank === 'mini' ? ' selected' : '') + '>精英卡（5 張合 1）<\/option>' +
       '<\/select><\/label>' +
       '<label>起點難度<select data-fz="from">' +
-      names.slice(0, -1).map(function (n, i) {
+      chain.slice(0, -1).map(function (n, i) {
         return '<option value="' + i + '"' + (i === FZ_FROM ? ' selected' : '') + '>' + esc(n) + '<\/option>';
       }).join('') + '<\/select><\/label><\/div>' +
-      '<table class="dt"><thead><tr><th>目標<\/th><th class="n">效果（原卡）<\/th>' +
-      '<th class="n">需要 ' + esc(names[FZ_FROM]) + ' 卡<\/th><th class="n">手續費合計<\/th>' +
-      '<th class="n">平均每張<\/th><\/tr><\/thead><tbody>' + rows + '<\/tbody><\/table>' +
+      '<div class="dtsc"><table class="dt"><thead><tr><th>目標<\/th><th class="n">效果（原卡）<\/th>' +
+      '<th class="n">需要 ' + esc(chain[FZ_FROM]) + ' 卡<\/th><th class="n">手續費合計<\/th>' +
+      '<th class="n">平均每張<\/th><\/tr><\/thead><tbody>' + rows + '<\/tbody><\/table><\/div>' +
       '<div class="note">' + esc(df.note) + '手續費為卡普拉點數。來源：' + esc(df.src) + '。<\/div>';
   }
 
@@ -2275,11 +2309,11 @@ img{display:block}
     h += '<div class="sec"><h4>難度卡合成 <u>卡片合成師<\/u><\/h4>' + fzChainTable() + '<\/div>';
     h += '<div class="sec"><h4>副本卡 +N 倍率 <u>預覽<\/u><\/h4>' + fzRaidPreview() + '<\/div>';
     h += '<div class="sec"><h4>難度倍率對照 <u>同一張卡的難度變體<\/u><\/h4>' +
-      '<table class="dt"><thead><tr><th>難度<\/th><th class="n">卡片效果倍率<\/th><th class="n">卡片 id<\/th><\/tr><\/thead><tbody>' +
+      '<div class="dtsc"><table class="dt"><thead><tr><th>難度<\/th><th class="n">卡片效果倍率<\/th><th class="n">卡片 id<\/th><\/tr><\/thead><tbody>' +
       (df.rt || []).map(function (r) {
         return '<tr><td>' + esc(r.n) + '<\/td><td class="n">×' + r.mul + '<\/td>' +
           '<td class="n">原卡 + ' + num(r.off * 1000000) + '<\/td><\/tr>';
-      }).join('') + '<\/tbody><\/table>' +
+      }).join('') + '<\/tbody><\/table><\/div>' +
       '<div class="note">難度變體的卡片 id = 原卡 id + 偏移量（普通 +600 萬、惡夢 +3000 萬、地獄 +3100 萬…）。' +
       '效果倍率是<b>卡片效果值<\/b>的放大倍率，不是 GS。<\/div><\/div>';
     return h;
@@ -2327,10 +2361,23 @@ img{display:block}
   var pst = [];
   /* ---------------- 快速跳轉（Ctrl/⌘ + K） ---------------- */
   var CK_KIND = { cd: '卡片', it: '裝備', st: '套裝', sg: '關卡', mn: '怪物', jb: '職業', sk: '技能', mc: '機制', pt: '寵物', xp: '地圖', fz: '合成' };
+  /* 分頁的俗稱：只寫在這裡，tab 上仍顯示短名。
+     讓「手續費」「經驗計算機」「合成計算」這類口語詞也搜得到。 */
+  var CK_ALIAS = {
+    xp: '經驗計算機 exp 經驗值',
+    fz: '合成計算 合成器 卡片合成',
+    mkt: '交易手續費 手續費 拍賣 價格',
+    mc: '遊戲機制 機制說明',
+    st: '套裝 套裝效果',
+    pt: '寵物 寵物圖鑑',
+    bal: '版本 公告'
+  };
   var CK_CACHE = null, ckSel = 0, ckRows = [];
 
   function ckPages() {
-    return TABS.map(function (t) { return { k: 'page', id: t[0], name: t[1], sub: t[2] + ' 筆' }; });
+    return TABS.map(function (t) {
+      return { k: 'page', id: t[0], name: t[1], sub: t[2] + ' 筆' + (CK_ALIAS[t[0]] ? ' · ' + CK_ALIAS[t[0]] : '') };
+    });
   }
   function ckBuild() {
     var out = ckPages();
@@ -2355,6 +2402,8 @@ img{display:block}
       var nm = String(r.name).toLowerCase(), sb = String(r.sub).toLowerCase();
       if (nm.indexOf(s) >= 0) hit.push([r, 0]);
       else if (sb.indexOf(s) >= 0) hit.push([r, 1]);
+      else if (String(r.id).toLowerCase() === s) hit.push([r, 2]);
+      else if (String(r.id).toLowerCase().indexOf(s) >= 0) hit.push([r, 3]);
     }
     hit.sort(function (a, b) {
       if (a[1] !== b[1]) return a[1] - b[1];
@@ -2373,9 +2422,14 @@ img{display:block}
     }
     if (ckSel >= ckRows.length) ckSel = 0;
     box.innerHTML = ckRows.map(function (r, i) {
+      var lb = r.k === 'page' ? '頁面' : (CK_KIND[r.k] || r.k);
+      var sub = (r.sub && r.k !== 'page') ? String(r.sub) : '';
+      /* sub 由 CK_KIND[k] + ' · en' 組成，左側 .ck 已經顯示同一個類別名，
+         去掉前綴避免「套裝 天使套裝 套裝」這種重複 */
+      if (sub.indexOf(lb) === 0) sub = sub.slice(lb.length).replace(/^[\s·]+/, '');
       return '<button class="cmdk-item' + (i === ckSel ? ' sel' : '') + '" data-ck="' + i + '">' +
-        '<span class="ck">' + esc(r.k === 'page' ? '頁面' : CK_KIND[r.k] || r.k) + '<\/span>' +
-        '<span class="cn">' + esc(r.name) + (r.sub && r.k !== 'page' ? '<em>' + esc(r.sub) + '<\/em>' : '') + '<\/span>' +
+        '<span class="ck">' + esc(lb) + '<\/span>' +
+        '<span class="cn">' + esc(r.name) + (sub ? '<em>' + esc(sub) + '<\/em>' : '') + '<\/span>' +
         '<span class="ck">' + (r.k === 'page' ? '' : '↵') + '<\/span><\/button>';
     }).join('');
   }
@@ -2401,13 +2455,16 @@ img{display:block}
     if (!r) return;
     ckClose();
     if (r.k === 'page') {
+      /* 面板是浮層，底下可能還壓著一個詳情抽屜；跳頁前先收乾淨 */
+      if (el('dr').classList.contains('on')) dropDrawer();
       S.t = r.id; S.q = ''; el('q').value = ''; el('srch').classList.remove('on');
-      resetF(); renderTabs(); renderSide(); renderBody();
+      resetF(); S.n = 72; renderTabs(); renderSide(); renderBody();
       window.scrollTo({ top: 0, behavior: 'instant' });
       syncHash('push');
       return;
     }
     if (r.k !== S.t) {
+      if (el('dr').classList.contains('on')) dropDrawer();
       S.t = r.k; S.q = ''; el('q').value = ''; el('srch').classList.remove('on');
       resetF(); S.n = 72; renderTabs(); renderSide(); renderBody();
     }
@@ -2466,12 +2523,34 @@ img{display:block}
     routing = false;
   }
 
+  /* 抽屜被打開時，切分頁 / 命令面板跳頁必須把抽屜與遮罩一併收掉，
+     否則 mask 會留在最上層（z-index 60）擋住整頁點擊，看起來像「卡死」。
+     這裡不寫 hash，交給呼叫端自己 syncHash，避免覆蓋剛算好的新路由。 */
+  function dropDrawer() {
+    el('dr').classList.remove('on');
+    el('dr').setAttribute('aria-hidden', 'true');
+    el('mask').classList.remove('on');
+    document.body.classList.remove('lock');
+    pst = [];
+  }
+
   function open(kind, id, keep) {
+    /* 周目切換是卡片抽屜的全域狀態（cardLap），換一張卡必須回到一周目，
+       不然「看完 4 周目再開下一張」會沿用上一張的周目。同一張卡 re-render
+       時不要重置，否則點周目按鈕會彈回一周目。
+       注意：必須在 detail() 之前重設，否則這一張卡的 HTML 仍用舊周目算。 */
+    if (kind === 'cd') {
+      var lastCd = null;
+      for (var pi = pst.length - 1; pi >= 0; pi--) {
+        if (pst[pi][0] === 'cd') { lastCd = pst[pi][1]; break; }
+      }
+      if (lastCd !== id) cardLap = 1;
+    }
     var html = detail(kind, id);
     if (!html) return;
     if (!keep) pst = [];
     pst.push([kind, id]);
-    el('drk').textContent = KIND[kind] + '詳情';
+    el('drk').textContent = (kind === 'xp' ? '地圖' : KIND[kind]) + '詳情';
     el('drb').innerHTML = html;
     el('drb').scrollTop = 0;
     el('dr').classList.add('on');
@@ -2494,6 +2573,14 @@ img{display:block}
     if (!pst.length) { close(); return; }
     // 只做一层回退：重新渲染上一条
     var last = pst[pst.length - 1];
+    /* 回退的目標若屬於別的分頁（例如裝備 → 套裝 → 其他部件 → 返回），
+       必須把左側分頁一併切回，否則 hash 會變成 #it/st:angel 這種
+       「分頁與詳情不同類」的狀態，複製出去的連結也會指錯。 */
+    if (TAB_SET[last[0]] && last[0] !== S.t) {
+      S.t = last[0]; S.q = ''; S.f = {}; S.cardLv = 6;
+      el('q').value = ''; el('srch').classList.remove('on');
+      resetF(); renderTabs(); renderSide(); renderBody();
+    }
     el('drb').innerHTML = detail(last[0], last[1]);
     el('drb').scrollTop = 0;
     el('bk').classList.toggle('on', pst.length > 1);
@@ -2684,6 +2771,20 @@ img{display:block}
       '<dt>職業經驗係數<\/dt><dd>×' + s.jobExp + '<\/dd>' +
       (s.lapCount ? '<dt>週目難度係數<\/dt><dd>' + s.lapCount.map(function (v) { return v; }).join(' / ') + '<\/dd>' : '') +
       '<\/dl><div class="note">在「經驗」頁調整等級與職業階段後，可看到此圖每場的實際結算量。<\/div><\/div>';
+
+    /* 反向入口：地圖詳情 → 經驗計算機（把這張圖的單場結算直接算出來） */
+    if (typeof xpSim === 'function') {
+      var r1 = xpSim(s, 1, XP_SET);
+      if (r1) {
+        h += '<div class="sec"><h4>第一週目單場 <u>依目前經驗頁設定<\/u><\/h4><dl class="kv">' +
+          '<dt>Base 經驗<\/dt><dd>' + num(r1.base) + '<\/dd>' +
+          '<dt>Job 經驗<\/dt><dd>' + num(r1.job) + '<\/dd>' +
+          '<dt>結束等級<\/dt><dd>Base ' + r1.baseNow + ' / Job ' + r1.jobNow + '（上限 ' + r1.jobMax + '）<\/dd>' +
+          '<\/dl><button class="rw" data-go="xp:' + esc(s.id) + '"><span class="no">EX<\/span>' +
+          '<span class="nm2"><b>在經驗計算機調整條件<\/b><\/span><span class="rt">Base ' +
+          XP_SET.baseLevel + ' / ' + XP_SET.count + ' 隻<\/span><span class="ar">›<\/span><\/button><\/div>';
+      }
+    }
     return h;
   }
 
@@ -2750,8 +2851,8 @@ img{display:block}
       ];
       var pRows = [], pHas = false;
       PLUS.forEach(function (e) {
-        var v = c.plus[String(e[0])];
-        if (v === undefined) return;
+        var v = pickGs(c.plus[String(e[0])], 'swordsman');
+        if (v === null) return;
         pHas = true;
         pRows.push('<div class="rw"><span class="no">' + e[0] + '<\/span>' +
           '<span class="nm2"><b>' + esc(e[2]) + '<\/b>' +
@@ -2778,8 +2879,8 @@ img{display:block}
       ];
       var hRows = [], hasAny = false;
       HIGH.forEach(function (e) {
-        var v = c.high[String(e[0])];
-        if (!v) return;
+        var v = pickGs(c.high[String(e[0])], 'swordsman');
+        if (v === null) return;
         hasAny = true;
         hRows.push('<div class="rw"><span class="no">' + e[0] + '<\/span>' +
           '<span class="nm2"><b>' + esc(e[2]) + '<\/b>' +
@@ -2842,7 +2943,7 @@ img{display:block}
         '<dt>可升到<\/dt><dd>・改⁵＋' + cs.plusMax[needLv] + '<\/dd>' +
         '<dt>升一級<\/dt><dd>只升一級，不跳級<\/dd>' +
         '<\/dl><\/div>' +
-        '<table class="dt" style="margin-top:10px"><thead><tr><th>目標等級<\/th><th class="n">每張手續費<\/th>' +
+        '<div class="dtsc" style="margin-top:10px"><table class="dt"><thead><tr><th>目標等級<\/th><th class="n">每張手續費<\/th>' +
         '<th class="n">一般<\/th><th class="n">小王<\/th><th class="n">王卡<\/th><\/tr><\/thead><tbody>' +
         cs.mult.map(function (row, i) {
           var fee = cs.fees[i + 5];
@@ -2851,7 +2952,7 @@ img{display:block}
             '<td class="n">' + esc(row[2] === '—' ? '—' : '×' + row[2]) + '<\/td>' +
             '<td class="n">' + esc(row[3] === '—' ? '—' : '×' + row[3]) + '<\/td><\/tr>';
         }).join('') +
-        '<\/tbody><\/table>' +
+        '<\/tbody><\/table><\/div>' +
         '<div class="note">' + esc(cs.note) + '手續費為卡普拉點數，每合成 1 張收一次。' +
         '倍率是效果值相對原卡的放大倍率，<b>不是 GS 倍率<\/b>。來源：' + esc(cs.src) + '。<\/div><\/div>';
     }
@@ -3115,6 +3216,16 @@ img{display:block}
     var cs = (SGC[s.i] || []).map(function (i) { return D.cd.filter(function (c) { return c.i === i; })[0]; }).filter(Boolean);
     h += '<div class="sec"><h4>此地圖卡片 <u>' + cs.length + '<\/u><\/h4><div class="grid">' +
       (cs.map(function (c) { return cell('cd', c); }).join('') || '<div class="empty" style="padding:24px">此圖不掉卡片<\/div>') + '<\/div><\/div>';
+
+    /* 同一張圖在「經驗」頁有出怪與經驗資料時給一個入口（24 張裡有 23 張對得上，
+       只有 prt_castle 沒有波次資料）。 */
+    if (XP.LE && XP.LE[s.i]) {
+      h += '<div class="sec"><h4>經驗試算 <u>' + xpLapCount(XP.LE[s.i]) + ' 週目<\/u><\/h4>' +
+        '<button class="rw" data-go="xp:' + esc(s.i) + '"><span class="no">EX<\/span>' +
+        '<span class="nm2"><b>在經驗計算機開啟此圖<\/b><\/span><span class="rt">' +
+        (XP.LE[s.i].waves ? XP.LE[s.i].waves.length + ' 波' : '') + '<\/span><span class="ar">›<\/span><\/button>' +
+        '<\/div>';
+    }
     return h;
   }
 
@@ -3277,6 +3388,8 @@ img{display:block}
       return;
     }
     if (t.hasAttribute('data-tab')) {
+      /* 抽屜開著時切分頁：先收抽屜，否則遮罩留在最上層擋住整頁 */
+      if (el('dr').classList.contains('on')) dropDrawer();
       S.t = t.getAttribute('data-tab'); S.q = ''; el('q').value = ''; el('srch').classList.remove('on');
       resetF(); renderTabs(); renderSide(); renderBody(); window.scrollTo({ top: 0, behavior: 'instant' });
       syncHash('push');
@@ -3312,7 +3425,17 @@ img{display:block}
     }
     if (t.hasAttribute('data-go')) {
       var v = t.getAttribute('data-go').split(':');
-      open(v[0], /^\d+$/.test(v[1]) ? Number(v[1]) : v[1], true);
+      var nkind = v[0], gid = /^\d+$/.test(v[1]) ? Number(v[1]) : v[1];
+      /* 從搜尋結果或跨類別連結跳轉時，先把左側分頁切到目標類別，
+         否則 hash 會變成 #cd/it:2355 這種「分頁與詳情不同類」的狀態。
+         同類別但處於搜尋狀態時也要清掉搜尋，否則 tab 不會高亮。 */
+      if (TAB_SET[nkind] && (nkind !== S.t || S.q)) {
+        if (nkind !== S.t) { S.t = nkind; S.f = {}; S.cardLv = 6; }
+        S.q = ''; el('q').value = ''; el('srch').classList.remove('on');
+        resetF(); renderTabs(); renderSide(); renderBody();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      open(nkind, gid, true);
       return;
     }
   });
@@ -3339,6 +3462,31 @@ img{display:block}
     else if (k === 'gsLimit') XP_SET[k] = t.value.trim();
     else if (/^\d+$/.test(t.value)) XP_SET[k] = Number(t.value);
     else XP_SET[k] = t.value;
+    /* 數值夾限：Base Lv 上限 99（客戶端上限），Job Lv 不超過職業階段上限，
+       其餘模擬參數至少 1，避免輸入超界後整表算出無意義的數值。
+       只在 change（失焦/回車）時回寫 input.value，避免打字過程被打斷。 */
+    var back = e.type === 'change';
+    if (k === 'baseLevel') {
+      XP_SET.baseLevel = Math.max(1, Math.min(XP.p.base.max, Number(XP_SET.baseLevel) || 1));
+      if (back && String(XP_SET.baseLevel) !== t.value) t.value = XP_SET.baseLevel;
+    } else if (k === 'jobLevel') {
+      var ci = XP_SET.advancement === 'third' ? 3 : XP_SET.advancement === 'second' ? 2 : 1;
+      var jmax = XP_SET.advancement === 'expanded' ? 70 : XP.p.job.levels[ci];
+      XP_SET.jobLevel = Math.max(1, Math.min(jmax, Number(XP_SET.jobLevel) || 1));
+      if (back && String(XP_SET.jobLevel) !== t.value) t.value = XP_SET.jobLevel;
+    } else if (k === 'count' || k === 'events') {
+      XP_SET[k] = Math.max(1, Math.min(999, Number(XP_SET[k]) || 20));
+      if (back && String(XP_SET[k]) !== t.value) t.value = XP_SET[k];
+    } else if (k === 'serverExp') {
+      XP_SET.serverExp = Math.max(0, Math.min(100, Number(XP_SET.serverExp) || 1));
+      if (back && String(XP_SET.serverExp) !== t.value) t.value = XP_SET.serverExp;
+    } else if (k === 'advancement') {
+      var ci2 = XP_SET.advancement === 'third' ? 3 : XP_SET.advancement === 'second' ? 2 : 1;
+      var jm2 = XP_SET.advancement === 'expanded' ? 70 : XP.p.job.levels[ci2];
+      if (Number(XP_SET.jobLevel) > jm2) XP_SET.jobLevel = jm2;
+      var ji = el('body').querySelector('[data-xp="jobLevel"]');
+      if (ji) ji.value = XP_SET.jobLevel;
+    }
     xpUpdate();
   }
 
