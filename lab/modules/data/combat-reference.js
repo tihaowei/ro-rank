@@ -455,11 +455,12 @@ const expeditionLaps = {
 };
 
 export const COMBAT_REFERENCE = {
-  version: 'HANS V0.23.1',
-  // 註：version 為本模組原始快取版本；raid.leaderGsByDifficulty 已與官方
+  version: 'HANS V0.28.5',
+  // 註：version 已升為官方目前版本 HANS V0.28.5（2026-12-14 /hans-news.json 核對）；
+  // raid.leaderGsByDifficulty 已與官方
   // /api/gsgate（2026-12-14 抓取，app/assets/official_gsgate.json）逐項核對一致，
-  // 官方週期性端點來源見 sources.raidGates（/api/gsgate）。weeklyMedalCap 900
-  // 屬舊值，勳章試算另用 2500（官方每週上限）。
+  // 官方週期性端點來源見 sources.raidGates（/api/gsgate）。weeklyMedalCap 依
+  // V0.28.3 官方公告改為 2500（每週上限；勳章試算器同步用 2500）。
   source: client,
   sources: { client, definitions, announcements: latestAnnouncement, raidGates },
   modes, activities, constants, expeditionSettings, expeditionDrops, towerCurses, waveProfiles, expeditionLaps, stages, story,
@@ -474,7 +475,7 @@ export const COMBAT_REFERENCE = {
     setOptions: ['冥府套裝', '月詠套裝', '魔宴套裝', '炎魔套裝', '夜之貴族套裝', '獵魔人套裝', '時計塔套裝'],
   },
   raid: {
-    rewards: raidRewards, minLevel: 50, weeklyMedalCap: 900, firstClearBonusMultiple: 2,
+    rewards: raidRewards, minLevel: 50, weeklyMedalCap: 2500, firstClearBonusMultiple: 2,
     failMedalPerClearedZone: 1, failMedalMax: 3, firstClearFeeWaived: true, activitySeconds: 60,
     dailyBuckets: { nightmare: 1, hell: 1 },
     healerJobs: ['acolyte', 'priest', 'arch_bishop'], healerMultiplier: 1.3,
