@@ -78,21 +78,46 @@ h1{font-size:20px;margin:8px 0 4px}h1 em{font-style:normal;color:var(--dim);font
 .slot .cnum{font-size:10px;color:var(--dim);letter-spacing:1px;line-height:1}
 .slot .qgs{font-size:11px;color:var(--gold2);font-variant-numeric:tabular-nums}
 .detail{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:12px 14px;position:sticky;top:56px}
-.detail h3{margin:0 0 2px;font-size:16px;color:var(--gold2)}
-.detail .dsub{font-size:12.5px;color:var(--dim);margin-bottom:4px}
-.detail .badges{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}
-.detail .affs{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0 10px}
-.detail .affs span{font-size:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:3px;padding:1px 6px}
-.detail .exline{font-size:12px;color:var(--dim);margin:2px 0}
-.qtip{position:fixed;z-index:80;max-width:320px;background:#0e1319;border:1px solid var(--line2);border-radius:5px;padding:9px 10px;box-shadow:0 8px 26px rgba(0,0,0,.65);font-size:12px;pointer-events:none;display:none}
+.detail h3{margin:0 0 2px;font-size:16px;color:var(--gold2);line-height:1.35;word-break:break-word}
+.dhead{display:flex;gap:10px;align-items:flex-start}
+.dicon{width:56px;height:56px;flex:none;border-radius:5px;background:#0b1016;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:var(--gold);overflow:hidden;box-shadow:inset 0 0 12px rgba(0,0,0,.45)}
+.dicon img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.dhead .dh{min-width:0;flex:1}
+.dsub{font-size:12.5px;color:var(--dim);margin-bottom:4px}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}
+.dgline{font-size:12.5px;font-weight:600;color:#ffb38a;line-height:1.7;margin:2px 0}
+.dgline .badge{margin-right:4px}
+.dg6note{font-size:12px;color:#9fd8c4;margin:1px 0 4px}
+.statline{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:6px 0 2px}
+.statline b{font-size:15px;color:var(--gold2);font-variant-numeric:tabular-nums;font-weight:600}
+.stnote{font-size:11px;color:var(--faint);margin-bottom:6px}
+.jobline{font-size:12px;color:var(--dim);margin:3px 0 4px}
+.affs{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0 10px}
+.affs span{font-size:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:3px;padding:1px 6px}
+.exline{font-size:12px;color:var(--dim);margin:2px 0}
+.lbl{color:var(--faint)}
+.qtip .dicon{width:40px;height:40px;font-size:17px}
+.qtip h3{margin:0;font-size:14px;color:var(--gold2);line-height:1.35;font-weight:600}
+.qtip .dhead{gap:8px}
+.qtip .dgline{font-size:11.5px;margin:2px 0}
+.qtip .statline b{font-size:13px}
+.qtip .affs span{font-size:11px}
+.qtip .jobline,.qtip .exline{font-size:11.5px}
+.qtip .badges{margin:2px 0 4px}
+.qtip{position:fixed;z-index:80;max-width:330px;background:#0e1319;border:1px solid var(--line2);border-radius:5px;padding:9px 10px;box-shadow:0 8px 26px rgba(0,0,0,.65);font-size:12px;pointer-events:none;display:none}
 .qtip.show{display:block}
+.qtip.pin{pointer-events:auto;border-color:rgba(216,176,106,.55)}
+.qtip .qt-head{display:flex;gap:8px;align-items:flex-start}
+.qtip .qt-img{width:34px;height:34px;flex:none;border-radius:4px;border:1px solid var(--line2);background:#0b1016;object-fit:contain;image-rendering:pixelated}
 .qtip .qt-n{font-size:13.5px;color:var(--gold2);font-weight:600;line-height:1.3}
 .qtip .qt-s{color:var(--dim);font-size:11.5px;margin:2px 0 4px}
 .qtip .qt-badges{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 5px}
 .qtip .qt-row{color:var(--text);font-size:11.5px;line-height:1.55;opacity:.88}
 .qtip .qt-k{color:var(--faint);font-size:11px;margin-top:5px}
+.qtip .qt-pin{font-size:10.5px;color:var(--faint);margin-top:4px;text-align:right}
 .cards{display:flex;flex-direction:column;gap:8px}
-.cd{display:flex;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:8px}
+.cd{display:flex;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:8px;cursor:pointer}
+.cd:hover{border-color:rgba(216,176,106,.45)}
 .cd img{width:46px;height:46px;border-radius:4px;border:1px solid var(--line);flex:none;background:#0a0d11}
 .cd .ph{width:46px;height:46px;border-radius:4px;border:1px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:18px;background:#0a0d11}
 .cd .cb{min-width:0}
@@ -184,13 +209,13 @@ h4{margin:14px 0 6px;font-size:13.5px;color:var(--gold2);font-weight:600}
   <div class="pane" id="paneState"></div>
 </div>
 
-<p class="note">卡片圖示使用站內自託管 img/cards/*.webp（缺圖以「卡」字佔位）；裝備圖示以品質色邊框＋槽位字佔位。GS +N 由 card_gs_plus.json / card_gs.json 口徑估算，查不到的表項不顯示。</p>
+<p class="note">卡片圖示使用站內自託管 img/cards/*.webp（缺圖以「卡」字佔位）；裝備圖示使用站內自託管 img/items/*.png（缺圖以槽位字佔位）。GS +N 由 card_gs_plus.json / card_gs.json 口徑估算，查不到的表項不顯示；ATK/MATK/DEF 由官方公式（基礎 × 精煉 × 升星 × 難度）估算，僅供參考。</p>
 <div class="foot">RO 倖存者 · HANS 工具站 · 非官方只讀查看器 · 數據來源 HANS 官方接口</div>
 </div>
 <script>
 (function(){
 'use strict';
-var DATA=null, BYNAME={}, CUR=null, SELSLOT=null, TAB='equip';
+var DATA=null, BYNAME={}, CUR=null, SELSLOT=null, TAB='equip', MATH=null;
 var WATCH_KEY='rorank_inspect_watch';
 var SLOT_ORDER=["head_top", "head_mid", "head_low", "armor", "weapon", "shield", "garment", "shoes", "acc1", "acc2"];
 var SLOT_ZH={head_top:'頭上',head_mid:'頭中',head_low:'頭下',armor:'鎧甲',weapon:'武器',shield:'盾／副手',garment:'披肩',shoes:'鞋',acc1:'飾品 1',acc2:'飾品 2'};
@@ -200,7 +225,7 @@ var AFF=null;
 
 function el(tag,cls,txt){var d=document.createElement(tag);if(cls)d.className=cls;if(txt!=null)d.textContent=txt;return d;}
 function $(id){return document.getElementById(id);}
-function esc(s){return String(s==null?'':s);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function money(n){return String(n==null?'':n);}
 
 function loadWatch(){try{var a=JSON.parse(localStorage.getItem(WATCH_KEY)||'[]');return Array.isArray(a)?a.filter(function(x){return typeof x==='string'&&x;}):[];}catch(e){return [];}}
@@ -244,7 +269,7 @@ function cardIdOf(c){ // 8 位帶周目前綴 → 4 位基礎 id
 function cardLapOf(c){return Math.floor(parseInt(c,10)/1000000)+1;}
 
 function renderPlayer(pl,srcLabel){
-  CUR=pl;SELSLOT=null;
+  CUR=pl;SELSLOT=null;unpinTip();
   renderHead(pl,srcLabel);
   renderEquip(pl);
   renderState(pl);
@@ -255,7 +280,7 @@ function renderPlayer(pl,srcLabel){
   openUrl(pl.n);
 }
 
-var QUALITY={1:'普通',2:'精良',3:'稀有',4:'史詩',5:'傳說'};
+var QUALITY={0:'普通',1:'優良',2:'稀有',3:'史詩',4:'傳說'};
 var DGN=['惡夢','地獄','地獄Ⅱ','地獄Ⅲ','地獄Ⅳ','T10・第四章','T10・第五章','T10・英雄'];
 var DGS=['惡','獄','Ⅱ','Ⅲ','Ⅳ','四','五','英'];
 function diffOf(g){
@@ -266,6 +291,34 @@ function diffOf(g){
   return dg0;
 }
 function isT11(g){return !!(g&&(g.dg|0)===7&&(g.tier|0)===11&&(g.rg|0)===1&&/^gacha:[a-z0-9_-]{1,20}:d7$/.test(String(g.srvsrc||''))&&g.dx);}
+function isT11b(g){return !!(g&&(g.dg|0)===8&&(g.tier|0)===11&&(g.rg|0)===1&&/^gacha:[a-z0-9_-]{1,20}:d8$/.test(String(g.srvsrc||''))&&g.dx);}
+function isDG6(g){return !!(g&&(g.dg|0)===6&&/:d6$/.test(String(g.srvsrc||'')));}
+function isDG65(g){return isDG6(g)&&/^c5:c5(?:h[1-3])?_[a-z0-9_-]{1,15}:d6$/.test(String(g.srvsrc||''));}
+function dxOk(g){
+  var x=g&&g.dx;
+  if(!x||typeof x!=='object')return false;
+  var dg=g.dg|0;
+  if(!((dg>=1&&dg<=5)||isDG6(g)||isT11(g)||isT11b(g)))return false;
+  return typeof x.stat==='string'&&x.stat!=='skill'&&typeof x.value==='number'&&x.value>0;
+}
+function refineMult(n){var M=MATH||{},u=M.uC||[];var k=Math.max(0,Math.min(M.ba||10,n|0));var s=1;for(var i=0;i<k;i++)s+=u[i]||0;return s;}
+function starMult0(g){var M=MATH||{};var n=(g&&g.star|0)||0;return n>0?Math.pow(M.starPer||1.05,Math.min(M.starMax||10,n)):1;}
+function diffMult(g){
+  var M=MATH||{};
+  if(!dxOk(g))return 1;
+  if(isT11(g))return (M.t11&&M.t11.m)||1.25;
+  if(isT11b(g))return (M.t11&&M.t11.m8)||1.25;
+  var dg=g.dg|0,m=(M.dgc&&M.dgc.m)||[];
+  return m[dg-1]||1;
+}
+function diffName(g){
+  var M=MATH||{};
+  if(isT11(g))return (M.t11&&M.t11.name)||'T11';
+  if(isT11b(g))return (M.t11&&M.t11.name8)||'T11・地獄Ⅴ';
+  var d=diffOf(g);if(!d)return '';
+  if(d===7)return 'T10・第五章';if(d===8)return 'T10・英雄';
+  return DGN[d-1]||'';
+}
 function srcBadge(t){
   if(!t)return '';
   t=String(t);
@@ -279,51 +332,209 @@ function badgeHtml(g,full){
   if(!g)return '';
   var h='';
   if(g.tier)h+='<span class="badge t">T'+(g.tier|0)+'</span>';
-  if(isT11(g))h+='<span class="badge d7">T11 轉蛋限定</span>';
+  if(isT11(g))h+='<span class="badge d7">'+(full?'T11 轉蛋限定':'T11')+'</span>';
+  else if(isT11b(g))h+='<span class="badge d8">'+(full?'T11・地獄Ⅴ 轉蛋限定':'Ⅴ')+'</span>';
   var d=diffOf(g);
-  if(d)h+='<span class="badge d'+d+'">'+(full?DGN[d-1]:DGS[d-1])+'</span>';
-  else if((g.dg|0)===7&&(g.tier|0)===11&&(g.rg|0)===1&&/^gacha:/.test(String(g.srvsrc||'')))h+='<span class="badge d7">T11 轉蛋限定</span>';
+  if(d)h+='<span class="badge d'+d+'">'+(full?diffName(g):DGS[d-1])+'</span>';
+  else if((g.dg|0)===7&&(g.tier|0)===11&&(g.rg|0)===1&&/^gacha:/.test(String(g.srvsrc||'')))h+='<span class="badge d7">'+(full?'T11 轉蛋限定':'T11')+'</span>';
   var sb=srcBadge(g.srvsrc);if(sb)h+='<span class="badge src">'+sb+'</span>';
   if(g.refine)h+='<span class="badge ref">+'+g.refine+'</span>';
   if(g.star)h+='<span class="badge ref">★'+g.star+'</span>';
   return h;
 }
 function gearGs(g,job){var s=0;(g&&g.cards||[]).forEach(function(c){var v=gsOf(c[0],c[1],job);if(v!=null)s+=v;});return s;}
-var QTIP=null;
-function qtipEl(){
-  if(!QTIP){QTIP=document.createElement('div');QTIP.className='qtip';document.body.appendChild(QTIP);}
-  return QTIP;
+function itemDefOf(g){return (DATA&&DATA.itemdefs&&DATA.itemdefs[String(g.itemId)])||null;}
+function jobNames(j){
+  if(!j||!j.length)return '';
+  return j.map(function(k){return (DATA.jobs&&DATA.jobs[k])||k;}).join('、');
 }
-function qtipFill(g,pl){
-  var t=qtipEl();t.innerHTML='';
-  t.appendChild(el('div','qt-n',g.name||'?'));
-  var q=QUALITY[g.quality|0]||'';
-  t.appendChild(el('div','qt-s',(q?q+' · ':'')+(SLOT_ZH[g.slot]||g.slot)+(g.ilvl?' · ilvl '+g.ilvl:'')));
-  var bh=el('div','qt-badges');bh.innerHTML=badgeHtml(g,true);t.appendChild(bh);
-  var d=diffOf(g);
-  if(d){t.appendChild(el('div','qt-row','難度：'+(DGN[d-1]||'')+'（dg '+d+'）'));}
-  if(g.refine)t.appendChild(el('div','qt-row','精煉 +'+g.refine+' · 升星 ★'+(g.star||0)));
-  (g.affixes||[]).forEach(function(a){t.appendChild(el('div','qt-row','· '+a));});
-  if(g.ex)t.appendChild(el('div','qt-row','ex：'+g.ex));
-  if(g.xs)t.appendChild(el('div','qt-row','xs：'+g.xs));
-  var cards=g.cards||[];
-  if(cards.length){
-    t.appendChild(el('div','qt-k','卡片'));
-    cards.forEach(function(c){
-      var info=cardInfo(c[0]);
-      t.appendChild(el('div','qt-row','· '+(info?info.n:('未收錄 #'+c[0]))+'（'+lapLabel(c[1])+'）'));
-    });
+function isTwoHand(g){
+  var d=itemDefOf(g),M=MATH||{};
+  if(!d||d.sl!=='weapon')return false;
+  return (M.twohand||[]).indexOf(d.wt||'')>=0;
+}
+function dxTxt(x){
+  if(!x||typeof x!=='object'||!x.stat)return '';
+  var st=x.stat,v=Number(x.value)||0,info=(DATA.aff&&DATA.aff[st])||[st,0],lab=info[0],pct=info[1];
+  if(['str','agi','vit','int','dex','luk'].indexOf(st)>=0)return lab+' +'+Math.round(v);
+  if(st==='hp')return lab+' +'+Math.round(v);
+  if(st==='armor')return lab+' +'+(Math.round(v*10)/10);
+  var s=Math.round(v*1000)/10;
+  return lab+' '+(pct===-1?'-'+s:s>0?'+'+s:s)+'%';
+}
+function baseStatsOf(g){
+  var d=itemDefOf(g),M=MATH||{},out={atk:0,matk:0,def:0,est:false};
+  if(!d)return out;
+  var bs=d.bs;
+  if(bs&&(bs.atk||bs.matk||bs.def)){
+    out.atk=bs.atk||0;out.matk=bs.matk||0;out.def=bs.def||0;
+  }else{
+    var tier=(g.tier|0)||1,rg=g.rg|0;
+    var ti=rg===1?Math.min(12,tier+1):Math.min(tier>8?Math.max(tier,10):(tier>3?8:3),tier);
+    var qp=((M.quality||[])[g.quality|0])||(M.quality||[])[0]||{baseMult:1};
+    if(d.sl==='weapon'){
+      var wt=d.wt||'',o=(M.pC&&M.pC[wt]!=null)?M.pC[wt]:0.15,ra=M.range||[25,45];
+      var i=(ra[0]+(ra[1]-ra[0])*o)*Math.pow(M.tierBase||1.1,Math.max(0,ti-1))*(qp.baseMult||1);
+      if((M.mC||[]).indexOf(wt)>=0){out.atk=i*(M.fC||0.4);out.matk=i;}
+      else{out.atk=i;out.matk=d.bm?i:0;}
+    }else{
+      out.def=((M.gC&&M.gC[d.sl])||0)*ti;
+    }
+    out.est=true;
   }
+  var mult=refineMult(g.refine)*starMult0(g)*diffMult(g);
+  out.atk=Math.round(out.atk*mult);
+  out.matk=Math.round(out.matk*mult);
+  out.def=Math.round(out.def*mult*10)/10;
+  return out;
 }
-function qtipPlace(ev){
-  var t=qtipEl(),w=t.offsetWidth,h=t.offsetHeight;
+function statLineHtml(g){
+  var s=baseStatsOf(g),parts=[];
+  if(s.atk)parts.push('<b>+'+s.atk+'</b> ATK');
+  if(s.matk)parts.push('<b>+'+s.matk+'</b> MATK');
+  if(s.def)parts.push('DEF <b>'+(Math.round(s.def*10)/10)+'</b>');
+  if(!parts.length)return '';
+  return '<div class="statline">'+parts.join('')+'</div><div class="stnote">'+(s.est?'依官方公式估算（基礎 × 精煉 × 升星 × 難度）':'基礎 × 精煉 × 升星 × 難度（估算）')+'</div>';
+}
+function diffLineHtml(g){
+  if(!dxOk(g))return '';
+  var dd=diffOf(g);
+  var chip=dd?'<span class="badge d'+dd+'">'+esc(diffName(g))+'</span>':'';
+  var h='<div class="dgline">'+chip+' 難度加成 ×'+(Math.round(diffMult(g)*100)/100)+'，難度詞綴：'+dxTxt(g.dx)+'</div>';
+  if(isDG6(g)){
+    var M=MATH||{};
+    var dnote=isDG65(g)
+      ?((M.dgc&&M.dgc.c5&&M.dgc.c5.note)||'第五章強化：數值與詞綴較高')
+      :((M.dgc&&M.dgc.note6)||'第四章強化：數值與詞綴較高');
+    h+='<div class="dg6note">'+dnote+'</div>';
+  }
+  if(isT11(g)||isT11b(g)){
+    var T=(MATH||{}).t11||{};
+    h+='<div class="dg6note">'+(isT11b(g)?T.note8:T.note||'')+'</div>';
+  }
+  return h;
+}
+function heroDetailHtml(g,pl,compact){
+  var h='';
+  var icon=slotIconHtml(g,'dicon');
+  var titleTxt=(g.refine?'+'+g.refine+' ':'')+(g.name||'?');
+  var meta=[];
+  var q=QUALITY[g.quality|0]||'';if(q)meta.push(q);
+  if(g.tier)meta.push('T'+(g.tier|0));
+  var dn=diffName(g);if(dn&&dxOk(g))meta.push(dn);
+  if(g.star)meta.push('★'+(g.star|0));
+  if(g.ilvl)meta.push('ilvl '+g.ilvl);
+  h+='<div class="dhead">'+icon+'<div class="dh"><h3>'+esc(titleTxt)+'</h3>';
+  h+='<div class="dsub">'+esc(meta.join(' · ')||'—')+'</div>';
+  if(!compact)h+='<div class="badges">'+badgeHtml(g,true)+'</div>';
+  h+='</div></div>';
+  var info=[];
+  var slotzh=SLOT_ZH[g.slot]||g.slot;
+  var def=itemDefOf(g);
+  var flags=[slotzh];
+  if(def&&def.sl==='weapon')flags.push(isTwoHand(g)?'雙手武器':'單手武器');
+  if(flags.length)h+='<div class="jobline">'+esc(flags.join(' · '))+'</div>';
+  h+=diffLineHtml(g);
+  h+=statLineHtml(g);
+  if(def&&def.j&&def.j.length)h+='<div class="jobline">職業限制：'+esc(jobNames(def.j))+'</div>';
+  if(def&&def.b&&def.b.length){
+    h+='<div class="affs">';
+    def.b.forEach(function(x){h+='<span>'+esc(x)+'</span>';});
+    h+='</div>';
+  }
+  if((g.affixes||[]).length){
+    h+='<div class="affs">';
+    g.affixes.forEach(function(a){h+='<span>'+esc(a)+'</span>';});
+    h+='</div>';
+  }
+  if(g.ex)h+='<div class="exline">刻印：'+esc(typeof g.ex==='string'?g.ex:affStr(g.ex))+'</div>';
+  if(g.xs)h+='<div class="exline">打孔：'+esc(String(g.xs))+' 孔</div>';
+  return h;
+}
+function slotIconHtml(g,cls){
+  var sl=g.slot||'';
+  var ch=SLOT_ICON[sl]||'—';
+  var iid=g.itemId|0;
+  var id=cls||'icon';
+  if(iid)return '<div class="'+id+'"><img src="img/items/'+iid+'.png" alt="" loading="lazy" onerror="var p=this.parentNode;p.removeChild(this);p.textContent=\''+ch+'\';"></div>';
+  return '<div class="'+id+'">'+ch+'</div>';
+}
+var QPIN=false,PTIP=null;
+function qtipBox(kind){
+  var id=(kind==='card')?'ctip':'gtip';
+  var t=$(id);
+  if(!t){t=document.createElement('div');t.id=id;t.className='qtip'+(kind==='card'?' ctip':'');document.body.appendChild(t);}
+  return t;
+}
+function qtipFill(g,pl,box){
+  var t=box||qtipBox('gear');t.innerHTML='';
+  t.innerHTML=heroDetailHtml(g,pl,false);
+  var d=diffOf(g);
+  if(g.refine||g.star){
+    var s=[];if(g.refine)s.push('精煉倍率 ×'+Math.round(refineMult(g.refine)*100)/100);
+    if(g.star)s.push('升星倍率 ×'+Math.round(starMult0(g)*100)/100);
+    t.appendChild(el('div','qt-row',s.join(' · ')));
+  }
+  (g.cards||[]).forEach(function(c){
+    var info=cardInfo(c[0]);
+    t.appendChild(el('div','qt-row','· '+(info?info.n:('未收錄 #'+c[0]))+'（'+lapLabel(c[1])+'）'));
+  });
+  t.appendChild(el('div','qt-pin','點擊槽位把詳情固定在右側面板'));
+}
+function cardSlotOf(info){return info&&info.s?info.s:'';}
+function cardTipFill(cid,lap,pl,box){
+  var t=box||qtipBox('card');t.innerHTML='';
+  var info=cardInfo(cid);
+  var h='<div class="qt-head">';
+  if(info&&DATA.cards[String(cid)])h+='<img class="qt-img" src="img/cards/'+cid+'.webp" alt="" onerror="this.style.display=\'none\'">';
+  h+='<div><div class="qt-n">'+esc(info?info.n:('未收錄 #'+cid))+'</div>';
+  h+='<div class="qt-s">'+esc(lapLabel(lap))+' · GS +'+(gsOf(cid,lap,pl&&pl.j||'')!=null?gsOf(cid,lap,pl.j||''):'—')+'</div></div></div>';
+  if(info&&info.s)h+='<div class="qt-row">可鑲嵌於：'+esc(cardSlotOf(info))+'</div>';
+  h+='<div class="qt-k">卡片效果</div>';
+  if(info&&info.b&&info.b.length){info.b.forEach(function(x){h+='<div class="qt-row">· '+esc(x)+'</div>';});}
+  else h+='<div class="qt-row">（無效果資料）</div>';
+  t.innerHTML=h;
+}
+function qtipPlace(t,ev){
+  var w=t.offsetWidth,h=t.offsetHeight;
   var x=ev.clientX+14,y=ev.clientY+12;
   if(x+w>window.innerWidth-8)x=ev.clientX-w-14;
-  if(y+h>window.innerHeight-8)y=window.innerHeight-h-8;
+  if(y+h>window.innerHeight-8)y=Math.max(8,window.innerHeight-h-8);
   t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,y)+'px';
 }
-function qtipShow(g,pl,ev){qtipFill(g,pl);qtipEl().classList.add('show');qtipPlace(ev);}
-function qtipHide(){if(QTIP)QTIP.classList.remove('show');}
+function gearTipShow(g,pl,ev){
+  var t=qtipBox('gear');if(QPIN)return;
+  qtipFill(g,pl,t);t.classList.add('show');qtipPlace(t,ev);
+}
+function gearTipHide(){if(QPIN)return;var t=qtipBox('gear');t.classList.remove('show');}
+function cardTipShow(cid,lap,pl,ev){
+  var t=qtipBox('card');if(QPIN)return;
+  cardTipFill(cid,lap,pl,t);t.classList.add('show');qtipPlace(t,ev);
+}
+function cardTipHide(){if(QPIN)return;var t=qtipBox('card');t.classList.remove('show');}
+function pinGearTip(g,pl,ev){
+  var t=qtipBox('gear');var c=qtipBox('card');c.classList.remove('show');
+  qtipFill(g,pl,t);QPIN=true;PTIP={kind:'gear',el:t};
+  t.classList.add('show','pin');qtipPlace(t,ev);
+}
+function pinCardTip(cid,lap,pl,ev){
+  var t=qtipBox('card');var g=qtipBox('gear');g.classList.remove('show');
+  cardTipFill(cid,lap,pl,t);QPIN=true;PTIP={kind:'card',el:t,cid:cid};
+  t.classList.add('show','pin');qtipPlace(t,ev);
+}
+function unpinTip(){
+  QPIN=false;PTIP=null;
+  var a=qtipBox('gear'),b=qtipBox('card');
+  a.classList.remove('pin','show');b.classList.remove('pin','show');
+}
+document.addEventListener('click',function(ev){
+  if(!QPIN)return;
+  var t=PTIP&&PTIP.el;
+  if(t&&t.contains(ev.target))return;
+  if(ev.target&&ev.target.closest&&ev.target.closest('#gtip,#ctip'))return;
+  unpinTip();
+});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape')unpinTip();});
 
 function renderHead(pl,srcLabel){
   var h=$('phead');h.innerHTML='';
@@ -352,7 +563,7 @@ function renderEquip(pl){
     var g=byslot[sl];
     var box=el('div','slot q'+((g&&g.quality)||0));
     box.dataset.slot=sl;
-    box.appendChild(el('div','icon',SLOT_ICON[sl]||'—'));
+    box.innerHTML=slotIconHtml(g||{slot:sl,itemId:0},'icon');
     var bb=el('div','body');
     bb.appendChild(el('div','sname',SLOT_ZH[sl]||sl));
     bb.appendChild(el('div','ename',g?g.name:'（未裝備）'));
@@ -368,11 +579,11 @@ function renderEquip(pl){
       var gg=gearGs(g,pl.j||'');
       if(gg)side.appendChild(el('div','qgs','GS '+gg));
       box.appendChild(side);
-      box.addEventListener('mouseenter',function(ev){qtipShow(g,pl,ev);});
-      box.addEventListener('mousemove',function(ev){qtipPlace(ev);});
-      box.addEventListener('mouseleave',function(){qtipHide();});
+      box.addEventListener('mouseenter',function(ev){gearTipShow(g,pl,ev);});
+      box.addEventListener('mousemove',function(ev){if(!QPIN)qtipPlace(qtipBox('gear'),ev);});
+      box.addEventListener('mouseleave',function(){gearTipHide();});
     }
-    box.addEventListener('click',function(){qtipHide();selectSlot(sl);});
+    box.addEventListener('click',function(){unpinTip();gearTipHide();selectSlot(sl);});
     slots.appendChild(box);
   });
   var first=null;for(var i=0;i<order.length;i++){if(byslot[order[i]]){first=order[i];break;}}
@@ -388,22 +599,7 @@ function selectSlot(sl){
   var g=null;(pl.gear||[]).forEach(function(x){if(x.slot===sl)g=x;});
   var d=$('detail');d.innerHTML='';
   if(!g){d.appendChild(el('div','empty','此槽位未裝備。'));appendAll(d,pl);return;}
-  d.appendChild(el('h3',null,g.name));
-  var q=QUALITY[g.quality|0]||'';
-  var sub=[SLOT_ZH[g.slot]||g.slot];
-  if(q)sub.push(q);
-  if(g.ilvl)sub.push('ilvl '+g.ilvl);
-  if(g.ss)sub.push('ss '+g.ss);
-  d.appendChild(el('div','dsub',sub.join(' · ')));
-  var bh=el('div','badges');bh.innerHTML=badgeHtml(g,true);d.appendChild(bh);
-  var dg=diffOf(g);
-  if(dg)d.appendChild(el('div','exline','難度裝：'+(DGN[dg-1]||'')+'（dg '+dg+'）'));
-  var affs=el('div','affs');
-  (g.affixes||[]).forEach(function(a){affs.appendChild(el('span',null,a));});
-  if(!(g.affixes||[]).length)affs.appendChild(el('span',null,'（無詞綴）'));
-  d.appendChild(affs);
-  if(g.ex)d.appendChild(el('div','exline','ex：'+g.ex));
-  if(g.xs)d.appendChild(el('div','exline','xs：'+g.xs));
+  d.innerHTML=heroDetailHtml(g,pl,false);
   var cards=g.cards||[];
   if(!cards.length){d.appendChild(el('div','empty','（此裝備未插卡）'));appendAll(d,pl);return;}
   var list=el('div','cards');
@@ -427,6 +623,10 @@ function selectSlot(sl){
       cb.appendChild(el('div','cg','GS +'+gsv+'（依卡片 GS 表估算）'));
     }
     row.appendChild(cb);
+    row.addEventListener('mouseenter',function(ev){cardTipShow(cid,lap,pl,ev);});
+    row.addEventListener('mousemove',function(ev){if(!QPIN)qtipPlace(qtipBox('card'),ev);});
+    row.addEventListener('mouseleave',function(){cardTipHide();});
+    row.addEventListener('click',function(ev){ev.stopPropagation();if(QPIN&&PTIP&&PTIP.kind==='card'&&PTIP.cid===cid)unpinTip();else pinCardTip(cid,lap,pl,ev);});
     list.appendChild(row);
   });
   d.appendChild(list);
@@ -562,7 +762,7 @@ function convertRaw(j){
       slot:g.slot||'',name:(DATA.items&&DATA.items[String(g.itemId)])||('裝備 '+g.itemId),
       itemId:g.itemId||0,refine:g.refine||0,star:g.star||0,quality:g.quality||0,
       tier:g.tier||0,ilvl:g.ilvl||0,ss:g.ss||0,
-      dg:g.dg||0,rg:g.rg||0,srvsrc:g.srvsrc||'',dx:g.dx?1:0,
+      dg:g.dg||0,rg:g.rg||0,srvsrc:g.srvsrc||'',dx:g.dx||0,
       ex:g.ex?(typeof g.ex==='object'?affStr(g.ex):g.ex):'',xs:g.xs?(typeof g.xs==='object'?affStr(g.xs):g.xs):'',
       cards:cards,affixes:affs
     });
@@ -734,10 +934,18 @@ function init(data){
   }
 }
 
-fetch('assets/inspect_top.json').then(function(r){
+var P_TOP=fetch('assets/inspect_top.json').then(function(r){
   if(!r.ok)throw new Error('HTTP '+r.status);
   return r.json();
-}).then(init).catch(function(e){
+});
+var P_MATH=fetch('assets/inspect_math.json').then(function(r){
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}).catch(function(){return null;});
+Promise.all([P_TOP,P_MATH]).then(function(a){
+  MATH=a[1]||window.__INSPECT_MATH__||null;
+  init(a[0]);
+}).catch(function(e){
   setMsg('載入 assets/inspect_top.json 失敗：'+String(e&&e.message||e),true);
 });
 })();
