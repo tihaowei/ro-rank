@@ -1,0 +1,45 @@
+/* 掉率／轉生／勳章 三個試算頁的樣式（獨立於主站） */
+.tools-wrap { display: grid; gap: 16px; max-width: 1080px; }
+.tools-card { padding: 18px 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.tools-card h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.tools-card > p.tools-sub { margin: 0 0 12px; color: var(--muted-strong); font-size: .88rem; }
+.tools-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--accent-soft); color: var(--accent-text); margin-left: 8px; vertical-align: middle; }
+.tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 10px 0 14px; }
+.tools-field { display: grid; gap: 4px; font-size: .86rem; color: var(--muted-strong); font-weight: 650; }
+.tools-field input, .tools-field select { width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-muted); color: inherit; font: inherit; }
+.tools-field small { font-weight: 500; color: var(--muted); }
+.tools-check { display: flex; align-items: center; gap: 8px; padding-top: 22px; }
+.tools-check input { width: auto; }
+.tools-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+.tools-stat { padding: 11px 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-muted); }
+.tools-stat b { display: block; font-size: .78rem; color: var(--muted-strong); font-weight: 650; }
+.tools-stat strong { display: block; font-size: 1.28rem; color: var(--accent-text); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.tools-stat small { display: block; font-size: .78rem; color: var(--muted-strong); margin-top: 2px; }
+.tools-note { margin-top: 12px; font-size: .82rem; color: var(--muted-strong); line-height: 1.65; }
+.tools-note code { font-size: .8rem; }
+.tools-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+.tools-table { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.tools-table th, .tools-table td { padding: 6px 9px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tools-table th:first-child, .tools-table td:first-child { text-align: left; }
+.tools-table thead th { background: var(--surface-muted); font-size: .8rem; color: var(--muted-strong); }
+.tools-table tbody tr.current { background: var(--accent-soft); font-weight: 700; }
+.tools-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.tools-stat-box { display: grid; gap: 4px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-muted); font-size: .84rem; }
+.tools-stat-box label { display: flex; justify-content: space-between; color: var(--muted-strong); font-weight: 650; }
+.tools-stat-box .tools-row { display: flex; gap: 4px; }
+.tools-stat-box input { width: 100%; min-width: 0; padding: 5px 7px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: inherit; font: inherit; }
+.tools-stat-box button { padding: 4px 8px; min-height: 30px; font-size: .82rem; }
+.tools-stat-box small { color: var(--muted-strong); font-size: .76rem; }
+.tools-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.tools-chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); font-size: .82rem; font-weight: 650; }
+.tools-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+.tools-actions button { padding: 6px 11px; min-height: 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-muted); color: inherit; font: inherit; font-size: .86rem; cursor: pointer; }
+.tools-actions button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+.tools-warn { color: var(--accent-text); font-weight: 650; }
+.tools-over { color: #c0392b; font-weight: 700; }
+.tools-medal-mode { display: none; }
+.tools-medal-mode.on { display: block; }
+@media (max-width: 720px) {
+  .tools-card { padding: 14px 12px; }
+  .tools-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+}
