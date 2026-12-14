@@ -42,33 +42,55 @@ h1{font-size:20px;margin:8px 0 4px}h1 em{font-style:normal;color:var(--dim);font
 .watch .chip b{font-weight:400}.watch .chip i{font-style:normal;color:var(--dim);padding:0 2px}
 .watch .chip i:hover{color:var(--red)}
 .card-panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:12px}
-.phead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline}
+.phead,#phead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline}
+#phead .nm{margin-right:4px}
+#phead .backlist{float:none;margin-right:6px}
 .phead .nm{font-size:19px;color:var(--gold2);font-weight:600}
 .phead .kv{font-size:12.5px;color:var(--dim)}.phead .kv b{color:var(--text);font-weight:500}
 .tabs{display:flex;gap:2px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:4px;padding:2px;margin-bottom:12px;width:max-content}
 .tabs button{height:30px;padding:0 16px;border:0;border-radius:3px;background:none;color:var(--dim);font:inherit;font-size:13px;cursor:pointer}
 .tabs button.on{background:rgba(216,176,106,.15);color:var(--gold2)}
 .pane{display:none}.pane.on{display:block}
-.eq-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:start}
+.eq-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
 @media(max-width:820px){.eq-grid{grid-template-columns:1fr}}
-.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 @media(max-width:520px){.slots{grid-template-columns:1fr}}
-.slot{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:5px;padding:8px 10px;cursor:pointer}
-.slot:hover{border-color:#33414f}.slot.sel{border-color:var(--gold);background:rgba(216,176,106,.07)}
-.slot.q1{border-left-color:#9aa4ae}.slot.q2{border-left-color:#6fb36f}.slot.q3{border-left-color:#5b8fd6}.slot.q4{border-left-color:#c58fdd}.slot.q5{border-left-color:#d8b06a}
-.slot .icon{width:38px;height:38px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--gold);flex:none}
-.slot .body{min-width:0;flex:1}
-.slot .sname{font-size:11.5px;color:var(--dim);letter-spacing:.04em}
-.slot .ename{font-size:13.5px;color:var(--text);word-break:break-word}
-.slot .meta{font-size:11.5px;color:var(--dim)}
-.slot .minicards{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
-.slot .minicards img{width:26px;height:26px;border-radius:3px;border:1px solid var(--line);background:var(--panel2)}
+.slot{position:relative;display:flex;gap:8px;align-items:center;background:linear-gradient(180deg,#151b23,#11161d);border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:5px;padding:6px 8px;cursor:pointer;min-height:50px;transition:border-color .12s,background .12s}
+.slot:hover{border-color:#3a4756;background:#18202a}
+.slot.sel{border-color:var(--gold);box-shadow:0 0 0 1px rgba(216,176,106,.35),inset 0 0 18px rgba(216,176,106,.06)}
+.slot.q1{border-left-color:#8d97a1}.slot.q2{border-left-color:#6fb36f}.slot.q3{border-left-color:#5b8fd6}.slot.q4{border-left-color:#b07fe0}.slot.q5{border-left-color:#d8b06a}
+.slot.q3,.slot.q4{background:linear-gradient(180deg,rgba(91,143,214,.10),#11161d)}
+.slot .icon{width:36px;height:36px;border-radius:4px;background:#0b1016;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--gold);flex:none;box-shadow:inset 0 0 10px rgba(0,0,0,.45)}
+.slot.q1 .icon{border-color:#8d97a1}.slot.q2 .icon{border-color:#6fb36f}.slot.q3 .icon{border-color:#5b8fd6}.slot.q4 .icon{border-color:#b07fe0}.slot.q5 .icon{border-color:#d8b06a}
+.slot .body{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.slot .sname{font-size:10px;color:var(--faint);letter-spacing:.08em;line-height:1.2}
+.slot .ename{font-size:12.5px;color:var(--text);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .badges{display:flex;flex-wrap:wrap;gap:3px;margin-top:1px}
+.badge{display:inline-flex;align-items:center;height:15px;padding:0 4px;border-radius:2px;font-size:10px;line-height:1;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.badge.t{color:#9ec5ee;border-color:rgba(94,155,214,.45);background:rgba(94,155,214,.12)}
+.badge.d1,.badge.d2,.badge.d3,.badge.d4,.badge.d5{color:#ffb38a;border-color:rgba(224,122,66,.5);background:rgba(224,122,66,.14)}
+.badge.d6{color:#f3dcae;border-color:rgba(216,176,106,.5);background:rgba(216,176,106,.14)}
+.badge.d7{color:#c8d8ff;border-color:rgba(127,166,255,.5);background:rgba(127,166,255,.14)}
+.badge.d8{color:#f5a8dc;border-color:rgba(224,120,190,.55);background:rgba(224,120,190,.15)}
+.badge.ref{color:#ffd479;border-color:rgba(216,176,106,.35);background:rgba(216,176,106,.08)}
+.badge.src{color:#8fd4b6;border-color:rgba(84,171,141,.4);background:rgba(84,171,141,.1)}
+.slot .side{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.slot .cnum{font-size:10px;color:var(--dim);letter-spacing:1px;line-height:1}
+.slot .qgs{font-size:11px;color:var(--gold2);font-variant-numeric:tabular-nums}
 .detail{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:12px 14px;position:sticky;top:56px}
 .detail h3{margin:0 0 2px;font-size:16px;color:var(--gold2)}
-.detail .dsub{font-size:12.5px;color:var(--dim);margin-bottom:8px}
+.detail .dsub{font-size:12.5px;color:var(--dim);margin-bottom:4px}
+.detail .badges{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}
 .detail .affs{display:flex;flex-wrap:wrap;gap:4px 6px;margin:6px 0 10px}
 .detail .affs span{font-size:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:3px;padding:1px 6px}
 .detail .exline{font-size:12px;color:var(--dim);margin:2px 0}
+.qtip{position:fixed;z-index:80;max-width:320px;background:#0e1319;border:1px solid var(--line2);border-radius:5px;padding:9px 10px;box-shadow:0 8px 26px rgba(0,0,0,.65);font-size:12px;pointer-events:none;display:none}
+.qtip.show{display:block}
+.qtip .qt-n{font-size:13.5px;color:var(--gold2);font-weight:600;line-height:1.3}
+.qtip .qt-s{color:var(--dim);font-size:11.5px;margin:2px 0 4px}
+.qtip .qt-badges{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 5px}
+.qtip .qt-row{color:var(--text);font-size:11.5px;line-height:1.55;opacity:.88}
+.qtip .qt-k{color:var(--faint);font-size:11px;margin-top:5px}
 .cards{display:flex;flex-direction:column;gap:8px}
 .cd{display:flex;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:8px}
 .cd img{width:46px;height:46px;border-radius:4px;border:1px solid var(--line);flex:none;background:#0a0d11}
@@ -233,6 +255,76 @@ function renderPlayer(pl,srcLabel){
   openUrl(pl.n);
 }
 
+var QUALITY={1:'普通',2:'精良',3:'稀有',4:'史詩',5:'傳說'};
+var DGN=['惡夢','地獄','地獄Ⅱ','地獄Ⅲ','地獄Ⅳ','T10・第四章','T10・第五章','T10・英雄'];
+var DGS=['惡','獄','Ⅱ','Ⅲ','Ⅳ','四','五','英'];
+function diffOf(g){
+  if(!g)return 0;
+  var dg=g.dg|0,ss=String(g.srvsrc||''),hasdx=!!g.dx;
+  var dg0=(hasdx&&((dg>=1&&dg<=5)||(dg===6&&/:d6$/.test(ss))))?dg:0;
+  if(dg0===6){return /^(?:c4:c4|c5:c5)h[1-3]_/.test(ss)?8:(/^c5:/.test(ss)?7:6);}
+  return dg0;
+}
+function isT11(g){return !!(g&&(g.dg|0)===7&&(g.tier|0)===11&&(g.rg|0)===1&&/^gacha:[a-z0-9_-]{1,20}:d7$/.test(String(g.srvsrc||''))&&g.dx);}
+function srcBadge(t){
+  if(!t)return '';
+  t=String(t);
+  var m=/^raid:r(\d+)/.exec(t);if(m)return '副本'+m[1];
+  if(/^c4:/.test(t))return '第四章';
+  if(/^c5:/.test(t))return '第五章';
+  if(/^gacha:/.test(t))return '轉蛋';
+  return '';
+}
+function badgeHtml(g,full){
+  if(!g)return '';
+  var h='';
+  if(g.tier)h+='<span class="badge t">T'+(g.tier|0)+'</span>';
+  if(isT11(g))h+='<span class="badge d7">T11 轉蛋限定</span>';
+  var d=diffOf(g);
+  if(d)h+='<span class="badge d'+d+'">'+(full?DGN[d-1]:DGS[d-1])+'</span>';
+  else if((g.dg|0)===7&&(g.tier|0)===11&&(g.rg|0)===1&&/^gacha:/.test(String(g.srvsrc||'')))h+='<span class="badge d7">T11 轉蛋限定</span>';
+  var sb=srcBadge(g.srvsrc);if(sb)h+='<span class="badge src">'+sb+'</span>';
+  if(g.refine)h+='<span class="badge ref">+'+g.refine+'</span>';
+  if(g.star)h+='<span class="badge ref">★'+g.star+'</span>';
+  return h;
+}
+function gearGs(g,job){var s=0;(g&&g.cards||[]).forEach(function(c){var v=gsOf(c[0],c[1],job);if(v!=null)s+=v;});return s;}
+var QTIP=null;
+function qtipEl(){
+  if(!QTIP){QTIP=document.createElement('div');QTIP.className='qtip';document.body.appendChild(QTIP);}
+  return QTIP;
+}
+function qtipFill(g,pl){
+  var t=qtipEl();t.innerHTML='';
+  t.appendChild(el('div','qt-n',g.name||'?'));
+  var q=QUALITY[g.quality|0]||'';
+  t.appendChild(el('div','qt-s',(q?q+' · ':'')+(SLOT_ZH[g.slot]||g.slot)+(g.ilvl?' · ilvl '+g.ilvl:'')));
+  var bh=el('div','qt-badges');bh.innerHTML=badgeHtml(g,true);t.appendChild(bh);
+  var d=diffOf(g);
+  if(d){t.appendChild(el('div','qt-row','難度：'+(DGN[d-1]||'')+'（dg '+d+'）'));}
+  if(g.refine)t.appendChild(el('div','qt-row','精煉 +'+g.refine+' · 升星 ★'+(g.star||0)));
+  (g.affixes||[]).forEach(function(a){t.appendChild(el('div','qt-row','· '+a));});
+  if(g.ex)t.appendChild(el('div','qt-row','ex：'+g.ex));
+  if(g.xs)t.appendChild(el('div','qt-row','xs：'+g.xs));
+  var cards=g.cards||[];
+  if(cards.length){
+    t.appendChild(el('div','qt-k','卡片'));
+    cards.forEach(function(c){
+      var info=cardInfo(c[0]);
+      t.appendChild(el('div','qt-row','· '+(info?info.n:('未收錄 #'+c[0]))+'（'+lapLabel(c[1])+'）'));
+    });
+  }
+}
+function qtipPlace(ev){
+  var t=qtipEl(),w=t.offsetWidth,h=t.offsetHeight;
+  var x=ev.clientX+14,y=ev.clientY+12;
+  if(x+w>window.innerWidth-8)x=ev.clientX-w-14;
+  if(y+h>window.innerHeight-8)y=window.innerHeight-h-8;
+  t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,y)+'px';
+}
+function qtipShow(g,pl,ev){qtipFill(g,pl);qtipEl().classList.add('show');qtipPlace(ev);}
+function qtipHide(){if(QTIP)QTIP.classList.remove('show');}
+
 function renderHead(pl,srcLabel){
   var h=$('phead');h.innerHTML='';
   var back=el('a','backlist','← 前 100 名');
@@ -260,38 +352,29 @@ function renderEquip(pl){
     var g=byslot[sl];
     var box=el('div','slot q'+((g&&g.quality)||0));
     box.dataset.slot=sl;
-    if(!g){
-      box.appendChild(el('div','icon',SLOT_ICON[sl]||'—'));
-      var b=el('div','body');
-      b.appendChild(el('div','sname',SLOT_ZH[sl]||sl));
-      b.appendChild(el('div','ename','（未裝備）'));
-      box.appendChild(b);
-      box.addEventListener('click',function(){selectSlot(sl);});
-      slots.appendChild(box);return;
-    }
     box.appendChild(el('div','icon',SLOT_ICON[sl]||'—'));
     var bb=el('div','body');
     bb.appendChild(el('div','sname',SLOT_ZH[sl]||sl));
-    bb.appendChild(el('div','ename',g.name));
-    var meta=[];if(g.refine)meta.push('精煉 +'+g.refine);if(g.star)meta.push('★'+g.star);
-    if(g.quality)meta.push('品質 '+g.quality);
-    if(g.tier)meta.push('T'+g.tier);
-    bb.appendChild(el('div','meta',meta.join(' · ')||'—'));
-    var mc=el('div','minicards');
-    (g.cards||[]).forEach(function(c){
-      var cid=c[0],info=cardInfo(cid);
-      if(info&&DATA.cards&&cid){
-        var img=el('img');img.loading='lazy';img.alt=info.n;img.src='img/cards/'+cid+'.webp';
-        img.onerror=function(){this.style.display='none';};
-        mc.appendChild(img);
-      }
-    });
-    bb.appendChild(mc);
+    bb.appendChild(el('div','ename',g?g.name:'（未裝備）'));
+    if(g){
+      var bh=el('div','badges');bh.innerHTML=badgeHtml(g,false);bb.appendChild(bh);
+    }
     box.appendChild(bb);
-    box.addEventListener('click',function(){selectSlot(sl);});
+    if(g){
+      var side=el('div','side');
+      var cs=(g.cards||[]);
+      var cn=cs.filter(function(c){return c&&c[0];}).length;
+      side.appendChild(el('div','cnum','◆'.repeat(cn)+'◇'.repeat(Math.max(0,cs.length-cn))));
+      var gg=gearGs(g,pl.j||'');
+      if(gg)side.appendChild(el('div','qgs','GS '+gg));
+      box.appendChild(side);
+      box.addEventListener('mouseenter',function(ev){qtipShow(g,pl,ev);});
+      box.addEventListener('mousemove',function(ev){qtipPlace(ev);});
+      box.addEventListener('mouseleave',function(){qtipHide();});
+    }
+    box.addEventListener('click',function(){qtipHide();selectSlot(sl);});
     slots.appendChild(box);
   });
-  // 預設選第一個有裝備的槽
   var first=null;for(var i=0;i<order.length;i++){if(byslot[order[i]]){first=order[i];break;}}
   selectSlot(first||order[0]);
 }
@@ -304,12 +387,17 @@ function selectSlot(sl){
   });
   var g=null;(pl.gear||[]).forEach(function(x){if(x.slot===sl)g=x;});
   var d=$('detail');d.innerHTML='';
-  if(!g){d.appendChild(el('div','empty','此槽位未裝備。'));return;}
+  if(!g){d.appendChild(el('div','empty','此槽位未裝備。'));appendAll(d,pl);return;}
   d.appendChild(el('h3',null,g.name));
-  var sub=[];if(g.refine)sub.push('精煉 +'+g.refine);if(g.star)sub.push('★'+g.star);
-  if(g.quality)sub.push('品質 '+g.quality);if(g.tier)sub.push('T'+g.tier);if(g.ilvl)sub.push('ilvl '+g.ilvl);
+  var q=QUALITY[g.quality|0]||'';
+  var sub=[SLOT_ZH[g.slot]||g.slot];
+  if(q)sub.push(q);
+  if(g.ilvl)sub.push('ilvl '+g.ilvl);
   if(g.ss)sub.push('ss '+g.ss);
-  d.appendChild(el('div','dsub',(SLOT_ZH[g.slot]||g.slot)+' · '+(sub.join(' · ')||'—')));
+  d.appendChild(el('div','dsub',sub.join(' · ')));
+  var bh=el('div','badges');bh.innerHTML=badgeHtml(g,true);d.appendChild(bh);
+  var dg=diffOf(g);
+  if(dg)d.appendChild(el('div','exline','難度裝：'+(DGN[dg-1]||'')+'（dg '+dg+'）'));
   var affs=el('div','affs');
   (g.affixes||[]).forEach(function(a){affs.appendChild(el('span',null,a));});
   if(!(g.affixes||[]).length)affs.appendChild(el('span',null,'（無詞綴）'));
@@ -474,7 +562,8 @@ function convertRaw(j){
       slot:g.slot||'',name:(DATA.items&&DATA.items[String(g.itemId)])||('裝備 '+g.itemId),
       itemId:g.itemId||0,refine:g.refine||0,star:g.star||0,quality:g.quality||0,
       tier:g.tier||0,ilvl:g.ilvl||0,ss:g.ss||0,
-      ex:g.ex?affStr(g.ex):'',xs:g.xs?affStr(g.xs):'',
+      dg:g.dg||0,rg:g.rg||0,srvsrc:g.srvsrc||'',dx:g.dx?1:0,
+      ex:g.ex?(typeof g.ex==='object'?affStr(g.ex):g.ex):'',xs:g.xs?(typeof g.xs==='object'?affStr(g.xs):g.xs):'',
       cards:cards,affixes:affs
     });
   });
