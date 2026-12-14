@@ -755,6 +755,15 @@ html:not(.atlas-ready) .game-art{
     <button class="calc-tab" data-view="strength" role="tab">
       <span class="lb">強度排行榜</span><span class="sub">職業</span>
     </button>
+    <button class="calc-tab" data-view="drop" role="tab">
+      <span class="lb">掉率試算</span><span class="sub">估算</span>
+    </button>
+    <button class="calc-tab" data-view="rebirth" role="tab">
+      <span class="lb">轉生試算</span><span class="sub">配點</span>
+    </button>
+    <button class="calc-tab" data-view="medals" role="tab">
+      <span class="lb">勳章試算</span><span class="sub">估算</span>
+    </button>
   </nav>
 </header>
 
@@ -843,6 +852,27 @@ const LOADERS = {
     mount: async () => {
       const m = await import('./modules/features/strength.js');
       return (root) => m.mountStrength(root, CALC_CTX, '');
+    },
+  },
+  drop: {
+    label: '掉率試算',
+    mount: async () => {
+      const m = await import('./modules/features/drop-calc.js');
+      return (root) => m.mountDrop(root, CALC_CTX);
+    },
+  },
+  rebirth: {
+    label: '轉生試算',
+    mount: async () => {
+      const m = await import('./modules/features/rebirth-calc.js');
+      return (root) => m.mountRebirth(root, CALC_CTX);
+    },
+  },
+  medals: {
+    label: '勳章試算',
+    mount: async () => {
+      const m = await import('./modules/features/medals-calc.js');
+      return (root) => m.mountMedals(root, CALC_CTX);
     },
   },
 };
