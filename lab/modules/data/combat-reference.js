@@ -456,6 +456,10 @@ const expeditionLaps = {
 
 export const COMBAT_REFERENCE = {
   version: 'HANS V0.23.1',
+  // 註：version 為本模組原始快取版本；raid.leaderGsByDifficulty 已與官方
+  // /api/gsgate（2026-12-14 抓取，app/assets/official_gsgate.json）逐項核對一致，
+  // 官方週期性端點來源見 sources.raidGates（/api/gsgate）。weeklyMedalCap 900
+  // 屬舊值，勳章試算另用 2500（官方每週上限）。
   source: client,
   sources: { client, definitions, announcements: latestAnnouncement, raidGates },
   modes, activities, constants, expeditionSettings, expeditionDrops, towerCurses, waveProfiles, expeditionLaps, stages, story,
