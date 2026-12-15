@@ -58,8 +58,12 @@ h1{font-size:20px;margin:8px 0 4px}h1 em{font-style:normal;color:var(--dim);font
 .slot{position:relative;display:flex;gap:8px;align-items:center;background:linear-gradient(180deg,#151b23,#11161d);border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:5px;padding:6px 8px;cursor:pointer;min-height:50px;transition:border-color .12s,background .12s}
 .slot:hover{border-color:#3a4756;background:#18202a}
 .slot.sel{border-color:var(--gold);box-shadow:0 0 0 1px rgba(216,176,106,.35),inset 0 0 18px rgba(216,176,106,.06)}
-.slot.q1{border-left-color:#8d97a1}.slot.q2{border-left-color:#6fb36f}.slot.q3{border-left-color:#5b8fd6}.slot.q4{border-left-color:#b07fe0}.slot.q5{border-left-color:#d8b06a}
-.slot.q3,.slot.q4{background:linear-gradient(180deg,rgba(91,143,214,.10),#11161d)}
+.slot.q0{border-left-color:#8d97a1}.slot.q1{border-left-color:#2fb550}.slot.q2{border-left-color:#3a78e6}.slot.q3{border-left-color:#9a45e0}.slot.q4{border-left-color:#f08a20}
+.slot.q3{background:linear-gradient(180deg,rgba(154,69,224,.12),#11161d);box-shadow:0 0 10px rgba(154,69,224,.28),inset 0 0 14px rgba(154,69,224,.10)}
+.slot.q4{background:linear-gradient(180deg,rgba(240,138,32,.12),#11161d);box-shadow:0 0 10px rgba(240,138,32,.28),inset 0 0 14px rgba(240,138,32,.10)}
+.slot.q3,.slot.q4{animation:qPulse 1.4s ease-in-out infinite}
+@keyframes qPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+.slot.q3 .ename{color:#c9a6ee}.slot.q4 .ename{color:#f5b06a}
 .slot .icon{width:36px;height:36px;border-radius:4px;background:#0b1016;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:var(--gold);flex:none;box-shadow:inset 0 0 10px rgba(0,0,0,.45)}
 .slot.q1 .icon{border-color:#8d97a1}.slot.q2 .icon{border-color:#6fb36f}.slot.q3 .icon{border-color:#5b8fd6}.slot.q4 .icon{border-color:#b07fe0}.slot.q5 .icon{border-color:#d8b06a}
 .slot .body{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
@@ -82,6 +86,43 @@ h1{font-size:20px;margin:8px 0 4px}h1 em{font-style:normal;color:var(--dim);font
 .dhead{display:flex;gap:10px;align-items:flex-start}
 .dicon{width:56px;height:56px;flex:none;border-radius:5px;background:#0b1016;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:var(--gold);overflow:hidden;box-shadow:inset 0 0 12px rgba(0,0,0,.45)}
 .dicon img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.dicon img.art{image-rendering:auto;object-fit:contain}
+.cosline{font-size:12.5px;color:var(--dim);margin:2px 0 6px;line-height:1.7}
+.cosline .cosk{color:var(--faint);margin-right:4px}
+.cosline .cosv{color:var(--text)}
+.cosline .cosnone{color:var(--faint)}
+.cosline .cosv b{font-weight:500;color:var(--gold2)}
+/* 第三頁籤：職業天賦樹 */
+.tree-wrap{display:flex;gap:14px;align-items:flex-start}
+.tree-side{flex:none;width:250px;display:flex;flex-direction:column;gap:6px}
+.tree-side .tsel{height:30px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;color:var(--text);font:inherit;font-size:12.5px;padding:0 6px}
+.tree-main{flex:1;min-width:0}
+.tree-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.tree-tab{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--dim);font:inherit;font-size:12px;cursor:pointer}
+.tree-tab.sel{background:rgba(216,176,106,.16);color:var(--gold2);border-color:var(--gold)}
+.tree-jobs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.tree-job{height:24px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);color:var(--dim);font:inherit;font-size:11.5px;cursor:pointer}
+.tree-job.sel{color:var(--gold2);border-color:rgba(216,176,106,.45)}
+.tree-box{position:relative;background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto}
+.tree-col{position:relative;width:100%;min-width:460px;min-height:320px}
+.tree-tier{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(255,255,255,.06);font-size:10px;color:var(--faint);padding-left:4px;line-height:1}
+.talent{position:absolute;width:34px;height:34px;transform:translate(-50%,-50%);border-radius:5px;background:#0c1118;border:1px solid var(--line);padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:visible}
+.talent img{width:28px;height:28px;image-rendering:pixelated;pointer-events:none}
+.talent .tnone{font-size:12px;color:var(--faint)}
+.talent .tlv{position:absolute;right:-5px;bottom:-5px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#0a0d11;border:1px solid var(--line2);font-size:10px;line-height:13px;color:var(--gold2);text-align:center;font-variant-numeric:tabular-nums}
+.talent.on{border-color:rgba(216,176,106,.65);box-shadow:0 0 8px rgba(216,176,106,.25)}
+.talent.max{border-color:#54ab8d;box-shadow:0 0 8px rgba(84,171,141,.3)}
+.talent.dim{opacity:.32;filter:grayscale(.7)}
+.tree-legend{font-size:11px;color:var(--faint);margin-top:6px;line-height:1.6}
+.tree-detail{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:9px 11px;min-height:54px}
+.tree-detail h5{margin:0 0 2px;font-size:13px;color:var(--gold2);font-weight:600}
+.tree-detail .td-sub{font-size:11.5px;color:var(--dim);margin-bottom:4px}
+.tree-detail .td-desc{font-size:12px;color:var(--text);line-height:1.6}
+.tree-detail .td-req{font-size:11.5px;color:#ffb38a;margin-top:3px}
+@media(max-width:700px){.tree-wrap{flex-direction:column}.tree-side{width:100%}}
+/* 素質裝備加成差值 */
+.statbox .v .bonus{font-size:11.5px;color:var(--gold2);margin-left:4px;font-weight:400}
+.statnote{font-size:11px;color:var(--faint);margin:-6px 0 10px}
 .dhead .dh{min-width:0;flex:1}
 .dsub{font-size:12.5px;color:var(--dim);margin-bottom:4px}
 .badges{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}
@@ -118,8 +159,8 @@ h1{font-size:20px;margin:8px 0 4px}h1 em{font-style:normal;color:var(--dim);font
 .cards{display:flex;flex-direction:column;gap:8px}
 .cd{display:flex;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:8px;cursor:pointer}
 .cd:hover{border-color:rgba(216,176,106,.45)}
-.cd img{width:46px;height:46px;border-radius:4px;border:1px solid var(--line);flex:none;background:#0a0d11}
-.cd .ph{width:46px;height:46px;border-radius:4px;border:1px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:18px;background:#0a0d11}
+.cd img{width:30px;height:40px;border-radius:4px;border:1px solid var(--line);flex:none;background:#0a0d11;object-fit:cover}
+.cd .ph{width:30px;height:40px;border-radius:4px;border:1px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:14px;background:#0a0d11}
 .cd .cb{min-width:0}
 .cd .cn{font-size:13.5px;color:var(--gold2)}
 .cd .cn small{color:var(--dim);font-weight:400;margin-left:6px;font-size:11.5px}
@@ -218,7 +259,8 @@ h4{margin:14px 0 6px;font-size:13.5px;color:var(--gold2);font-weight:600}
   <div class="card-panel" id="phead"></div>
   <div class="tabs">
     <button class="on" data-t="equip" type="button">裝備</button>
-    <button data-t="state" type="button">狀態／職業</button>
+    <button data-t="state" type="button">狀態</button>
+    <button data-t="job" type="button">職業</button>
   </div>
   <div class="pane on" id="paneEquip">
     <div class="eq-grid">
@@ -227,6 +269,7 @@ h4{margin:14px 0 6px;font-size:13.5px;color:var(--gold2);font-weight:600}
     </div>
   </div>
   <div class="pane" id="paneState"></div>
+  <div class="pane" id="paneJob"></div>
 </div>
 
 <p class="note">卡片圖示使用站內自託管 img/cards/*.webp（缺圖以「卡」字佔位）；裝備圖示使用站內自託管 img/items/*.png（缺圖以槽位字佔位）。GS +N 由 card_gs_plus.json / card_gs.json 口徑估算，查不到的表項不顯示；ATK/MATK/DEF 由官方公式（基礎 × 精煉 × 升星 × 難度）估算，僅供參考。</p>
@@ -236,6 +279,7 @@ h4{margin:14px 0 6px;font-size:13.5px;color:var(--gold2);font-weight:600}
 (function(){
 'use strict';
 var DATA=null, BYNAME={}, CUR=null, SELSLOT=null, TAB='equip', MATH=null;
+var TREE_JOB=null, TREE_BR=0;
 var WATCH_KEY='rorank_inspect_watch';
 var SLOT_ORDER=["head_top", "head_mid", "head_low", "armor", "weapon", "shield", "garment", "shoes", "acc1", "acc2"];
 var SLOT_ZH={head_top:'頭上',head_mid:'頭中',head_low:'頭下',armor:'鎧甲',weapon:'武器',shield:'盾／副手',garment:'披肩',shoes:'鞋',acc1:'飾品 1',acc2:'飾品 2'};
@@ -293,10 +337,11 @@ function cardIdOf(c){ // 8 位帶周目前綴 → 4 位基礎 id
 function cardLapOf(c){return Math.floor(parseInt(c,10)/1000000)+1;}
 
 function renderPlayer(pl,srcLabel){
-  CUR=pl;SELSLOT=null;unpinTip();
+  CUR=pl;SELSLOT=null;TREE_JOB=null;TREE_BR=0;unpinTip();
   renderHead(pl,srcLabel);
   renderEquip(pl);
   renderState(pl);
+  renderJobTree(pl);
   $('listPanel').style.display='none';
   $('panels').style.display='block';
   setMsg('');
@@ -477,7 +522,7 @@ function setBlockHtml(g,pl){
   return h;
 }
 function heroDetailHtml(g,pl,compact){  var h='';
-  var icon=slotIconHtml(g,'dicon');
+  var icon=compact?slotIconHtml(g,'dicon'):artIconHtml(g,'dicon');
   var titleTxt=(g.refine?'+'+g.refine+' ':'')+(g.name||'?');
   var meta=[];
   var q=QUALITY[g.quality|0]||'';if(q)meta.push(q);
@@ -519,6 +564,14 @@ function slotIconHtml(g,cls){
   var iid=g.itemId|0;
   var id=cls||'icon';
   if(iid)return '<div class="'+id+'"><img src="img/items/'+iid+'.png" alt="" loading="lazy" onerror="var p=this.parentNode;p.removeChild(this);p.textContent=\''+ch+'\';"></div>';
+  return '<div class="'+id+'">'+ch+'</div>';
+}
+function artIconHtml(g,cls){
+  var sl=g.slot||'';
+  var ch=SLOT_ICON[sl]||'—';
+  var iid=g.itemId|0;
+  var id=cls||'dicon';
+  if(iid)return '<div class="'+id+'"><img class="art" src="img/art/'+iid+'.png" alt="" loading="lazy" onerror="var p=this.parentNode;this.onerror=null;this.src=\'img/items/'+iid+'.png\';this.onerror=function(){var q=this.parentNode;q.removeChild(this);q.textContent=\''+ch+'\';};"></div>';
   return '<div class="'+id+'">'+ch+'</div>';
 }
 var QPIN=false,PTIP=null;
@@ -729,6 +782,150 @@ function jobColor(j){
   var m={swordsman:'#c96b5a',archer:'#6aa84f',thief:'#a07ad6',mage:'#5f9bd6',acolyte:'#d6c05f',ninja:'#d67aa0',gunslinger:'#c98a4a',taekwon:'#4ab0a8',merchant:'#c9a84a',super_novice:'#9a9a9a'};
   return m[j]||'#8a93a0';
 }
+// ── 外觀頭飾 cos（官方 p.cos：head_top/head_mid/head_low）──
+function cosName(id){
+  if(!id)return '隱藏';
+  var nm=(DATA.cosn&&DATA.cosn[String(id)])||(DATA.items&&DATA.items[String(id)])||'';
+  return nm||('#'+id);
+}
+function cosHtml(pl){
+  var c=(pl&&pl.cos)||null;
+  if(!c)return '';
+  var keys=[['head_top','外觀頭上'],['head_mid','外觀頭中'],['head_low','外觀頭下']];
+  var h='<div class="cosline">';
+  keys.forEach(function(x){
+    var v=c[x[0]]|0;
+    h+='<span class="cosk">'+x[1]+'：</span>'+(v?'<span class="cosv">'+esc(cosName(v))+'</span>':'<span class="cosnone">隱藏</span>')+'　';
+  });
+  h=h.replace(/　$/,'')+'</div>';
+  return h;
+}
+// ── 素質：基礎值 + 裝備加成差值（只計 STR/AGI/VIT/INT/DEX/LUK 之類的詞綴）──
+function statBonusOf(pl){
+  var out={str:0,agi:0,vit:0,int:0,dex:0,luk:0};
+  var re=/^(STR|AGI|VIT|INT|DEX|LUK)\s*\+(\d+)/;
+  (pl&&pl.gear||[]).forEach(function(g){
+    (g.affixes||[]).forEach(function(a){
+      if(typeof a!=='string')return;
+      var m=re.exec(a);if(!m)return;
+      var k=m[1].toLowerCase();out[k]=(out[k]||0)+(parseInt(m[2],10)||0);
+    });
+  });
+  return out;
+}
+// ── 天賦樹（第三頁籤）──
+function treeJobsList(pl){
+  var out=[],seen={};
+  function add(j){
+    if(!j||seen[j])return;
+    var tk=(DATA.treealias&&DATA.treealias[j])||j;
+    if(!DATA.trees||!DATA.trees[tk])return;
+    seen[j]=1;out.push(j);
+  }
+  add(pl.j);
+  (pl.talents||[]).forEach(function(g){if(g&&g[0])add(g[0]);});
+  add(pl.p);
+  return out;
+}
+function treeOf(job){var tk=(DATA.treealias&&DATA.treealias[job])||job;return (DATA.trees&&DATA.trees[tk])||null;}
+function treeNameLvMap(pl){
+  var m={};
+  (pl&&pl.talents||[]).forEach(function(g){
+    (g[4]||[]).forEach(function(x){if(x&&x[0])m[x[0]]=x[1]||0;});
+  });
+  return m;
+}
+function renderJobTree(pl){
+  var pane=$('paneJob');if(!pane)return;
+  pane.innerHTML='';
+  var jobs=treeJobsList(pl);
+  if(!jobs.length){pane.appendChild(el('div','empty','（無職業天賦樹資料）'));return;}
+  var curJob=TREE_JOB||jobs[0];
+  if(jobs.indexOf(curJob)<0)curJob=jobs[0];
+  TREE_JOB=curJob;
+  var t=treeOf(curJob);
+  if(!t){pane.appendChild(el('div','empty','（此職業暫無天賦樹資料）'));return;}
+  var brs=t.br||[];
+  var curBr=TREE_BR;
+  if(curBr==null||curBr<0||curBr>=brs.length)curBr=0;
+  var wrap=el('div','tree-wrap');
+  var side=el('div','tree-side');
+  var sel=el('select','tsel');
+  jobs.forEach(function(j){
+    var o=document.createElement('option');o.value=j;
+    o.textContent=((DATA.jobs&&DATA.jobs[j])||j)+((DATA.treealias&&DATA.treealias[j])?' ✓':'');
+    if(j===curJob)o.selected=true;sel.appendChild(o);
+  });
+  sel.addEventListener('change',function(){TREE_JOB=sel.value;TREE_BR=0;renderJobTree(pl);});
+  side.appendChild(sel);
+  var jb=el('div','tree-jobs');
+  jobs.forEach(function(j){
+    var b=el('button','tree-job'+(j===curJob?' sel':''),((DATA.jobs&&DATA.jobs[j])||j));
+    b.type='button';b.addEventListener('click',function(){TREE_JOB=j;TREE_BR=0;renderJobTree(pl);});
+    jb.appendChild(b);
+  });
+  side.appendChild(jb);
+  side.appendChild(el('div','tree-legend','左側選分支；點節點看說明。✓ = 榜單裡出現過的轉職。'));
+  wrap.appendChild(side);
+
+  var main=el('div','tree-main');
+  var tabs=el('div','tree-tabs');
+  brs.forEach(function(b,i){
+    var tb=el('button','tree-tab'+(i===curBr?' sel':''),b.n||('分支 '+(i+1)));
+    tb.type='button';tb.addEventListener('click',function(){TREE_BR=i;renderJobTree(pl);});
+    tabs.appendChild(tb);
+  });
+  main.appendChild(tabs);
+
+  var box=el('div','tree-box');var col=el('div','tree-col');
+  var b=brs[curBr]||{rows:6,cols:4,t:[]};
+  var rows=b.rows||6,cols=b.cols||4;
+  var nmap=treeNameLvMap(pl);
+  var tlev=(pl&&pl.tlev)||{};
+  var H=Math.max(300,rows*58),W=Math.max(460,cols*86);
+  col.style.height=H+'px';col.style.minWidth=W+'px';
+  for(var r=0;r<rows;r++){
+    var tr=el('div','tree-tier',String(r));
+    tr.style.top=(r+.5)/rows*100+'%';
+    col.appendChild(tr);
+  }
+  (b.t||[]).forEach(function(n){
+    var lv=(tlev[n.i]||0)||(nmap[n.n]||0);
+    var bt=el('button','talent'+(lv?' on':'')+(lv>=((n.mr|0)||1)?' max':''));
+    bt.type='button';
+    bt.style.left=((n.c+.5)/cols*100)+'%';
+    bt.style.top=((n.r+.5)/rows*100)+'%';
+    if(n.ic)bt.innerHTML='<img src="img/icons/'+encodeURIComponent(n.ic)+'.png" alt="" onerror="this.style.display=\'none\'"><span class="tlv">'+(lv||0)+'/'+(n.mr||1)+'</span>';
+    else bt.innerHTML='<span class="tnone">?</span><span class="tlv">'+(lv||0)+'/'+(n.mr||1)+'</span>';
+    bt.title=n.n||'';
+    bt.addEventListener('click',function(){showTalentDetail(n,lv,pl);});
+    col.appendChild(bt);
+  });
+  box.appendChild(col);
+  main.appendChild(box);
+  var det=el('div','tree-detail');det.id='tjd';
+  det.innerHTML='<div class="td-sub">點天賦節點看說明。</div>';
+  main.appendChild(det);
+  wrap.appendChild(main);
+  pane.appendChild(wrap);
+}
+function showTalentDetail(n,lv,pl){
+  var d=$('tjd');if(!d)return;
+  var h='<h5>'+esc(n.n||'')+' <span class="td-sub">等級 '+lv+' / '+(n.mr||1)+'</span></h5>';
+  if(n.sm)h+='<div class="td-desc">'+esc(n.sm)+'</div>';
+  if(n.me&&n.me!==n.sm)h+='<div class="td-desc dim">'+esc(n.me)+'</div>';
+  (n.rq||[]).forEach(function(r){
+    var rn='',tree=null;
+    // 找 rq 指向的節點名（在當前職業樹裡）
+    var jobs=treeJobsList(pl||CUR||{});
+    for(var i=0;i<jobs.length&&!rn;i++){
+      var tt=treeOf(jobs[i]);if(!tt)continue;
+      (tt.br||[]).forEach(function(bb){(bb.t||[]).forEach(function(x){if(x.i===r)rn=x.n;});});
+    }
+    h+='<div class="td-req">前置：'+esc(rn||r)+'</div>';
+  });
+  d.innerHTML=h;
+}
 function showList(){
   CUR=null;
   $('panels').style.display='none';
@@ -800,12 +997,21 @@ function appendAll(d,pl){
 function renderState(pl){
   var pane=$('paneState');pane.innerHTML='';
   var sg=el('div','statgrid');
+  var bonus=statBonusOf(pl);
   ['str','agi','vit','int','dex','luk'].forEach(function(k){
     var b=el('div','statbox');b.appendChild(el('div','k',STAT_ZH[k]));
-    b.appendChild(el('div','v',(pl.stats&&pl.stats[k]!=null)?String(pl.stats[k]):'—'));
+    var v=el('div','v');
+    var base=(pl.stats&&pl.stats[k]!=null)?String(pl.stats[k]):'—';
+    if(bonus[k])v.innerHTML=esc(base)+'<span class="bonus">+'+bonus[k]+'</span>';
+    else v.textContent=base;
+    b.appendChild(v);
     sg.appendChild(b);
   });
   pane.appendChild(sg);
+  if(Object.keys(bonus).some(function(k){return bonus[k];})){
+    pane.appendChild(el('div','statnote','素質顯示「基礎值 + 裝備加成差值」；差值只計裝備詞綴中的 STR/AGI/VIT/INT/DEX/LUK（不含卡片與其他來源）。'));
+  }
+  pane.insertAdjacentHTML('beforeend',cosHtml(pl));
   var look=pl.look||{};
   var looktxt=[];if(look.gender)looktxt.push('性別 '+(look.gender==='f'?'女':'男'));
   if(look.hair!=null)looktxt.push('髮型 '+look.hair);
@@ -873,6 +1079,15 @@ function convertRaw(j){
     });
     ta=[[job,0,'天賦',flat.reduce(function(s,x){return s+x[1];},0),flat]];
   }
+  var tlev={};
+  Object.keys(tals).forEach(function(k){if(tals[k]&&typeof tals[k]==='number')tlev[k]=tals[k];});
+  var cos=null;
+  if(p.cos&&typeof p.cos==='object'){
+    cos={};
+    ['head_top','head_mid','head_low'].forEach(function(k){
+      var v=p.cos[k];cos[k]=(typeof v==='number'&&v)?v:0;
+    });
+  }
   return {
     n:j.name||'',r:0,g:p.gs||0,j:job,jn:(DATA.jobs&&DATA.jobs[job])||job,
     p:promo,pn:(DATA.jobs&&DATA.jobs[promo])||promo,
@@ -880,7 +1095,8 @@ function convertRaw(j){
     stats:p.stats||{},gear:gear,look:look,
     talents:ta,tt:ta.length?ta[0][3]:0,
     record:[rec.stage||0,rec.bestLevel||0,rec.wins||0,rec.runs||0,rec.totalKills||0,rec.mvps||0],
-    pet:petOf(p.pet),src:'live'
+    pet:petOf(p.pet),src:'live',
+    cos:cos||undefined,tlev:tlev
   };
 }
 function petOf(pet){
@@ -1016,6 +1232,7 @@ function init(data){
       Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b);});
       $('paneEquip').classList.toggle('on',TAB==='equip');
       $('paneState').classList.toggle('on',TAB==='state');
+      $('paneJob').classList.toggle('on',TAB==='job');
     });
   });
   window.addEventListener('hashchange',function(){
