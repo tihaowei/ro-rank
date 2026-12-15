@@ -73,6 +73,7 @@ export function mountMedals(root) {
   wrap.append(el('div', { class: 'tools-card' },
     el('h2', {}, '勳章試算', el('span', { class: 'tools-badge' }, '估算值，非官方')),
     el('p', { class: 'tools-sub' }, '規劃每週副本場次、一般遠征與鍛造目標，估算本週可獲得勳章區間與還差多少場。'),
+    el('p', { class: 'tools-src' }, '資料來源：HANS 官方副本／勳章規則（8 副本 3 難度、每週上限 2500）＋參考站 medals 公式交叉核對 · 快照時間：2026-12-15 · 估算值，非官方。'),
   ));
 
   // ── 狀態卡：本週已取得／已持有／目標 ──
