@@ -1132,7 +1132,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
   }
 
   /* ---------------- 状态 ---------------- */
-  var S = { t: 'cd', q: '', f: {}, n: 72, cdGroup: true, cdExp: {} };
+  var S = { t: 'cd', q: '', f: {}, n: 72, cdGroup: true, cdExp: {}, cdScale: 'job', balQ: '', balA: null, balB: null };
   var DEF = {
     cd: { sl: 'all', br: 'all' },
     it: { sl: 'all', jb: 'all' },
@@ -1197,18 +1197,18 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
   function mktRowGs(x) {
     var c = x.card, lap = x.lap;
     /* 31-45：地狱/副本+N（fanwiki 权威值） */
-    if (c.high && c.high[String(lap)] !== undefined) return pickGs(c.high[String(lap)], 'swordsman');
+    if (c.high && c.high[String(lap)] !== undefined) return pickGs(c.high[String(lap)], scaleJob());
     /* 8-12：改⁵+N（fanwiki 权威值，Dn() 实算，非倍率外推） */
     if (lap >= 8 && lap <= 12 && c.plus && c.plus[String(lap)] !== undefined) {
-      return pickGs(c.plus[String(lap)], 'swordsman');
+      return pickGs(c.plus[String(lap)], scaleJob());
     }
     /* 1-6：实测值 */
     if (lap >= 1 && lap <= 6 && c.dev6 && c.dev6.length === 6) {
-      var v = pickGs(c.dev6[lap - 1], 'swordsman');
+      var v = pickGs(c.dev6[lap - 1], scaleJob());
       if (v !== null) return v;
     }
     /* 查不到就退回六周目 —— 不再用 MK 倍率外推（GS 走对数模型，不是线性放大） */
-    return cardDev6(c, 'swordsman');
+    return cardDev6(c, scaleJob());
   }
   var TABS = [
     ['cd', '卡片', D.cd.length], ['it', '裝備', D.it.length], ['sg', '關卡', D.sg.length],
@@ -1357,6 +1357,14 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
         '<button class="cdgt' + (S.cdGroup ? ' on' : '') + '" data-cdgroup="1">按部位分組 · GS 排序<\/button>' +
         '<button class="cdgt' + (!S.cdGroup ? ' on' : '') + '" data-cdgroup="0">攤平列表<\/button>' +
         '<\/div><\/div>';
+      /* Q4：GS 尺度（近戰／遠程／魔法）——與現有按職業 GS 並存，切換只改取分職業系 */
+      h += '<div class="sgrp"><h4>GS 尺度<\/h4><div class="cdgrp-toggle">' +
+        CD_SCALES.map(function (o) {
+          return '<button class="cdgt' + (S.cdScale === o[0] ? ' on' : '') +
+            '" data-cdscale="' + o[0] + '">' + o[1] +
+            (o[0] === 'job' ? '' : '（' + o[3] + '）') + '<\/button>';
+        }).join('') + '<\/div>' +
+        '<p class="hint">近戰／遠程／魔法取自 fanwiki GS 表的劍士／弓箭手／法師分數；「按職業」維持原本劍士基準。<b>三種尺度並存<\/b>，切換不覆蓋資料。<\/p><\/div>';
       /* 檔位：只有「副本限定卡」能合成 惡夢/地獄/副本+N，
          普通卡（地圖掉落）沒有這些檔位，所以切到高階時只列副本卡。 */
       var curLv = S.cardLv || 6;
@@ -1627,7 +1635,26 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     var mn = null;
     for (var k2 in x) { var v = Number(k2); if (mn === null || v < mn) mn = v; }
     return mn;
-  }  /* 目前选的档位（S.cardLv）：1-6 用 dev6 实测，31-45 用 high 推算 */
+  }
+  /* Q4：GS 三尺度（近戰／遠程／魔法）與「按職業」並存。
+     fanwiki GS 表本身按職業系分數：劍士＝近戰、弓箭手＝遠程、法師＝魔法。
+     切換尺度只改變取分與排序用的職業系，不改資料；預設 job 與改版前行為一致。 */
+  var CD_SCALES = [
+    ['job', '按職業', 'swordsman', '劍士'],
+    ['melee', '近戰', 'swordsman', '劍士'],
+    ['ranged', '遠程', 'archer', '弓箭手'],
+    ['magic', '魔法', 'mage', '法師']
+  ];
+  function scaleDef(k) {
+    for (var i = 0; i < CD_SCALES.length; i++) if (CD_SCALES[i][0] === k) return CD_SCALES[i];
+    return CD_SCALES[0];
+  }
+  function scaleJob() { return scaleDef(S.cdScale)[2]; }
+  function scaleShort(k) {
+    var d = scaleDef(k);
+    return d[0] === 'job' ? '' : (' · ' + d[1]);
+  }
+  /* 目前选的档位（S.cardLv）：1-6 用 dev6 实测，31-45 用 high 推算 */
   function curLv() {
     var lv = S && S.cardLv ? Number(S.cardLv) : 6;
     /* 1-6 实测、8-12 改⁵+N、31-45 地狱/副本+N 都合法 */
@@ -1691,10 +1718,10 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
   /* 列表页用的徽标：显示当前选定档位的 GS（默认六周目）与排序依据一致。 */
   function devTag6(c) {
     var lv = curLv();
-    var v = cardGsAt(c, 'swordsman', lv);
+    var v = cardGsAt(c, scaleJob(), lv);
     if (v === null) return '';
     var sfx = (lv >= 31) ? lvLabel(lv) : ((lv >= 8 && lv <= 12) ? mktLapName(lv) : '');
-    return tag('+' + num(v) + ' GS' + sfx, 'dev');
+    return tag('+' + num(v) + ' GS' + scaleShort(S.cdScale) + sfx, 'dev');
   }
   /* 详情页徽标：跟随当前选中的周目（cardLap）。
      一到六周目用 dev6 实测值；查不到时退回一周目 dev。 */
@@ -1702,13 +1729,13 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     var lap = cardLap || 1;
     var v = null;
     if (c.dev6 && c.dev6.length === 6) {
-      v = pickGs(c.dev6[lap - 1], 'swordsman');
+      v = pickGs(c.dev6[lap - 1], scaleJob());
     }
-    if (v === null) v = cardDev(c, 'swordsman');
+    if (v === null) v = cardDev(c, scaleJob());
     if (v === null) return '';
     /* 一周目不标周目；二周目以上在徽标里带上后缀，避免误读 */
     var lsuf = lap > 1 && D.lr && D.lr.suffix ? (D.lr.suffix[lap - 1] || '') : '';
-    return tag('+' + num(v) + ' GS' + lsuf, 'dev');
+    return tag('+' + num(v) + ' GS' + scaleShort(S.cdScale) + lsuf, 'dev');
   }
   /* 卡片對應的 GS：取掉落地點中最容易的一處（該周目入場門檻）
      —— 這不是卡片分數，是「打得到這張卡的最低門檻」。 */
@@ -1901,7 +1928,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     // 卡片（未分组 / 已选单一部位）：一律按六周目 GS 降序，同分按 id
     if (S.t === 'cd') {
       arr = arr.slice().sort(function (a, b) {
-        var va = cardGsAt(a, 'swordsman', curLv()), vb = cardGsAt(b, 'swordsman', curLv());
+        var va = cardGsAt(a, scaleJob(), curLv()), vb = cardGsAt(b, scaleJob(), curLv());
         if (va === null) va = -1;
         if (vb === null) vb = -1;
         if (vb !== va) return vb - va;
@@ -1909,7 +1936,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       });
     }
 
-    var sortNote = (S.t === 'cd') ? (' · 按' + lvLabel(curLv()) + ' GS 排序') : '';
+    var sortNote = (S.t === 'cd') ? (' · 按' + lvLabel(curLv()) + ' GS' + (S.cdScale === 'job' ? '' : '（' + scaleDef(S.cdScale)[1] + '）') + ' 排序') : '';
     var head = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '<\/em><\/h2>' +
       '<p>' + (arr.length > S.n ? '已顯示 ' + S.n + ' / ' + arr.length : '共 ' + arr.length + ' 筆') +
       sortNote + '<\/p><\/div>';
@@ -1944,7 +1971,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     // 组内按六周目 GS 分数降序；同分按 id 升序（稳定）
     keys.forEach(function (k) {
       bySlot[k].sort(function (a, b) {
-        var va = cardGsAt(a, 'swordsman', curLv()), vb = cardGsAt(b, 'swordsman', curLv());
+        var va = cardGsAt(a, scaleJob(), curLv()), vb = cardGsAt(b, scaleJob(), curLv());
         if (va === null) va = -1;
         if (vb === null) vb = -1;
         if (vb !== va) return vb - va;
@@ -1953,7 +1980,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     });
 
     var h = '<div class="toolbar"><h2>' + KIND[S.t] + '<em>' + arr.length + '<\/em><\/h2>' +
-      '<p>按部位分组 · 组内按' + lvLabel(curLv()) + ' GS 排序 · 每组先显示 ' + GROUP_N +
+      '<p>按部位分组 · 组内按' + lvLabel(curLv()) + ' GS' + (S.cdScale === 'job' ? '' : '（' + scaleDef(S.cdScale)[1] + '）') + ' 排序 · 每组先显示 ' + GROUP_N +
       ' 张，点「展开其余」看完整<\/p><\/div>';
 
     var expanded = S.cdExp || {};
@@ -1961,7 +1988,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       var grp = bySlot[k];
       var open = !!expanded[k];
       var show = open ? grp : grp.slice(0, GROUP_N);
-      var top = cardGsAt(grp[0], 'swordsman', curLv());
+      var top = cardGsAt(grp[0], scaleJob(), curLv());
       h += '<div class="cdgrp">' +
         '<div class="cdgrp-hd">' +
         '<b>' + esc(SLOT[k] || k) + '<\/b>' +
@@ -2192,21 +2219,88 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
   }
 
   /* ---------------- 版本更新日志 ---------------- */
-  function renderBal() {
+  /* Q4：版本自然語言搜尋（版本號／年月／關鍵字／最新・最舊）＋版本對比 */
+  function balTokens(q) {
+    return String(q || '').toLowerCase().split(/\s+/).filter(function (x) { return x; });
+  }
+  function balHay(r) {
+    if (r._hay) return r._hay;
+    var parts = [r.version, r.date, r.title];
+    (r.notes || []).forEach(function (n) { parts.push(n); });
+    (r.pending || []).forEach(function (n) { parts.push(typeof n === 'string' ? n : JSON.stringify(n)); });
+    (r.changes || []).forEach(function (c) { parts.push(c.id, c.name); });
+    (r.families || []).forEach(function (f) {
+      parts.push(f.name);
+      (f.jobs || []).forEach(function (j) {
+        parts.push(j.name);
+        (j.skillIds || []).forEach(function (sid) { parts.push(sid); });
+        var ag = j.advancedSignature;
+        if (ag) {
+          parts.push(ag.transcendentName || '');
+          (ag.skills || []).forEach(function (sk) { parts.push(sk.name || '', sk.id || ''); });
+        }
+      });
+    });
+    r._hay = parts.join(' ').toLowerCase();
+    return r._hay;
+  }
+  function balHit(r, idx, total, tokens) {
+    for (var i = 0; i < tokens.length; i++) {
+      var t = tokens[i];
+      if (t === '最新' || t === 'latest' || t === 'newest') { if (idx !== 0) return false; continue; }
+      if (t === '最舊' || t === '最早' || t === 'oldest' || t === 'earliest') { if (idx !== total - 1) return false; continue; }
+      if (t === '有改動' || t === '改動' || t === 'changes') { if (!(r.changes && r.changes.length)) return false; continue; }
+      var dm = t.match(/^(\d{4})[-\/年](\d{1,2})月?$/);
+      if (dm) {
+        var mm = dm[2].length < 2 ? '0' + dm[2] : dm[2];
+        if (String(r.date || '').indexOf(dm[1] + '-' + mm) !== 0) return false;
+        continue;
+      }
+      if (/^v?\d+(\.\d+)+$/.test(t)) {
+        var tv = t.replace(/^v/, '');
+        if (('v' + r.version).indexOf(t) !== 0 && String(r.version || '').indexOf(tv) !== 0) return false;
+        continue;
+      }
+      if (/^\d{4}$/.test(t)) {
+        if (String(r.date || '').indexOf(t) < 0) return false;
+        continue;
+      }
+      if (balHay(r).indexOf(t) < 0) return false;
+    }
+    return true;
+  }
+  function balHits() {
+    var tokens = balTokens(S.balQ);
+    var out = [];
+    BAL.forEach(function (r, i) {
+      if (balHit(r, i, BAL.length, tokens)) out.push([r, i]);
+    });
+    return out;
+  }
+  function renderBalList() {
     var meta = D.meta || {};
-    var h = '<div class="toolbar"><h2>版本<em>' + BAL.length + '<\/em><\/h2>' +
-      '<p>' + esc(meta.ver || '') + ' · 同步於 ' + esc(meta.syncedAt || '') + '<\/p><\/div>';
+    var tokens = balTokens(S.balQ);
+    var hits = balHits();
+    var h = '<div class="toolbar"><h2>版本<em>' + (tokens.length ? hits.length + ' / ' + BAL.length : BAL.length) + '<\/em><\/h2>' +
+      '<p>' + esc(meta.ver || '') + ' · 同步於 ' + esc(meta.syncedAt || '') +
+      (tokens.length ? ' · 搜尋：' + esc(S.balQ) : '') + '<\/p><\/div>';
     if (!BAL.length) {
       return h + '<div class="empty"><b>沒有版本記錄<\/b>請先執行 merge_fanwiki.py<\/div>';
     }
+    if (!hits.length) {
+      return h + '<div class="empty"><b>找不到「' + esc(S.balQ) + '」的版本<\/b>' +
+        '可搜版本號（0.18／v0.18）、年月（2026-11）、關鍵字（合成、技能、職業、改動）或「最新／最舊」。<\/div>';
+    }
     h += '<div class="bal-list">';
-    BAL.forEach(function (r, i) {
-      var open = i < 2 ? ' open' : '';
+    hits.forEach(function (e) {
+      var r = e[0], i = e[1];
       h += '<div class="bal-item' + (i === 0 ? ' bal-latest' : '') + '">' +
         '<div class="bal-hd">' +
         '<b class="bal-ver">v' + esc(r.version || '') + '<\/b>' +
         '<span class="bal-date">' + esc(r.date || '') + '<\/span>' +
         '<span class="bal-title">' + esc(r.title || '') + '<\/span>' +
+        (r.changes && r.changes.length ? tag('技能改動 ' + r.changes.length) : '') +
+        (r.families && r.families.length ? tag('職業／技能資料表', 't') : '') +
         '<\/div>';
       var notes = r.notes || [];
       if (notes.length) {
@@ -2217,6 +2311,126 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       h += '<\/div>';
     });
     h += '<\/div>';
+    return h;
+  }
+  function balByVer(v) {
+    for (var i = 0; i < BAL.length; i++) if (BAL[i].version === v) return BAL[i];
+    return null;
+  }
+  function balChangeMap(r) {
+    var m = {};
+    ((r && r.changes) || []).forEach(function (c) { m[c.id || c.name] = c; });
+    return m;
+  }
+  function balFamJobs(r) {
+    var out = {};
+    ((r && r.families) || []).forEach(function (f) {
+      (f.jobs || []).forEach(function (j) { out[j.id] = j.name; });
+    });
+    return out;
+  }
+  function balCmpRows(ra, rb) {
+    var ma = balChangeMap(ra), mb = balChangeMap(rb);
+    var seen = {}, keys = [];
+    Object.keys(mb).forEach(function (k) { if (!seen[k]) { seen[k] = 1; keys.push(k); } });
+    Object.keys(ma).forEach(function (k) { if (!seen[k]) { seen[k] = 1; keys.push(k); } });
+    var rows = [], total = 0;
+    keys.forEach(function (k) {
+      var ca = ma[k], cb = mb[k];
+      var name = (cb || ca).name || k;
+      if (!ca) {
+        total++;
+        if (rows.length < 60) rows.push('<tr><td>' + esc(name) + '<\/td><td class="n">—<\/td><td class="n">—<\/td><td>' +
+          esc(Object.keys(cb.values || {}).map(function (f) { return f + ' ' + (cb.values[f] || []).join('→'); }).join('；')) +
+          '<\/td><td class="n">僅 B 有記錄<\/td><\/tr>');
+        return;
+      }
+      if (!cb) {
+        total++;
+        if (rows.length < 60) rows.push('<tr><td>' + esc(name) + '<\/td><td class="n">—<\/td><td>' +
+          esc(Object.keys(ca.values || {}).map(function (f) { return f + ' ' + (ca.values[f] || []).join('→'); }).join('；')) +
+          '<\/td><td class="n">—<\/td><td class="n">僅 A 有記錄<\/td><\/tr>');
+        return;
+      }
+      var fields = {};
+      Object.keys(ca.values || {}).forEach(function (f) { fields[f] = 1; });
+      Object.keys(cb.values || {}).forEach(function (f) { fields[f] = 1; });
+      var fs = Object.keys(fields);
+      if (!fs.length) {
+        total++;
+        if (rows.length < 60) rows.push('<tr><td>' + esc(name) + '<\/td><td class="n">—<\/td><td class="n">' +
+          esc(ca.values ? JSON.stringify(ca.values) : '—') + '<\/td><td class="n">' +
+          esc(cb.values ? JSON.stringify(cb.values) : '—') + '<\/td><td class="n">—<\/td><\/tr>');
+        return;
+      }
+      fs.forEach(function (f) {
+        total++;
+        if (rows.length >= 60) return;
+        var av = (ca.values || {})[f], bv = (cb.values || {})[f];
+        var aTxt = av ? av.join('→') : '—', bTxt = bv ? bv.join('→') : '—';
+        var aNew = av ? av[av.length - 1] : null, bNew = bv ? bv[bv.length - 1] : null;
+        var delta = '—';
+        if (aNew !== null && bNew !== null && Number(aNew)) {
+          var p = (Number(bNew) - Number(aNew)) / Number(aNew) * 100;
+          delta = (p >= 0 ? '+' : '') + p.toFixed(1) + '%';
+        }
+        rows.push('<tr><td>' + esc(name) + '<\/td><td class="n">' + esc(f) + '<\/td>' +
+          '<td>' + esc(aTxt) + '<\/td><td>' + esc(bTxt) + '<\/td>' +
+          '<td class="n">' + esc(delta) + '<\/td><\/tr>');
+      });
+    });
+    return { rows: rows, total: total };
+  }
+  function renderBalCmp() {
+    if (BAL.length < 2) return '';
+    var va = S.balA || BAL[Math.min(1, BAL.length - 1)].version;
+    var vb = S.balB || BAL[0].version;
+    var ra = balByVer(va), rb = balByVer(vb);
+    var opts = function (cur) {
+      return BAL.map(function (r) {
+        return '<option value="' + esc(r.version) + '"' + (r.version === cur ? ' selected' : '') + '>' +
+          'v' + esc(r.version) + ' · ' + esc(r.date || '') + ' · ' + esc(String(r.title || '').slice(0, 18)) + '<\/option>';
+      }).join('');
+    };
+    var h = '<div class="sec"><h4>版本對比 <u>A（舊）→ B（新）<\/u><\/h4>' +
+      '<div class="xp" style="margin-bottom:12px">' +
+      '<label>基準版本 A<select data-balcmp="a">' + opts(va) + '<\/select><\/label>' +
+      '<label>對照版本 B<select data-balcmp="b">' + opts(vb) + '<\/select><\/label><\/div>';
+    if (!ra || !rb) return h + '<\/div>';
+    h += '<div class="kv2"><dl class="kv">' +
+      '<dt>A<\/dt><dd><b>v' + esc(ra.version) + '<\/b> · ' + esc(ra.date || '') + ' · ' + esc(ra.title || '') + '<\/dd>' +
+      '<dt>B<\/dt><dd><b>v' + esc(rb.version) + '<\/b> · ' + esc(rb.date || '') + ' · ' + esc(rb.title || '') + '<\/dd>' +
+      '<\/dl><\/div>';
+    var cmp = balCmpRows(ra, rb);
+    if (cmp.rows.length) {
+      h += '<div class="dtsc" style="margin-top:10px"><table class="dt"><thead><tr>' +
+        '<th>技能<\/th><th class="n">欄位<\/th><th>v' + esc(ra.version) + ' 改動<\/th><th>v' + esc(rb.version) + ' 改動<\/th>' +
+        '<th class="n">B 相對 A<\/th><\/tr><\/thead><tbody>' + cmp.rows.join('') + '<\/tbody><\/table><\/div>' +
+        (cmp.total > 60 ? '<div class="note" style="margin-top:6px">只列前 60 項，共 ' + cmp.total + ' 項技能數值差異。<\/div>' : '');
+    } else {
+      h += '<div class="note" style="margin-top:10px">這兩個版本都沒有記錄技能數值改動（changes 為空）；改動內容請看上方版本清單的 notes。<\/div>';
+    }
+    var fa = balFamJobs(ra), fb = balFamJobs(rb);
+    var newJ = Object.keys(fb).filter(function (k) { return !fa[k]; });
+    var goneJ = Object.keys(fa).filter(function (k) { return !fb[k]; });
+    if (newJ.length || goneJ.length) {
+      h += '<div class="note" style="margin-top:6px">職業／技能資料表差異：' +
+        (newJ.length ? 'B 新增 ' + newJ.map(function (k) { return esc(fb[k]); }).join('、') + '。' : '') +
+        (goneJ.length ? 'B 缺少 ' + goneJ.map(function (k) { return esc(fa[k]); }).join('、') + '。' : '') +
+        '<\/div>';
+    } else if (ra.families && rb.families) {
+      h += '<div class="note" style="margin-top:6px">兩版都附職業／技能資料表（families）：職業集合沒有新增或移除。<\/div>';
+    } else {
+      h += '<div class="note" style="margin-top:6px">只有部分版本附職業／技能資料表（families），此組無法比較職業增減。<\/div>';
+    }
+    return h + '<\/div>';
+  }
+  function renderBal() {
+    var h = '<div class="xp" style="margin-bottom:12px">' +
+      '<label>搜尋版本<em>自然語言：版本號／年月／關鍵字／最新・最舊<\/em>' +
+      '<input id="balq" type="search" value="' + esc(S.balQ || '') + '" placeholder="例：0.18、2026-11、合成、最新" autocomplete="off" spellcheck="false" aria-label="搜尋版本紀錄"><\/label><\/div>' +
+      '<div id="balwrap">' + renderBalList() + '<\/div>';
+    h += renderBalCmp();
     return h;
   }
 
@@ -2499,6 +2713,9 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
   var FZ_FROM = 0;       // 起點難度索引（0 = 惡夢，對應 D.df.chain 下標）
   var FZ_TYPE = 'mvp';   // 副本卡預覽：卡片類型
   var FZ_LV = 1;         // 副本卡預覽：目標等級
+  /* Q4：卡片融合計算器狀態（選卡、關鍵字、目標 +N） */
+  var FZ_FUSE = { q: '', id: null, lv: 1 };
+  var FUSE_PLUS_NEED = [0, 5, 3, 3, 3, 3];   /* 改⁵+1 要 5 張・改⁵；+2..+5 各 3 張前一級 */
 
   /* A8 移植：chain 索引 from → to（0=惡夢 … 4=地獄Ⅳ）。
      fanwiki 的起點選單只給 chain.slice(0,-1)，終點 must > 起點且 < chain.length，
@@ -2602,6 +2819,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       '<p>難度卡合成鏈與副本卡 +N 效果倍率 · 不推算合成成功率（官方未公開）<\/p><\/div>';
     h += '<div class="sec"><h4>難度卡合成 <u>卡片合成師<\/u><\/h4>' + fzChainTable() + '<\/div>';
     h += '<div class="sec"><h4>副本卡 +N 倍率 <u>預覽<\/u><\/h4>' + fzRaidPreview() + '<\/div>';
+    h += '<div class="sec"><h4>卡片融合 <u>改⁵ → 改⁵＋N<\/u><\/h4>' + fzFuse() + '<\/div>';
     h += '<div class="sec"><h4>難度倍率對照 <u>同一張卡的難度變體<\/u><\/h4>' +
       '<div class="dtsc"><table class="dt"><thead><tr><th>難度<\/th><th class="n">卡片效果倍率<\/th><th class="n">卡片 id<\/th><\/tr><\/thead><tbody>' +
       (df.rt || []).map(function (r, i) {
@@ -2620,6 +2838,120 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     return h;
   }
 
+  function fuseFeeNum(s) {
+    var m = String(s || '').replace(/,/g, '').match(/[\d.]+/);
+    return m ? Number(m[0]) : 0;
+  }
+  function wanStr(n) {
+    if (n >= 10000) return (Math.round(n / 100) / 100) + ' 億';
+    return num(Math.round(n * 100) / 100) + ' 萬';
+  }
+  function fzFuseCard() {
+    if (FZ_FUSE.id === null || FZ_FUSE.id === undefined || FZ_FUSE.id === '') return null;
+    for (var i = 0; i < D.cd.length; i++) if (String(D.cd[i].i) === String(FZ_FUSE.id)) return D.cd[i];
+    return null;
+  }
+  function fzCardOptions() {
+    var q = String(FZ_FUSE.q || '').toLowerCase().trim();
+    return D.cd.filter(function (x) {
+      if (!q) return true;
+      return String(x.i) === q || (x.n || '').toLowerCase().indexOf(q) >= 0 ||
+        (x.jn || '').toLowerCase().indexOf(q) >= 0 || (x.en || '').toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function fzCardSelect() {
+    var list = fzCardOptions();
+    var cur = fzFuseCard();
+    var h = '<select data-fz="card" aria-label="選擇要計算融合的卡片">' +
+      '<option value="">— 選擇卡片（' + list.length + ' 張）<\/option>';
+    list.slice(0, 400).forEach(function (x) {
+      h += '<option value="' + x.i + '"' + (cur && String(cur.i) === String(x.i) ? ' selected' : '') + '>' +
+        esc(x.n) + '（' + esc(BR[x.br] || x.br) + ' · ' + esc(x.jn || '') + '）<\/option>';
+    });
+    return h + '<\/select>';
+  }
+  /* 融合計算：升・改⁵ 共 5 階（每階吃 need 張）；改⁵ 之後 +1 吃 5 張・改⁵、之後每階 3 張前一級。 */
+  function fzFuseCalc(c, want) {
+    var cs = D.cs || {};
+    var needKey = c.br === 'mini' ? 'mini' : (c.br === 'mvp' ? 'mvp' : 'normal');
+    var need = (cs.need && cs.need[needKey]) || 6;
+    var max = (cs.plusMax && cs.plusMax[needKey]) || 0;
+    var n = Math.max(0, Math.min(Number(want) || 0, max));
+    var fees = [];
+    for (var k = 0; k < 10; k++) fees.push(fuseFeeNum(((cs.fees || [])[k] || [])[1]));
+    var base5 = Math.pow(need, 5);
+    var fee5 = 0;
+    for (var j = 0; j < 5; j++) fee5 += fees[j] * Math.pow(need, 4 - j);
+    var copies5 = 1;
+    var fee = fee5;
+    if (n >= 1) {
+      copies5 = FUSE_PLUS_NEED[1] * Math.pow(FUSE_PLUS_NEED[2], n - 1);
+      fee = copies5 * fee5;
+      for (var s = 1; s <= n; s++) fee += Math.pow(FUSE_PLUS_NEED[2], n - s) * fees[4 + s];
+    }
+    var row = (cs.mult || [])[n + 1] || null;
+    var col = needKey === 'mvp' ? 3 : (needKey === 'mini' ? 2 : 1);
+    var mul = row ? row[col] : null;
+    if (mul === '—') mul = null;
+    var lv = n === 0 ? 6 : 7 + n;
+    var gs = [], baseGs = [];
+    for (var si = 1; si < CD_SCALES.length; si++) {
+      gs.push(cardGsAt(c, CD_SCALES[si][2], lv));
+      baseGs.push(cardGsAt(c, CD_SCALES[si][2], 6));
+    }
+    return { needKey: needKey, need: need, max: max, n: n, copies5: copies5, base5: base5,
+      baseCards: base5 * copies5, fee: fee, mul: mul, lv: lv, gs: gs, baseGs: baseGs };
+  }
+  function fzFuse() {
+    var c = fzFuseCard();
+    var h = '<div class="xp" style="margin-bottom:12px">' +
+      '<label>搜卡名／編號／職業<em>即時過濾下拉選單<\/em>' +
+      '<input id="fzq" type="search" value="' + esc(FZ_FUSE.q || '') + '" placeholder="例：巴風特 / 4004 / 劍士" autocomplete="off" spellcheck="false" aria-label="搜尋要融合的卡片"><\/label>' +
+      '<label>卡片<em>' + (c ? '已選 #' + c.i : '共 ' + D.cd.length + ' 張') + '<\/em><span id="fzcard">' + fzCardSelect() + '<\/span><\/label>';
+    var max = 5, curN = 1;
+    if (c) {
+      var calc0 = fzFuseCalc(c, FZ_FUSE.lv);
+      max = calc0.max; curN = calc0.n;
+    }
+    h += '<label>目標等級<em>改⁵ 之後每級一階<\/em><select data-fz="fuseLv">';
+    for (var n = 0; n <= max; n++) {
+      h += '<option value="' + n + '"' + (n === curN ? ' selected' : '') + '>' +
+        (n === 0 ? '・改⁵（基準）' : '・改⁵＋' + n) + '<\/option>';
+    }
+    h += '<\/select><\/label><\/div>';
+    h += '<div id="fzfuse">';
+    if (!c) {
+      h += '<div class="empty" style="padding:16px"><b>先選一張卡<\/b>用上方搜尋過濾，再從下拉選單挑選；下方會算張數、手續費、倍率與三尺度 GS。<\/div>';
+    } else {
+      var r = fzFuseCalc(c, curN);
+      h += '<div class="mkt-sum">' +
+        '<div class="mi"><b>' + num(r.baseCards) + ' 張<\/b><span>同卡總張數（含 ' + num(r.copies5) + ' 張・改⁵ 素材）<\/span><\/div>' +
+        '<div class="mi"><b>' + num(r.base5) + ' 張<\/b><span>一張・改⁵ 需要的本體張數（每階 ' + r.need + ' 張）<\/span><\/div>' +
+        '<div class="mi"><b>' + wanStr(r.fee) + '<\/b><span>手續費合計（卡普拉點數）<\/span><\/div>' +
+        '<div class="mi"><b>' + (r.mul ? '×' + esc(r.mul) : '—') + '<\/b><span>效果倍率（' + esc(BR[c.br] || c.br) + ' 欄）<\/span><\/div>' +
+        '<\/div>';
+      h += '<div class="dtsc"><table class="dt"><thead><tr><th>三尺度 GS<\/th><th class="n">近戰 · 劍士<\/th>' +
+        '<th class="n">遠程 · 弓箭手<\/th><th class="n">魔法 · 法師<\/th><\/tr><\/thead><tbody>';
+      h += '<tr><td>' + esc(c.n) + '（' + (r.n === 0 ? '六周目基準' : '・改⁵＋' + r.n) + '）<\/td>' +
+        r.gs.map(function (v, i) {
+          var d = (v !== null && r.baseGs[i] !== null && r.n > 0) ? (v - r.baseGs[i]) : null;
+          return '<td class="n">' + (v === null ? '—' : '+' + num(v) +
+            (d !== null ? '（+' + num(d) + '）' : '')) + '<\/td>';
+        }).join('') + '<\/tr>';
+      h += '<\/tbody><\/table><\/div>';
+      h += '<div class="note">規則：升・改⁵ 共 5 階，每階吃 <b>' + r.need + ' 張<\/b>同卡同級；改⁵ 之後上限 <b>＋' + r.max + '<\/b>（' +
+        esc(BR[c.br] || c.br) + '），＋1 要 ' + FUSE_PLUS_NEED[1] + ' 張・改⁵、之後每級 ' + FUSE_PLUS_NEED[2] + ' 張前一級。' +
+        '手續費依每階單次合成乘上該階所需合成次數累計（改階段 ' +
+        esc(((D.cs || {}).fees || []).slice(0, 5).map(function (f) { return f[1]; }).join('／')) +
+        '；改⁵後 ' + esc(((D.cs || {}).fees || []).slice(5).map(function (f) { return f[1]; }).join('／')) + '）。' +
+        '倍率是<b>效果值<\/b>相對原卡的放大倍率，<b>不是 GS 倍率<\/b>；GS 取 fanwiki 實算值（三尺度並存），查不到時留空。' +
+        '成功率官方未公開。來源：' + esc((D.cs || {}).src || '') + '；' +
+        esc((D.mc || []).filter(function (m) { return m.i === 'card-fusion'; }).map(function (m) { return m.n; })[0] || '官方公告') +
+        '。<\/div>';
+    }
+    return h + '<\/div>';
+  }
+
   function fzBind() {
     var box = el('body');
     if (!box || box._fzBound) return;
@@ -2633,6 +2965,8 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       else if (k === 'from') FZ_FROM = Number(t.value);
       else if (k === 'type') { FZ_TYPE = t.value; FZ_LV = 1; }
       else if (k === 'lv') FZ_LV = Number(t.value);
+      else if (k === 'card') FZ_FUSE.id = t.value === '' ? null : t.value;
+      else if (k === 'fuseLv') FZ_FUSE.lv = Number(t.value) || 0;
       else return;
       var keep = S.t;
       el('body').innerHTML = renderFz();
@@ -3173,12 +3507,12 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     /* 卡片 GS 貢獻分：一到六周目全部是 fanwiki 實測值（dev6），
        不再用 MK 倍率推算 —— GS 走對數模型，不是線性放大。
        例：白素貞實際 60/84/108/132/155/180，線性推算會變 60/90/120/150/180/210。 */
-    var dv = cardDev(c, 'swordsman');
+    var dv = cardDev(c, scaleJob());
     if (dv !== null) {
       var gsRows = [];
       var laps6 = (c.dev6 && c.dev6.length === 6) ? c.dev6 : null;
       for (var li = 0; li < 6; li++) {
-        var gv = laps6 ? pickGs(laps6[li], 'swordsman') : null;
+        var gv = laps6 ? pickGs(laps6[li], scaleJob()) : null;
         if (gv === null) gv = Math.round(dv * [1, 1.5, 2, 2.5, 3, 3.5][li]);   // 退路
         gsRows.push('<div class="rw"><span class="no">' + (li + 1) + '周<\/span>' +
           '<span class="nm2"><b>' + D.lr.labels[li] + '<\/b><\/span>' +
@@ -3193,9 +3527,30 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
         }
         if (pairs.length > 1) devNote = ' —— 不同職業系分數不同：' + pairs.join('；');
       }
-      h += '<div class="sec"><h4>GS 貢獻分 <u>按周目<\/u><\/h4>' +
-        '<div class="rows">' + gsRows.join('') + '<\/div>' +
-        '<div class="note">一到六周目皆為 fanwiki 實測值（GS 走對數模型，非線性放大）。' + esc(devNote) + '。<\/div><\/div>';
+      var scBar = '<div class="lapbar">' + CD_SCALES.map(function (o) {
+        return '<button class="lap' + (S.cdScale === o[0] ? ' on' : '') + '" data-cdscale="' + o[0] + '">' +
+          o[1] + (o[0] === 'job' ? '' : '·' + o[3]) + '<\/button>';
+      }).join('') + '<\/div>';
+      /* 三尺度對照：近戰（劍士）／遠程（弓箭手）／魔法（法師），與按職業並存 */
+      var triRows = [['六周目', 6]];
+      if (c.plus) {
+        for (var tp = 1; tp <= 5; tp++) {
+          if (c.plus[String(7 + tp)] !== undefined) triRows.push(['改⁵+' + tp, 7 + tp]);
+        }
+      }
+      var tri = '<div class="dtsc" style="margin-top:10px"><table class="dt"><thead><tr>' +
+        '<th>三尺度 GS<\/th><th class="n">近戰 · 劍士<\/th><th class="n">遠程 · 弓箭手<\/th><th class="n">魔法 · 法師<\/th><\/tr><\/thead><tbody>' +
+        triRows.map(function (rw) {
+          var g = [];
+          for (var si = 1; si < CD_SCALES.length; si++) g.push(cardGsAt(c, CD_SCALES[si][2], rw[1]));
+          return '<tr><td>' + rw[0] + '<\/td>' + g.map(function (v) {
+            return '<td class="n">' + (v === null ? '—' : '+' + num(v)) + '<\/td>';
+          }).join('') + '<\/tr>';
+        }).join('') + '<\/tbody><\/table><\/div>';
+      h += '<div class="sec"><h4>GS 貢獻分 <u>按周目 · ' + esc(scaleDef(S.cdScale)[1]) + '<\/u><\/h4>' + scBar +
+        '<div class="rows">' + gsRows.join('') + '<\/div>' + tri +
+        '<div class="note">一到六周目皆為 fanwiki 實測值（GS 走對數模型，非線性放大）。' + esc(devNote) +
+        '。三尺度並存：點上方尺度可切換列表排序與徽標；表格列出近戰／遠程／魔法三種取值。<\/div><\/div>';
     }
 
     /* 改⁵+N（lap 8-12）：所有卡都能继续往上合成，不限副本卡。
@@ -3208,7 +3563,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       ];
       var pRows = [], pHas = false;
       PLUS.forEach(function (e) {
-        var v = pickGs(c.plus[String(e[0])], 'swordsman');
+        var v = pickGs(c.plus[String(e[0])], scaleJob());
         if (v === null) return;
         pHas = true;
         pRows.push('<div class="rw"><span class="no">' + e[0] + '<\/span>' +
@@ -3236,7 +3591,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       ];
       var hRows = [], hasAny = false;
       HIGH.forEach(function (e) {
-        var v = pickGs(c.high[String(e[0])], 'swordsman');
+        var v = pickGs(c.high[String(e[0])], scaleJob());
         if (v === null) return;
         hasAny = true;
         hRows.push('<div class="rw"><span class="no">' + e[0] + '<\/span>' +
@@ -3796,7 +4151,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
 
   /* ---------------- 事件 ---------------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-tab],[data-f],[data-go],[data-lap],[data-clap],[data-tn],[data-cdgroup],[data-grp],[data-mkt],[data-xpsort],[data-seal]');
+    var t = e.target.closest('[data-tab],[data-f],[data-go],[data-lap],[data-clap],[data-tn],[data-cdgroup],[data-cdscale],[data-grp],[data-mkt],[data-xpsort],[data-seal]');
     if (!t) return;
     /* 經驗：切換排序 */
     if (t.hasAttribute('data-xpsort')) {
@@ -3819,6 +4174,15 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       S.cdExp = {};
       renderSide(); renderBody();
       window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    /* Q4：切換 GS 尺度（近戰／遠程／魔法／按職業），列表與詳情同步 */
+    if (t.hasAttribute('data-cdscale')) {
+      S.cdScale = t.getAttribute('data-cdscale') || 'job';
+      renderSide(); renderBody();
+      if (el('dr').classList.contains('on') && pst.length && pst[pst.length - 1][0] === 'cd') {
+        el('drb').innerHTML = detail('cd', pst[pst.length - 1][1]);
+      }
       return;
     }
     /* 卡片分组：展开 / 收起某一部位的全部卡片 */
@@ -4040,6 +4404,29 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
   syncMeta();
 
   if (window.innerWidth < 560) el('q').placeholder = '搜名稱、效果…';
+  /* Q4：版本搜尋／卡片融合過濾即時重繪局部（保住輸入框焦點） */
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'balq') {
+      S.balQ = t.value;
+      var bw = el('balwrap');
+      if (bw) bw.innerHTML = renderBalList();
+    } else if (t.id === 'fzq') {
+      FZ_FUSE.q = t.value;
+      var fw = el('fzcard');
+      if (fw) fw.innerHTML = fzCardSelect();
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var bk = t.getAttribute('data-balcmp');
+    if (bk === 'a' || bk === 'b') {
+      if (bk === 'a') S.balA = t.value; else S.balB = t.value;
+      if (S.t === 'bal') renderBody();
+    }
+  });
   window.addEventListener('hashchange', applyRoute);
   window.addEventListener('popstate', applyRoute);
   if (parseHash()) applyRoute(); else renderTabs(), renderSide(), renderBody();
