@@ -488,24 +488,20 @@ body.has-a2hs{padding-bottom:96px}
 .stab:hover:not(.on){color:var(--text)}
 /* 外链式入口（<a>）在当前页高亮之外的才显示 ↗ 提示 */
 .stab-link:not(.on):after{content:"↗";font-size:9.5px;opacity:.55;margin-left:5px}
-/* 窄屏導航折疊：<900px 只留主入口，其餘收進「更多」下拉（仍留在 DOM，桌面照舊平鋪） */
-.stab-pri{display:none}
-.stab-more{display:contents}
-.stab-more>summary{display:none}
-.stab-more-menu{display:flex;gap:2px}
+/* 窄屏導航折疊：≤899px 只留主入口，「更多」按鈕展開其餘入口；桌面全部平鋪 */
+.stab-more-btn{display:none}
+.stab-more-menu{display:contents}
 @media(max-width:899px){
-  .stab-pri{display:inline-flex}
-  .stab-more{display:block;position:relative}
-  .stab-more>summary{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;
-    border-radius:3px;color:var(--muted);font-size:13px;letter-spacing:.02em;cursor:pointer;white-space:nowrap;
-    list-style:none;user-select:none}
-  .stab-more>summary::-webkit-details-marker{display:none}
-  .stab-more.has-on>summary{color:var(--gold2)}
-  .stab-more[open]>summary{background:rgba(216,176,106,.15);color:var(--gold2)}
+  .stab-more-btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:30px;padding:0 12px;
+    background:none;border:0;border-radius:3px;color:var(--muted);font:inherit;font-size:13px;
+    letter-spacing:.02em;cursor:pointer;white-space:nowrap;flex:none}
+  .stab-more-btn span{font-size:10px;opacity:.7;transition:transform .15s}
+  .stab-more-btn[aria-expanded="true"]{background:rgba(216,176,106,.15);color:var(--gold2)}
+  .stab-more-btn[aria-expanded="true"] span{transform:rotate(180deg)}
   .stab-more-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);flex-direction:column;gap:2px;
     padding:4px;min-width:132px;background:#12171d;border:1px solid var(--line2);border-radius:6px;
     box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:60}
-  .stab-more[open]>.stab-more-menu{display:flex}
+  .stab-more-menu.on{display:flex}
   .stab-more-menu .stab{justify-content:flex-start;width:100%;box-sizing:border-box}
   .stab-more-menu .stab-link:not(.on):after{margin-left:auto}
 }
@@ -570,7 +566,7 @@ body.rk>.hero,body.rk>.board{display:none}
   .sbrand em{display:none}
   .stabs{margin-left:auto}
   .stab{padding:0 10px;font-size:12px}
-  .stab-more>summary{padding:0 10px;font-size:12px}
+  .stab-more-btn{padding:0 10px;font-size:12px}
   .stab:not(.on):after{display:none}
 }
 </style>
@@ -584,14 +580,12 @@ body.rk>.hero,body.rk>.board{display:none}
       <button class="stab stab-pri on" data-v="rank" type="button">戰力榜</button>
       <button class="stab stab-pri" data-v="rk" type="button">全服榜單</button>
       <button class="stab stab-pri" data-v="db" type="button">資料庫</button>
-      <details class="stab-more">
-        <summary>更多 <span aria-hidden="true">▾</span></summary>
-        <div class="stab-more-menu">
-          <a class="stab stab-link" href="lab/index.html" title="BD 模擬器 · 收益試算 · 強度榜">計算器</a>
-          <a class="stab stab-link" href="notice.html" title="官方公告歷史 · 副本首通 · 入場門檻 · 等級／關卡榜">公告</a>
-          <a class="stab stab-link" href="inspect.html" title="查看玩家裝備 · 卡片 · GS 加成（非官方只讀查看器）">查看裝備</a>
-        </div>
-      </details>
+      <button class="stab-more-btn" type="button" aria-expanded="false" aria-controls="stabMoreMenu">更多 <span aria-hidden="true">▾</span></button>
+      <div class="stab-more-menu" id="stabMoreMenu">
+        <a class="stab stab-link" href="lab/index.html" title="BD 模擬器 · 收益試算 · 強度榜">計算器</a>
+        <a class="stab stab-link" href="notice.html" title="官方公告歷史 · 副本首通 · 入場門檻 · 等級／關卡榜">公告</a>
+        <a class="stab stab-link" href="inspect.html" title="查看玩家裝備 · 卡片 · GS 加成（非官方只讀查看器）">查看裝備</a>
+      </div>
     </div>
   </div>
 </div>
@@ -1864,13 +1858,21 @@ body.rk>.hero,body.rk>.board{display:none}
     if (!b.dataset.v) return;
     b.addEventListener('click', function(){ setView(b.dataset.v); });
   });
-  /* 「更多」下拉：點擊頁面其他地方自動收起（原生 details 不會自己關） */
-  document.addEventListener('click', function(e){
-    var ds = document.querySelectorAll('.stab-more[open]');
-    for (var i = 0; i < ds.length; i++) {
-      if (!ds[i].contains(e.target)) ds[i].removeAttribute('open');
-    }
-  });
+  /* 「更多」下拉：按鈕切換；點擊頁面其他地方自動收起 */
+  var stabMoreBtn = document.querySelector('.stab-more-btn'), stabMoreMenu = document.getElementById('stabMoreMenu');
+  if (stabMoreBtn && stabMoreMenu) {
+    stabMoreBtn.addEventListener('click', function () {
+      var open = !stabMoreMenu.classList.contains('on');
+      stabMoreMenu.classList.toggle('on', open);
+      stabMoreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!stabMoreMenu.contains(e.target) && !stabMoreBtn.contains(e.target)) {
+        stabMoreMenu.classList.remove('on');
+        stabMoreBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
   window.addEventListener('hashchange', syncHash);
   window.addEventListener('popstate', syncHash);
   if (location.hash === '#db') setView('db', true);
