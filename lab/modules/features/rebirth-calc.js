@@ -75,6 +75,7 @@ export function mountRebirth(root) {
   wrap.append(el('div', { class: 'tools-card' },
     el('h2', {}, '轉生試算', el('span', { class: 'tools-badge' }, '估算值，非官方')),
     el('p', { class: 'tools-sub' }, '輸入轉生次數與 Base 等級，規劃六項配點的點數預算與超額提醒。'),
+    el('p', { class: 'tools-src' }, '資料來源：HANS 官方轉生與配點規則（最高 15 轉、每轉 +75 點、單項上限 300）＋參考站 rebirth 公式交叉核對 · 快照時間：2026-12-15 · 估算值，非官方。'),
   ));
 
   // ── 控制卡 ──
