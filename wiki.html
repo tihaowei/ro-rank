@@ -61,7 +61,7 @@ img{display:block}
   background:linear-gradient(180deg,rgba(10,13,17,.98),rgba(10,13,17,.92));
   backdrop-filter:blur(14px); border-bottom:1px solid var(--line);
 }
-.hd-in{max-width:1320px;margin:0 auto;padding:13px 24px 11px;display:flex;align-items:center;gap:20px}
+.hd-in{max-width:1240px;margin:0 auto;padding:13px 24px 11px;display:flex;align-items:center;gap:16px}
 /* 报告 #14：品牌改成 h1 后要清掉浏览器默认字号/字重，视觉与原来一致 */
 .brand{display:flex;align-items:baseline;gap:8px;flex:none;font-size:inherit;font-weight:400;line-height:1.2}
 .brand b{
@@ -96,7 +96,7 @@ img{display:block}
 .srch.on .clr{display:block}
 
 /* ---------- 分类标签 ---------- */
-.tabs{max-width:1320px;margin:0 auto;padding:0 24px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{
   position:relative;padding:9px 15px 12px;font-size:13.5px;color:var(--muted);
@@ -112,7 +112,7 @@ img{display:block}
 .tab.on i{color:rgba(216,176,106,.7)}
 
 /* ---------- 主体 ---------- */
-.main{max-width:1340px;margin:0 auto;padding:22px 24px 90px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
+.main{max-width:1240px;margin:0 auto;padding:22px 24px 90px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;align-items:start}
 /* 侧栏 sticky 时限制高度并允许内部滚动：
    市场页 4 组筛选（排序/部位/分级/档位）加起来超过 1100px，
    在 900px 高的屏幕里最下面的「檔位」会被切掉，得滚页面才够得到 */
@@ -527,46 +527,8 @@ img{display:block}
 /* ---------- 移动端 ---------- */
 @media(max-width:960px){
   .main{grid-template-columns:minmax(0,1fr);gap:0;padding:14px 14px 80px}
-  /* 移动端侧栏：横向滚动条。
-     关键修正（2026-12-08）：
-       1. .sgrp 必须 flex-wrap:nowrap，否则按钮在窄容器里竖排，
-          把侧栏撑到 260px 高，挤压正文并和页面纵向滚动抢手势
-       2. overflow-y 必须 hidden（原来 auto 会多出一个纵向滚动区）
-       3. 只保留横向滚动，纵向交给页面
-       4. overscroll-behavior-x:contain 防止滑到尽头带动页面 */
-  .side{
-    position:sticky;top:99px;z-index:20;margin:0 -14px 12px;padding:8px 14px;
-    background:rgba(10,13,17,.96);backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line);display:flex;gap:6px;
-    overflow-x:auto;overflow-y:hidden;
-    max-height:none;            /* 覆盖桌面端的高度限制 */
-    scrollbar-width:none;white-space:nowrap;
-    overscroll-behavior-x:contain;
-    -webkit-overflow-scrolling:touch;
-    align-items:center;
-  }
-  .side::-webkit-scrollbar{display:none}
-  .sgrp{
-    display:flex;gap:6px;margin:0;align-items:center;
-    flex:0 0 auto;              /* 段本身不收缩 */
-    flex-wrap:nowrap;           /* 关键：按钮不换行 */
-    height:auto;
-  }
-  .sgrp h4{display:none}
-  .sgrp:after{content:"";width:1px;height:16px;background:var(--line2);margin:0 3px;flex:none}
-  .sgrp:last-of-type:after{display:none}
-  /* 排序区是纵向按钮组，横向条里要转成紧凑横排 */
-  .side .cdgrp-toggle{flex-direction:row;gap:4px}
-  .side .cdgt{
-    white-space:nowrap;flex:0 0 auto;
-    padding:4px 9px;font-size:11.5px;border:1px solid var(--line);
-    border-radius:20px;text-align:left;
-  }
-  /* 觸控目標：側欄 chip 原本只有 26px 高，拇指容易誤觸，拉高到 32px */
-  .si{width:auto;min-height:32px;padding:7px 12px;border:1px solid var(--line);border-radius:20px;font-size:12px;flex:none}
-  .si span{display:none}
-  .si.on{border-color:rgba(216,176,106,.45)}
-  .side .hint{display:none}
+  /* 2026-12-15 布局优化（Q11-A）：≤960 隐藏侧栏，改「篩選」按鈕 + 底部抽屜，內容複用 #side */
+  .side{display:none}
   .grid{grid-template-columns:1fr}
   .dr{width:100%;border-left:0}
   .dr-bd{padding:16px 14px 70px}
@@ -602,6 +564,44 @@ img{display:block}
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
 }
+
+/* 窄屏篩選抽屜（≤960 側欄隱藏後使用；#side 節點會即時搬進 .fd-bd，內容永遠最新） */
+.fdbtn{display:none;position:fixed;right:14px;bottom:14px;z-index:50;align-items:center;gap:6px;
+  height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(216,176,106,.45);
+  background:rgba(18,23,29,.96);color:var(--gold2);font-size:12.5px;font-family:inherit;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.fdbtn b{font-weight:600;font-size:11px;color:var(--faint)}
+.fdbtn.on i{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;
+  border-radius:9px;background:rgba(216,176,106,.3);color:var(--gold2);font-size:10.5px;font-style:normal}
+@media(max-width:960px){
+  .fdbtn{display:inline-flex}
+  .siden{display:none}
+}
+.fd{position:fixed;inset:0;z-index:96;display:none}
+.fd.on{display:block}
+.fd-mask{position:absolute;inset:0;background:rgba(4,6,9,.62);backdrop-filter:blur(2px)}
+.fd-bd{position:absolute;left:0;right:0;bottom:0;height:72vh;max-height:72vh;display:flex;flex-direction:column;
+  background:#0d1218;border-top:1px solid var(--line2);border-radius:14px 14px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.55)}
+.fd-hd{flex:none;display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.fd-hd b{font-size:13px;color:var(--gold2);font-weight:600;letter-spacing:.6px}
+.fd-hd button{height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--line2);background:var(--panel2);
+  color:var(--muted);font:inherit;font-size:12px;cursor:pointer}
+.fd-hd .fd-done{margin-left:auto;color:var(--gold2);border-color:rgba(216,176,106,.45)}
+.fd-ct{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 22px}
+.fd-bd .side{display:block!important;position:static!important;max-height:none!important;overflow:visible!important;
+  padding-right:0!important;margin:0!important;background:none!important;border:0!important;white-space:normal!important;
+  height:auto!important;backdrop-filter:none!important}
+.fd-bd .sgrp{display:block!important;margin-bottom:16px}
+.fd-bd .sgrp h4{display:flex!important;margin-bottom:7px}
+.fd-bd .sgrp:after{display:none!important}
+.fd-bd .cdgrp-toggle{flex-direction:column!important;gap:4px!important}
+.fd-bd .cdgt,.fd-bd .si{display:flex!important;width:100%!important;min-height:36px!important;border-radius:8px!important;
+  border:1px solid var(--line)!important;margin-bottom:4px;font-size:13px!important;padding:7px 11px!important;white-space:normal!important}
+.fd-bd .si span{display:inline!important}
+.fd-bd .hint{display:block!important}
+
+/* ===== 版權 / 輔助 =====
+   卡片／裝備／怪物頭像都標了縮圖來源，這些衛星頁不另設頁腳。 */
 
 /* ===== 列印 =====
    目前列印時遮罩、頁籤、側欄、CTA 全部照印，第一頁幾乎被深色底吃光。
@@ -785,19 +785,35 @@ img{display:block}
 /* ── 全站统一导航（與主站同款；iframe 內嵌時隱藏，由主站導航接管）── */
 .sitenav{position:sticky;top:0;z-index:60;background:rgba(10,13,17,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 html.embedded .sitenav{display:none}
-.snav-in{max-width:1320px;margin:0 auto;padding:0 24px;height:46px;display:flex;align-items:center;gap:16px}
+.snav-in{max-width:1240px;margin:0 auto;padding:0 24px;height:46px;display:flex;align-items:center;gap:16px}
 .sbrand{font-size:13px;letter-spacing:.04em;color:var(--faint);white-space:nowrap;flex:none}
 .sbrand b{color:var(--gold);font-weight:600;letter-spacing:.08em}
 .sbrand i{font-style:normal;opacity:.45;margin:0 6px}
 .sbrand em{font-style:normal;opacity:.5}
-.stabs{display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:4px;padding:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.stabs{display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:4px;padding:2px;overflow:visible;scrollbar-width:none;min-width:0;position:relative}
+.stab-pri{display:none}
+.stab-more{display:contents}
+.stab-more>summary{display:none}
+.stab-more-menu{display:flex;gap:2px}
+@media(max-width:899px){
+ .stab-pri{display:inline-flex}
+ .stab-more{display:block;position:relative}
+ .stab-more>summary{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;border-radius:3px;color:var(--muted);font-size:13px;letter-spacing:.02em;cursor:pointer;white-space:nowrap;list-style:none;user-select:none}
+ .stab-more>summary::-webkit-details-marker{display:none}
+ .stab-more.has-on>summary{color:var(--gold2)}
+ .stab-more[open]>summary{background:rgba(216,176,106,.15);color:var(--gold2)}
+ .stab-more-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);flex-direction:column;gap:2px;padding:4px;min-width:132px;background:#12171d;border:1px solid var(--line2);border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:60}
+ .stab-more[open]>.stab-more-menu{display:flex}
+ .stab-more-menu .stab{justify-content:flex-start;width:100%;box-sizing:border-box}
+ .stab-more-menu .stab-link:not(.on):after{margin-left:auto}
+}
+.stab-more>summary{padding:0 10px;font-size:12px}
 .stabs::-webkit-scrollbar{display:none}
 .stab{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 16px;background:none;border:0;border-radius:3px;color:var(--muted);font-size:13px;cursor:pointer;letter-spacing:.02em;text-decoration:none;white-space:nowrap;box-sizing:border-box;line-height:1;flex:none}
 .stab.on{background:rgba(216,176,106,.15);color:var(--gold2)}
 .stab:hover:not(.on){color:var(--text)}
 .stab-link:not(.on):after{content:"↗";font-size:9.5px;opacity:.55;margin-left:5px}
-@media(max-width:600px){.snav-in{padding:0 12px;gap:8px}.sbrand em{display:none}.stab{padding:0 10px;font-size:12px}.stab-link:not(.on):after{display:none}}
-/* 有統一導航（46px）時，資料庫頂欄與側欄下移 */
+@media(max-width:600px){.snav-in{padding:0 12px;gap:8px}.sbrand em{display:none}.stab{padding:0 10px;font-size:12px}.stab-link:not(.on):after{display:none}}/* 有統一導航（46px）時，資料庫頂欄與側欄下移 */
 .hd{top:46px}
 .side{top:158px;max-height:calc(100vh - 174px)}
 @media(max-width:960px){.side{top:145px}}
@@ -811,11 +827,16 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
 <header class="sitenav"><div class="snav-in">
   <div class="sbrand"><b>RO 倖存者</b><i>·</i>HANS<em> 工具站</em></div>
   <nav class="stabs" aria-label="站內導航">
-    <a class="stab stab-link" href="index.html" data-go="rank">戰力榜</a>
-    <a class="stab stab-link on" href="index.html#db" data-go="db" aria-current="page">資料庫</a>
-    <a class="stab stab-link" href="lab/index.html" data-go="calc">計算器</a>
-    <a class="stab stab-link" href="notice.html" data-go="notice">公告</a>
-    <a class="stab stab-link" href="inspect.html" data-go="inspect">查看裝備</a>
+    <a class="stab stab-link stab-pri" href="index.html" data-go="rank">戰力榜</a>
+    <a class="stab stab-link stab-pri on" href="index.html#db" data-go="db" aria-current="page">資料庫</a>
+    <details class="stab-more has-on">
+      <summary>更多 <span aria-hidden="true">▾</span></summary>
+      <div class="stab-more-menu">
+        <a class="stab stab-link" href="lab/index.html" data-go="calc">計算器</a>
+        <a class="stab stab-link" href="notice.html" data-go="notice">公告</a>
+        <a class="stab stab-link" href="inspect.html" data-go="inspect">查看裝備</a>
+      </div>
+    </details>
   </nav>
 </div></header>
 <script>
@@ -838,6 +859,11 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       else if (go === 'inspect') loc.href = 'inspect.html';
     } catch (err) {}
   });
+  document.addEventListener('click', function(e){
+    Array.prototype.forEach.call(document.querySelectorAll('.stab-more[open]'), function(d){
+      if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+  });
 })();
 </script>
 
@@ -858,6 +884,16 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
   <aside class="side" id="side"></aside>
   <section id="body"></section>
 </main>
+
+<!-- 窄屏篩選：按鈕 + 底部抽屜（≤960 側欄隱藏；#side 節點即時搬進抽屜內容，選完即時生效） -->
+<button class="fdbtn" id="fdbtn" type="button" aria-haspopup="dialog" aria-controls="fdrawer">篩選 <i id="fdbadge"></i></button>
+<div class="fd" id="fdrawer" aria-hidden="true">
+  <div class="fd-mask" id="fdmask"></div>
+  <div class="fd-bd" role="dialog" aria-modal="true" aria-label="篩選">
+    <div class="fd-hd"><b>篩選</b><button type="button" id="fdclear">清除全部</button><button type="button" class="fd-done" id="fddone">完成</button></div>
+    <div class="fd-ct" id="fdct"></div>
+  </div>
+</div>
 
 <div class="mask" id="mask" aria-hidden="true"></div>
 <div class="cmdk" id="cmdk" aria-hidden="true">
@@ -1275,6 +1311,27 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     })));
   }
   function renderSide() {
+    /* 窄屏（≤960）側欄隱藏：把 #side 即時搬進底部抽屜（drawer）載體，
+       讓「篩選」按鈕開啟時永遠顯示最新選項；桌機搬回 .main 第一個子節點 */
+    var sideEl = el('side'), fdct = el('fdct'), mQ = window.matchMedia ? window.matchMedia('(max-width:960px)') : null;
+    if (fdct) {
+      if (mQ && mQ.matches) {
+        if (sideEl.parentNode !== fdct) fdct.appendChild(sideEl);
+      } else if (sideEl.parentNode && sideEl.parentNode.id === 'fdct') {
+        var mainEl = document.querySelector('.main');
+        if (mainEl) mainEl.insertBefore(sideEl, mainEl.firstChild);
+      }
+    }
+    var fdBtn = el('fdbtn');
+    if (fdBtn) {
+      var nOn = 0;
+      if (S.f) Object.keys(S.f).forEach(function (k) { if (S.f[k] && S.f[k] !== 'all') nOn++; });
+      if (S.cardLv && String(S.cardLv) !== '6' && S.t === 'cd') nOn++;
+      if (S.cdScale && S.cdScale !== 'job' && S.t === 'cd') nOn++;
+      fdBtn.classList.toggle('on', nOn > 0);
+      var bd = el('fdbadge');
+      if (bd) bd.textContent = nOn ? String(nOn) : '';
+    }
     if (S.q) {
       el('side').innerHTML = '<div class="sgrp"><h4>搜尋<\/h4>' + opts([['x', 'all', '全部結果', '']]) + '<\/div>';
       return;
@@ -1282,7 +1339,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     var h = '';
     if (S.t === 'mkt') {
       /* 市场行情：排序 / 部位 / 分级 / 档位
-         排序放最前——窄屏时侧栏是横向滚动条，排序在最末尾会滑不到 */
+         排序放最前——窄屏时侧栏收进底部抽屉纵向排列，排序在最末尾要滚很久 */
       // 排序
       h += '<div class="sgrp"><h4>排序<\/h4><div class="cdgrp-toggle">' +
         [['price', '最低價（低→高）'], ['priceDesc', '最低價（高→低）'],
@@ -3178,6 +3235,21 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     routing = false;
   }
 
+  /* 跨斷點（960px）時把 #side 搬回桌機欄位或抽屜載體，並重繪選項 */
+  var _rzTimer = null, _mQ960 = window.matchMedia ? window.matchMedia('(max-width:960px)') : null;
+  function _onBreak() {
+    clearTimeout(_rzTimer);
+    _rzTimer = setTimeout(function () {
+      if (_mQ960 && !_mQ960.matches && el('fdrawer').classList.contains('on')) fdClose();
+      renderSide();
+    }, 120);
+  }
+  if (_mQ960) {
+    if (_mQ960.addEventListener) _mQ960.addEventListener('change', _onBreak);
+    else if (_mQ960.addListener) _mQ960.addListener(_onBreak);
+  }
+  renderSide();
+
   /* 抽屜被打開時，切分頁 / 命令面板跳頁必須把抽屜與遮罩一併收掉，
      否則 mask 會留在最上層（z-index 60）擋住整頁點擊，看起來像「卡死」。
      這裡不寫 hash，交給呼叫端自己 syncHash，避免覆蓋剛算好的新路由。 */
@@ -4321,6 +4393,26 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
   el('bk').addEventListener('click', back);
   /* 分页条：←/→ 与 Home/End 在 13 个分页间循环（WAI-ARIA tabs 惯例） */
   el('tabs').addEventListener('keydown', tabKey);
+  /* 窄屏篩選抽屜（布局优化）：開/關 + 清除全部 + Esc/遮罩關閉；選項一改即時重繪（#side 內容直接更新） */
+  function fdOpen() {
+    el('fdrawer').classList.add('on');
+    el('fdrawer').setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lock');
+    try { (el('fdct').querySelector('button') || el('fdct')).focus({ preventScroll: true }); } catch (err) {}
+    lastFocus = lastFocus || el('fdbtn');
+  }
+  function fdClose() {
+    el('fdrawer').classList.remove('on');
+    el('fdrawer').setAttribute('aria-hidden', 'true');
+    if (!el('dr').classList.contains('on')) document.body.classList.remove('lock');
+    try { el('fdbtn').focus({ preventScroll: true }); } catch (err) {}
+  }
+  if (el('fdbtn')) el('fdbtn').addEventListener('click', fdOpen);
+  if (el('fdmask')) el('fdmask').addEventListener('click', fdClose);
+  if (el('fddone')) el('fddone').addEventListener('click', fdClose);
+  if (el('fdclear')) el('fdclear').addEventListener('click', function () {
+    S.cardLv = 6; S.cdScale = 'job'; S.cdGroup = true; resetF(); renderSide(); renderBody();
+  });
   el('cmdk').addEventListener('click', function (e) {
     if (e.target === el('cmdk')) { ckClose(); return; }
     var it = e.target.closest('[data-ck]');
@@ -4344,6 +4436,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     }
     /* 报告 #8：抽屉打开时把 Tab 关在抽屉内 */
     trapKey(e);
+    if (e.key === 'Escape' && el('fdrawer') && el('fdrawer').classList.contains('on')) { e.preventDefault(); fdClose(); return; }
     if (e.key === 'Escape') { if (el('dr').classList.contains('on')) close(); }
     if (e.key === '/' && document.activeElement !== el('q')) { e.preventDefault(); el('q').focus(); }
   });
