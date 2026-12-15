@@ -60,6 +60,7 @@
   --warning:#d9a95c;
   --shadow:0 8px 24px rgba(0,0,0,.28);
   --radius:12px;
+  --maxw:1400px; --pad-x:20px; --gap:12px;
   --header:rgba(10,13,17,.96);
   --font:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
 }
@@ -86,7 +87,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   border-bottom:1px solid var(--m-line);
 }
 .calc-hd-in{
-  max-width:1400px; margin:0 auto; padding:12px 20px 11px;
+  max-width:var(--maxw); margin:0 auto; padding:12px var(--pad-x) 11px;
   display:flex; align-items:center; gap:14px; flex-wrap:wrap;
 }
 .calc-brand{display:flex; align-items:baseline; gap:9px; flex:none}
@@ -112,7 +113,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ══════════════ 页签 ══════════════ */
 .calc-tabs{
-  max-width:1400px; margin:0 auto; padding:0 20px;
+  max-width:var(--maxw); margin:0 auto; padding:0 var(--pad-x);
   display:flex; gap:2px;
   border-bottom:1px solid var(--m-line);
   overflow-x:auto; scrollbar-width:none;
@@ -142,7 +143,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 /* ══════════════ 主体 ══════════════ */
 .calc-main{
-  max-width:1400px; margin:0 auto; padding:18px 20px 80px;
+  max-width:var(--maxw); margin:0 auto; padding:18px var(--pad-x) 80px;
 }
 
 /* ══════════════ 加载 / 错误态 ══════════════ */
@@ -736,7 +737,7 @@ html:not(.atlas-ready) .game-art{
 }
 /* ── 全站统一导航（與主站同款）── */
 .sitenav{position:sticky;top:0;z-index:60;background:rgba(10,13,17,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--m-line)}
-.snav-in{max-width:1400px;margin:0 auto;padding:0 20px;height:46px;display:flex;align-items:center;gap:16px}
+.snav-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-x);height:46px;display:flex;align-items:center;gap:16px}
 .sbrand{font-size:13px;letter-spacing:.04em;color:var(--m-faint);white-space:nowrap;flex:none}
 .sbrand b{color:var(--m-gold);font-weight:600;letter-spacing:.08em}
 .sbrand i{font-style:normal;opacity:.45;margin:0 6px}
@@ -763,6 +764,23 @@ html:not(.atlas-ready) .game-art{
 @media(max-width:640px){.snav-in{padding:0 12px;gap:8px}.sbrand em{display:none}.stab{padding:0 10px;font-size:12px}.stab-more-btn{padding:0 10px;font-size:12px}.stab-link:not(.on):after{display:none}}
 /* 统一导航存在时，计算器顶栏紧贴其下（46px） */
 .calc-hd{top:46px}
+
+/* ===== Q6 布局：统一三档断点 ===== */
+/* LAYOUT:BP1280 */
+@media(max-width:1280px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:20px}
+}
+/* LAYOUT:BP900 */
+@media(max-width:900px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:14px}
+}
+/* LAYOUT:BP600 */
+@media(max-width:600px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:10px}
+}
 </style>
 </head>
 <body>
