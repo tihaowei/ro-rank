@@ -791,23 +791,19 @@ html.embedded .sitenav{display:none}
 .sbrand i{font-style:normal;opacity:.45;margin:0 6px}
 .sbrand em{font-style:normal;opacity:.5}
 .stabs{display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:4px;padding:2px;overflow:visible;scrollbar-width:none;min-width:0;position:relative}
-.stab-pri{display:none}
-.stab-more{display:contents}
-.stab-more>summary{display:none}
-.stab-more-menu{display:flex;gap:2px}
+.stab-more-btn{display:none}
+.stab-more-menu{display:contents}
 @media(max-width:899px){
- .stab-pri{display:inline-flex}
- .stab-more{display:block;position:relative}
- .stab-more>summary{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;border-radius:3px;color:var(--muted);font-size:13px;letter-spacing:.02em;cursor:pointer;white-space:nowrap;list-style:none;user-select:none}
- .stab-more>summary::-webkit-details-marker{display:none}
- .stab-more.has-on>summary{color:var(--gold2)}
- .stab-more[open]>summary{background:rgba(216,176,106,.15);color:var(--gold2)}
+ .stab-more-btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:30px;padding:0 12px;background:none;border:0;border-radius:3px;color:var(--muted);font:inherit;font-size:13px;letter-spacing:.02em;cursor:pointer;white-space:nowrap;flex:none}
+ .stab-more-btn span{font-size:10px;opacity:.7;transition:transform .15s}
+ .stab-more-btn[aria-expanded="true"]{background:rgba(216,176,106,.15);color:var(--gold2)}
+ .stab-more-btn[aria-expanded="true"] span{transform:rotate(180deg)}
  .stab-more-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);flex-direction:column;gap:2px;padding:4px;min-width:132px;background:#12171d;border:1px solid var(--line2);border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:60}
- .stab-more[open]>.stab-more-menu{display:flex}
+ .stab-more-menu.on{display:flex}
  .stab-more-menu .stab{justify-content:flex-start;width:100%;box-sizing:border-box}
  .stab-more-menu .stab-link:not(.on):after{margin-left:auto}
+ .stab-more-btn{font-size:12px;padding:0 10px}
 }
-.stab-more>summary{padding:0 10px;font-size:12px}
 .stabs::-webkit-scrollbar{display:none}
 .stab{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 16px;background:none;border:0;border-radius:3px;color:var(--muted);font-size:13px;cursor:pointer;letter-spacing:.02em;text-decoration:none;white-space:nowrap;box-sizing:border-box;line-height:1;flex:none}
 .stab.on{background:rgba(216,176,106,.15);color:var(--gold2)}
@@ -829,14 +825,12 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
   <nav class="stabs" aria-label="站內導航">
     <a class="stab stab-link stab-pri" href="index.html" data-go="rank">戰力榜</a>
     <a class="stab stab-link stab-pri on" href="index.html#db" data-go="db" aria-current="page">資料庫</a>
-    <details class="stab-more has-on">
-      <summary>更多 <span aria-hidden="true">▾</span></summary>
-      <div class="stab-more-menu">
-        <a class="stab stab-link" href="lab/index.html" data-go="calc">計算器</a>
-        <a class="stab stab-link" href="notice.html" data-go="notice">公告</a>
-        <a class="stab stab-link" href="inspect.html" data-go="inspect">查看裝備</a>
-      </div>
-    </details>
+    <button class="stab-more-btn" type="button" aria-expanded="false" aria-controls="stabMoreMenu">更多 <span aria-hidden="true">▾</span></button>
+    <div class="stab-more-menu" id="stabMoreMenu">
+      <a class="stab stab-link" href="lab/index.html" data-go="calc">計算器</a>
+      <a class="stab stab-link" href="notice.html" data-go="notice">公告</a>
+      <a class="stab stab-link" href="inspect.html" data-go="inspect">查看裝備</a>
+    </div>
   </nav>
 </div></header>
 <script>
@@ -860,9 +854,31 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     } catch (err) {}
   });
   document.addEventListener('click', function(e){
-    Array.prototype.forEach.call(document.querySelectorAll('.stab-more[open]'), function(d){
-      if (!d.contains(e.target)) d.removeAttribute('open');
-    });
+    var mb = document.querySelector('.stab-more-btn'), mm = document.getElementById('stabMoreMenu');
+    if (!mb || !mm) return;
+    if (!mm.contains(e.target) && !mb.contains(e.target)) {
+      mm.classList.remove('on'); mb.setAttribute('aria-expanded', 'false');
+    }
+  });
+  var mb0 = document.querySelector('.stab-more-btn'), mm0 = document.getElementById('stabMoreMenu');
+  if (mb0 && mm0) mb0.addEventListener('click', function(){
+    var open = !mm0.classList.contains('on');
+    mm0.classList.toggle('on', open); mb0.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+})();
+(function(){
+  /* 窄屏「更多」下拉（頁面本身不是 iframe 時也要工作） */
+  if (window.top !== window.self) return;
+  var mb = document.querySelector('.stab-more-btn'), mm = document.getElementById('stabMoreMenu');
+  if (!mb || !mm) return;
+  mb.addEventListener('click', function(){
+    var open = !mm.classList.contains('on');
+    mm.classList.toggle('on', open); mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', function(e){
+    if (!mm.contains(e.target) && !mb.contains(e.target)) {
+      mm.classList.remove('on'); mb.setAttribute('aria-expanded', 'false');
+    }
   });
 })();
 </script>
