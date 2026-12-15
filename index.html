@@ -18,6 +18,7 @@
   --bg:#0a0d11; --panel:#12171d; --panel2:#161c24; --line:rgba(255,255,255,.075);
   --gold:#d8b06a; --gold2:#f3dcae; --red:#d8624f; --teal:#54ab8d;
   --text:#e9e5dc; --muted:#939aa3; --faint:#5f666f;
+  --maxw:1400px; --pad-x:28px; --gap:12px; --radius:10px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -27,7 +28,7 @@ body{
   -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
 }
 body.lock{overflow:hidden}
-.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-x)}
 a{color:inherit;text-decoration:none}
 .num{font-family:"Barlow Condensed","Oswald","DIN Alternate","Noto Sans SC",sans-serif;font-weight:800;letter-spacing:.4px}
 
@@ -48,27 +49,27 @@ a{color:inherit;text-decoration:none}
   -webkit-mask-image:linear-gradient(180deg,#000,transparent 76%);
   mask-image:linear-gradient(180deg,#000,transparent 76%);
 }
-.hero .wrap{position:relative;z-index:2;padding-top:32px;padding-bottom:22px}
-.kick{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:3.2px;color:var(--gold);font-weight:700}
+.hero .wrap{position:relative;z-index:2;padding-top:22px;padding-bottom:14px}
+.kick{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:3.2px;color:var(--gold);font-weight:700}
 .kick i{width:26px;height:1px;background:var(--gold);opacity:.7}
-h1{font-size:44px;line-height:1.08;letter-spacing:1px;margin-top:10px;font-weight:900;
+h1{font-size:36px;line-height:1.08;letter-spacing:1px;margin-top:8px;font-weight:900;
    background:linear-gradient(100deg,#fff8ea 4%,var(--gold2) 44%,#c79753 94%);
    -webkit-background-clip:text;background-clip:text;color:transparent}
-h1 em{font-style:normal;font-size:20px;letter-spacing:2px;color:var(--gold);margin-left:14px;
-      -webkit-text-fill-color:var(--gold);vertical-align:6px;opacity:.85}
-.sub{font-size:14px;color:#b3ada1;margin-top:10px;letter-spacing:.3px}
+h1 em{font-style:normal;font-size:16px;letter-spacing:2px;color:var(--gold);margin-left:12px;
+      -webkit-text-fill-color:var(--gold);vertical-align:4px;opacity:.85}
+.sub{font-size:14px;color:#b3ada1;margin-top:6px;letter-spacing:.3px}
 .sub b{color:var(--gold2)}
 .sub kbd{font:inherit;font-size:13px;color:#e8dfcc;background:rgba(255,255,255,.07);border:1px solid var(--line);
         border-radius:4px;padding:1px 6px;margin:0 2px}
 
-.kpis{display:flex;gap:0;margin-top:18px;border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap}
-.kpi{padding-right:26px;margin-right:26px;border-right:1px solid var(--line);min-width:0;flex:0 0 auto}
+.kpis{display:flex;gap:0;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap}
+.kpi{padding-right:22px;margin-right:22px;border-right:1px solid var(--line);min-width:0;flex:0 0 auto}
 .kpi:last-child{border:0;margin:0;padding:0;flex:1 1 auto}
-.kpi span{display:block;font-size:12px;color:var(--faint);letter-spacing:1.6px;margin-bottom:5px}
-.kpi b{font-size:27px;font-weight:800;color:#f0e8d8;line-height:1.1;display:block;letter-spacing:.3px}
+.kpi span{display:block;font-size:12px;color:var(--faint);letter-spacing:1.6px;margin-bottom:3px}
+.kpi b{font-size:24px;font-weight:800;color:#f0e8d8;line-height:1.1;display:block;letter-spacing:.3px}
 .kpi b em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600;margin-left:7px;letter-spacing:0}
-.kpi p{font-size:13px;color:var(--muted);margin-top:4px;white-space:nowrap}
-.stbar{display:flex;height:9px;border-radius:1px;overflow:hidden;margin-top:9px;background:rgba(255,255,255,.04)}
+.kpi p{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap}
+.stbar{display:flex;height:9px;border-radius:1px;overflow:hidden;margin-top:7px;background:rgba(255,255,255,.04)}
 .stbar i{height:100%;display:block}
 .warnbar{margin-top:12px;padding:10px 13px;border:1px solid rgba(216,98,79,.32);border-radius:4px;
   background:rgba(216,98,79,.06);font-size:12.5px;color:#c3b3a8;line-height:1.65}
@@ -81,7 +82,7 @@ h1 em{font-style:normal;font-size:20px;letter-spacing:2px;color:var(--gold);marg
 .legend b{color:#d8d2c4;font-weight:700;font-size:12.5px;display:inline}
 
 /* ================= TOOLBAR ================= */
-.board{padding-top:26px;padding-bottom:70px}
+.board{padding-top:18px;padding-bottom:60px}
 .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:40;
        background:rgba(10,13,17,.94);backdrop-filter:blur(10px);padding:10px 0 10px;border-bottom:1px solid var(--line)}
 .search{position:relative;flex:0 0 250px;min-width:0}
@@ -416,7 +417,7 @@ body.has-a2hs{padding-bottom:96px}
 .note p{font-size:13px;color:var(--muted);line-height:1.65}
 .foot{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--faint);line-height:1.9}
 
-@media(max-width:980px){
+@media(max-width:900px){
   .sbody{grid-template-columns:1fr}
   .notes{grid-template-columns:1fr}
   .lhead{display:none}
@@ -425,11 +426,11 @@ body.has-a2hs{padding-bottom:96px}
   .stmini,.petmini,.ge{display:none}
   .who span i.mge{display:inline}
   .who b{font-size:17px}
-  h1{font-size:38px}
-  .kpi{padding-right:22px;margin-right:22px}
-  .kpi b{font-size:25px}
+  h1{font-size:30px}
+  .kpi{padding-right:16px;margin-right:16px}
+  .kpi b{font-size:21px}
 }
-@media(max-width:640px){
+@media(max-width:600px){
   .wrap{padding:0 16px}
   .kpi:last-child{width:100%;border-top:1px solid var(--line);padding-top:14px;margin-top:2px;padding-right:0}
   .tools{gap:8px;padding:10px 0}
@@ -473,7 +474,7 @@ body.has-a2hs{padding-bottom:96px}
 /* ---------- 全站统一导航（戰力榜 / 資料庫 / 計算器 / 公告 / 查看裝備） ---------- */
 .sitenav{position:sticky;top:0;z-index:130;background:rgba(10,13,17,.96);
   backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.snav-in{max-width:1240px;margin:0 auto;padding:0 28px;height:46px;
+.snav-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-x);height:46px;
   display:flex;align-items:center;gap:16px}
 .sbrand{font-size:13px;letter-spacing:.04em;color:var(--faint);white-space:nowrap;flex:none}
 .sbrand b{color:var(--gold);font-weight:600;letter-spacing:.08em}
@@ -505,10 +506,10 @@ body.has-a2hs{padding-bottom:96px}
   .stab-more-menu .stab{justify-content:flex-start;width:100%;box-sizing:border-box}
   .stab-more-menu .stab-link:not(.on):after{margin-left:auto}
 }
-.qlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.qlinks a{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);color:var(--text);font-size:12.5px;text-decoration:none;letter-spacing:.02em;transition:border-color .15s,color .15s}
+.qlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.qlinks a{display:inline-flex;align-items:center;height:26px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);color:var(--text);font-size:12.5px;text-decoration:none;letter-spacing:.02em;transition:border-color .15s,color .15s}
 .qlinks a:hover{border-color:var(--gold);color:var(--gold2)}
-@media(max-width:640px){.qlinks a{font-size:12px;padding:0 10px}}
+@media(max-width:600px){.qlinks a{font-size:12px;padding:0 10px}}
 #viewDb{display:none;position:fixed;top:46px;left:0;right:0;bottom:0;background:var(--bg);z-index:1}
 body.db #viewDb{display:block}
 body.db{overflow:hidden}
@@ -520,7 +521,7 @@ body.db>.hero,body.db>.board{display:none}
 body.rk #viewRk{display:block}
 body.rk{overflow:hidden}
 body.rk>.hero,body.rk>.board{display:none}
-.rk-in{max-width:1240px;margin:0 auto;padding:22px 28px 60px}
+.rk-in{max-width:var(--maxw);margin:0 auto;padding:22px var(--pad-x) 60px}
 .rk-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .rk-head h2{font-size:24px;letter-spacing:.5px;font-weight:900;
   background:linear-gradient(100deg,#fff8ea 4%,var(--gold2) 44%,#c79753 94%);
@@ -556,7 +557,7 @@ body.rk>.hero,body.rk>.board{display:none}
 .rk-foot .rk-cp{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:4px;
   padding:6px 12px;font-size:12.5px;color:var(--text);user-select:none;line-height:1.5}
 .rk-row-tip{font-size:12px;color:var(--faint);margin-top:6px}
-@media(max-width:640px){
+@media(max-width:600px){
   .rk-in{padding:16px 12px 50px}
   .rk-row{grid-template-columns:42px minmax(0,1fr) 92px 22px;gap:8px;padding:9px 8px}
   .rk-row .rkjob{display:none}
@@ -572,6 +573,32 @@ body.rk>.hero,body.rk>.board{display:none}
   .stab{padding:0 10px;font-size:12px}
   .stab-more-btn{padding:0 10px;font-size:12px}
   .stab:not(.on):after{display:none}
+}
+
+/* ================= Q6 布局：统一三档断点 ================= */
+/* LAYOUT:BP1280 */
+@media(max-width:1280px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:20px}
+}
+/* LAYOUT:BP900 */
+@media(max-width:900px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:14px}
+}
+/* LAYOUT:BP600 */
+@media(max-width:600px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:10px}
+  .kick{font-size:11px;letter-spacing:2.2px}
+  .sub{font-size:12px;margin-top:4px}
+  .kpis{margin-top:10px;padding-top:8px}
+  .kpi span{margin-bottom:2px}
+  .kpi p{display:none}
+  .stbar{margin-top:5px}
+  .qlinks{margin-top:8px;gap:5px}
+  .qlinks a{height:24px;padding:0 9px}
+  .board{padding-top:14px;padding-bottom:48px}
 }
 </style>
 </head>
