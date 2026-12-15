@@ -741,13 +741,26 @@ html:not(.atlas-ready) .game-art{
 .sbrand b{color:var(--m-gold);font-weight:600;letter-spacing:.08em}
 .sbrand i{font-style:normal;opacity:.45;margin:0 6px}
 .sbrand em{font-style:normal;opacity:.5}
-.stabs{display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.035);border:1px solid var(--m-line);border-radius:4px;padding:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.stabs{display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.035);border:1px solid var(--m-line);border-radius:4px;padding:2px;overflow:visible;scrollbar-width:none;min-width:0;position:relative}
 .stabs::-webkit-scrollbar{display:none}
 .stab{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 16px;background:none;border:0;border-radius:3px;color:var(--m-muted);font:inherit;font-size:13px;cursor:pointer;letter-spacing:.02em;text-decoration:none;white-space:nowrap;box-sizing:border-box;line-height:1;flex:none}
 .stab.on{background:rgba(216,176,106,.15);color:var(--m-gold2)}
 .stab:hover:not(.on){color:var(--m-text)}
 .stab-link:not(.on):after{content:"↗";font-size:9.5px;opacity:.55;margin-left:5px}
-@media(max-width:640px){.snav-in{padding:0 12px;gap:8px}.sbrand em{display:none}.stab{padding:0 10px;font-size:12px}.stab-link:not(.on):after{display:none}}
+.stab-more-btn{display:none}
+.stab-more-menu{display:contents}
+@media(max-width:899px){
+ .stab-more-btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:30px;padding:0 12px;background:none;border:0;border-radius:3px;color:var(--m-muted);font:inherit;font-size:13px;letter-spacing:.02em;cursor:pointer;white-space:nowrap;flex:none}
+ .stab-more-btn span{font-size:10px;opacity:.7;transition:transform .15s}
+ .stab-more-btn[aria-expanded="true"]{background:rgba(216,176,106,.15);color:var(--m-gold2)}
+ .stab-more-btn[aria-expanded="true"] span{transform:rotate(180deg)}
+ .stab-more-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);flex-direction:column;gap:2px;padding:4px;min-width:132px;background:#12171d;border:1px solid var(--m-line);border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:60}
+ .stab-more-menu.on{display:flex}
+ .stab-more-menu .stab{justify-content:flex-start;width:100%;box-sizing:border-box}
+ .stab-more-menu .stab-link:not(.on):after{margin-left:auto}
+ .stab-more-btn{padding:0 10px;font-size:12px}
+}
+@media(max-width:640px){.snav-in{padding:0 12px;gap:8px}.sbrand em{display:none}.stab{padding:0 10px;font-size:12px}.stab-more-btn{padding:0 10px;font-size:12px}.stab-link:not(.on):after{display:none}}
 /* 统一导航存在时，计算器顶栏紧贴其下（46px） */
 .calc-hd{top:46px}
 </style>
@@ -757,11 +770,14 @@ html:not(.atlas-ready) .game-art{
 <header class="sitenav"><div class="snav-in">
   <div class="sbrand"><b>RO 倖存者</b><i>·</i>HANS<em> 工具站</em></div>
   <nav class="stabs" aria-label="站內導航">
-    <a class="stab stab-link" href="../index.html">戰力榜</a>
-    <a class="stab stab-link" href="../index.html#db">資料庫</a>
-    <a class="stab stab-link on" href="index.html" aria-current="page">計算器</a>
-    <a class="stab stab-link" href="../notice.html">公告</a>
-    <a class="stab stab-link" href="../inspect.html">查看裝備</a>
+    <a class="stab stab-link stab-pri" href="../index.html">戰力榜</a>
+    <a class="stab stab-link stab-pri on" href="index.html" aria-current="page">計算器</a>
+    <button class="stab-more-btn" type="button" aria-expanded="false" aria-controls="stabMoreMenu">更多 <span aria-hidden="true">▾</span></button>
+    <div class="stab-more-menu" id="stabMoreMenu">
+      <a class="stab stab-link" href="../index.html#db">資料庫</a>
+      <a class="stab stab-link" href="../notice.html">公告</a>
+      <a class="stab stab-link" href="../inspect.html">查看裝備</a>
+    </div>
   </nav>
 </div></header>
 <header class="calc-hd">
@@ -996,6 +1012,21 @@ window.addEventListener('hashchange', () => {
 });
 
 void render(routeFromHash());
+</script>
+<script>
+(function(){
+  var mb=document.querySelector('.stab-more-btn'), mm=document.getElementById('stabMoreMenu');
+  if(!mb || !mm) return;
+  mb.addEventListener('click',function(){
+    var open=!mm.classList.contains('on');
+    mm.classList.toggle('on',open); mb.setAttribute('aria-expanded',open?'true':'false');
+  });
+  document.addEventListener('click',function(e){
+    if(!mm.contains(e.target) && !mb.contains(e.target)){
+      mm.classList.remove('on'); mb.setAttribute('aria-expanded','false');
+    }
+  });
+})();
 </script>
 </body>
 </html>
