@@ -1,5 +1,5 @@
 /* 掉率／轉生／勳章 三個試算頁的樣式（獨立於主站） */
-.tools-wrap { display: grid; gap: 16px; max-width: 1080px; }
+.tools-wrap { display: grid; gap: 16px; max-width: var(--maxw, 1400px); }
 .tools-card { padding: 18px 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .tools-card h2 { margin: 0 0 4px; font-size: 1.05rem; }
 .tools-card > p.tools-sub { margin: 0 0 12px; color: var(--muted-strong); font-size: .88rem; }
@@ -39,7 +39,7 @@
 .tools-over { color: #c0392b; font-weight: 700; }
 .tools-medal-mode { display: none; }
 .tools-medal-mode.on { display: block; }
-@media (max-width: 720px) {
+@media (max-width: 600px) {
   .tools-card { padding: 14px 12px; }
   .tools-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 }
