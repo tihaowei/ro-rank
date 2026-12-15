@@ -43,3 +43,5 @@
   .tools-card { padding: 14px 12px; }
   .tools-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 }
+
+.tools-src { margin: 0 0 12px; padding: 6px 10px; border-left: 2px solid var(--accent); background: var(--surface-muted); border-radius: 0 6px 6px 0; font-size: .78rem; color: var(--muted-strong); line-height: 1.6; }
