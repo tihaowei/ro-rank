@@ -68,6 +68,7 @@ export function mountDrop(root) {
   wrap.append(el('div', { class: 'tools-card' },
     el('h2', {}, '掉率試算', el('span', { class: 'tools-badge' }, '估算值，非官方')),
     el('p', { class: 'tools-sub' }, '以掉落分數（product）推估單人基礎掉率，再依隊伍人數與隱藏王減半係數換算個人掉率與累積命中率。'),
+    el('p', { class: 'tools-src' }, '資料來源：HANS 官方掉落資料（6 乘區係數）＋參考站 ro-hans-calculator 公式交叉核對 · 快照時間：2026-12-15 · 估算值，非官方。'),
   ));
 
   const inputsCard = el('div', { class: 'tools-card' });
