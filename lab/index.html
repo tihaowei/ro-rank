@@ -771,6 +771,7 @@ html:not(.atlas-ready) .game-art{
   <div class="sbrand"><b>RO 倖存者</b><i>·</i>HANS<em> 工具站</em></div>
   <nav class="stabs" aria-label="站內導航">
     <a class="stab stab-link stab-pri" href="../index.html">戰力榜</a>
+    <a class="stab stab-link stab-pri" href="../index.html#rk">全服榜單</a>
     <a class="stab stab-link stab-pri on" href="index.html" aria-current="page">計算器</a>
     <button class="stab-more-btn" type="button" aria-expanded="false" aria-controls="stabMoreMenu">更多 <span aria-hidden="true">▾</span></button>
     <div class="stab-more-menu" id="stabMoreMenu">
@@ -805,6 +806,9 @@ html:not(.atlas-ready) .game-art{
     </button>
     <button class="calc-tab" data-view="medals" role="tab">
       <span class="lb">勳章試算</span><span class="sub">估算</span>
+    </button>
+    <button class="calc-tab" data-view="hero" role="tab">
+      <span class="lb">英雄卡試算</span><span class="sub">機率</span>
     </button>
   </nav>
 </header>
@@ -915,6 +919,13 @@ const LOADERS = {
     mount: async () => {
       const m = await import('./modules/features/medals-calc.js');
       return (root) => m.mountMedals(root, CALC_CTX);
+    },
+  },
+  hero: {
+    label: '英雄卡試算',
+    mount: async () => {
+      const m = await import('./modules/features/hero-calc.js');
+      return (root) => m.mountHero(root, CALC_CTX);
     },
   },
 };
