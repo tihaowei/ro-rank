@@ -62,7 +62,7 @@ img{display:block}
   background:linear-gradient(180deg,rgba(10,13,17,.98),rgba(10,13,17,.92));
   backdrop-filter:blur(14px); border-bottom:1px solid var(--line);
 }
-.hd-in{max-width:var(--maxw);margin:0 auto;padding:13px 24px 11px;display:flex;align-items:center;gap:16px}
+.hd-in{max-width:var(--maxw);margin:0 auto;padding:10px var(--pad-x) 8px;display:flex;align-items:center;gap:12px}
 /* 报告 #14：品牌改成 h1 后要清掉浏览器默认字号/字重，视觉与原来一致 */
 .brand{display:flex;align-items:baseline;gap:8px;flex:none;font-size:inherit;font-weight:400;line-height:1.2}
 .brand b{
@@ -97,23 +97,23 @@ img{display:block}
 .srch.on .clr{display:block}
 
 /* ---------- 分类标签 ---------- */
-.tabs{max-width:var(--maxw);margin:0 auto;padding:0 24px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-x);display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{
-  position:relative;padding:9px 15px 12px;font-size:13.5px;color:var(--muted);
+  position:relative;padding:7px 13px 10px;font-size:13px;color:var(--muted);
   white-space:nowrap;transition:.15s;letter-spacing:.5px;
 }
 .tab:hover{color:#cfc8bb}
 .tab.on{color:var(--gold2)}
 .tab.on:after{
-  content:"";position:absolute;left:15px;right:15px;bottom:0;height:2px;
+  content:"";position:absolute;left:13px;right:13px;bottom:0;height:2px;
   background:linear-gradient(90deg,transparent,var(--gold),transparent);
 }
 .tab i{font-style:normal;font-size:10.5px;color:var(--faint);margin-left:5px}
 .tab.on i{color:rgba(216,176,106,.7)}
 
 /* ---------- 主体 ---------- */
-.main{max-width:var(--maxw);margin:0 auto;padding:22px var(--pad-x) 90px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;align-items:start}
+.main{max-width:var(--maxw);margin:0 auto;padding:16px var(--pad-x) 72px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
 body.side-off .main{grid-template-columns:minmax(0,1fr)}
 body.side-off .side{display:none}
 #sidebtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);font-size:12px;white-space:nowrap;cursor:pointer}
@@ -138,11 +138,11 @@ body.side-off .side{display:none}
 }
 .side::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.24)}
 .side::-webkit-scrollbar-track{background:transparent}
-.sgrp{margin-bottom:16px}
-.sgrp:last-of-type{margin-bottom:8px}
+.sgrp{margin-bottom:12px}
+.sgrp:last-of-type{margin-bottom:6px}
 .sgrp h4{
-  font-size:10px;color:var(--faint);letter-spacing:1.6px;font-weight:600;
-  margin-bottom:7px;padding-left:3px;text-transform:uppercase;
+  font-size:10px;color:var(--faint);letter-spacing:1.5px;font-weight:600;
+  margin-bottom:5px;padding-left:3px;text-transform:uppercase;
   display:flex;align-items:center;gap:6px;
 }
 .sgrp h4:after{
@@ -151,7 +151,7 @@ body.side-off .side{display:none}
 }
 .si{
   display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
-  padding:6px 10px;border-radius:7px;font-size:12.5px;color:var(--muted);
+  padding:5px 9px;border-radius:7px;font-size:12px;color:var(--muted);
   text-align:left;transition:background .13s,color .13s,border-color .13s;
   line-height:1.4;border:1px solid transparent;
   min-width:0;
@@ -189,13 +189,13 @@ body.side-off .side{display:none}
 }
 
 /* ---------- 列表 ---------- */
-.toolbar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.toolbar h2{font-size:19px;font-weight:600;letter-spacing:.5px}
+.toolbar{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.toolbar h2{font-size:18px;font-weight:600;letter-spacing:.4px}
 .toolbar h2 em{font-style:normal;color:var(--gold);font-size:13px;margin-left:8px;letter-spacing:1px}
 .toolbar p{font-size:11.5px;color:var(--faint)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .cell{
-  position:relative;display:flex;gap:11px;padding:11px 12px;border-radius:11px;
+  position:relative;display:flex;gap:10px;padding:9px 10px;border-radius:10px;
   background:var(--panel);border:1px solid var(--line);cursor:pointer;
   transition:.15s;overflow:hidden;text-align:left;width:100%;
 }
@@ -232,11 +232,11 @@ body.side-off .side{display:none}
 .dh .art .spr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 
 .cell .tx{min-width:0;flex:1}
-.cell .nm{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;letter-spacing:.2px}
+.cell .nm{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;letter-spacing:.2px}
 .cell .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.cell .sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.45;
+.cell .sub{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cell .mt{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.cell .mt{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 /* 装备基础数值徽标（攻击/魔攻/防御）——比普通标签更醒目，方便横向比较 */
 .gstat{
   font-size:9.5px;padding:1px 6px;border-radius:3px;letter-spacing:.4px;
@@ -428,21 +428,21 @@ body.side-off .side{display:none}
 .dr-bd .cell{min-width:0}
 .dr-bd .cell .sub{-webkit-line-clamp:1}
 
-.dh{display:flex;gap:15px;align-items:flex-start}
+.dh{display:flex;gap:13px;align-items:flex-start}
 .dh .art{
   position:relative;width:88px;height:88px;flex:none;border-radius:10px;background:#0a0e13;
   border:1px solid var(--line2);overflow:hidden;display:flex;align-items:center;justify-content:center;
 }
 .dh .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .dh .art .ch{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:800;color:var(--gold);line-height:1}
-.dh .art.lg{width:112px;height:112px}
+.dh .art.lg{width:100px;height:100px}
 .dh .art .ph{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:30px;color:rgba(216,176,106,.5)}
 .dh .info{min-width:0;flex:1;padding-top:2px}
-.dh h3{font-size:21px;font-weight:600;letter-spacing:.4px;line-height:1.3}
+.dh h3{font-size:20px;font-weight:600;letter-spacing:.4px;line-height:1.25}
 .dh .en{font-size:12px;color:var(--faint);font-style:italic;margin-top:2px;letter-spacing:.3px}
-.dh .mt{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.dh .mt{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
 
-.sec{margin-top:24px}
+.sec{margin-top:20px}
 .sec>h4{
   display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:2px;color:var(--gold);
   font-weight:600;margin-bottom:11px;
@@ -478,7 +478,7 @@ body.side-off .side{display:none}
 .rw .rt{font-size:11px;color:var(--muted);white-space:nowrap}
 .rw .ar{color:var(--faint);font-size:12px}
 
-.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13px;padding:2px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:12.5px;padding:2px 0}
 .kv dt{color:var(--faint);font-size:11.5px;letter-spacing:.5px;white-space:nowrap;padding-top:1px}
 .kv dd{color:var(--text)}
 .kv dd .tag{margin-right:4px;margin-bottom:3px}
@@ -532,7 +532,7 @@ body.side-off .side{display:none}
 
 /* ---------- 移动端 ---------- */
 @media(max-width:900px){
-  .main{grid-template-columns:minmax(0,1fr);gap:0;padding:14px 14px 80px}
+  .main{grid-template-columns:minmax(0,1fr);gap:0;padding:12px var(--pad-x) 72px}
   /* 2026-12-15 布局优化（Q11-A）：≤900 隐藏侧栏，改「篩選」按鈕 + 底部抽屜，內容複用 #side */
   .side{display:none}
   .grid{grid-template-columns:1fr}
@@ -549,22 +549,22 @@ body.side-off .side{display:none}
 /* 13 個分頁在 1024–1100px 會超出 1320px 容器（實測 scrollWidth 1081 vs client 1024），
    收緊標籤內距與字距，讓 1024 寬也能一行放下而不依賴被隱藏的橫向滾動條 */
 @media(max-width:1280px){
-  .tab{padding:9px 11px 12px;font-size:13px;letter-spacing:0}
-  .tab.on:after{left:11px;right:11px}
+  .tab{padding:8px 10px 11px;font-size:12.5px;letter-spacing:0}
+  .tab.on:after{left:10px;right:10px}
 }
 @media(max-width:600px){
-  .hd-in{padding:10px 12px 8px;gap:9px}
+  .hd-in{padding:9px var(--pad-x) 7px;gap:9px}
   .brand em{display:none}
   .brand b{font-size:19px;letter-spacing:1.5px}
   .brand span{font-size:10px;letter-spacing:1.5px}
   .srch input{height:34px;font-size:12.5px;padding:0 30px 0 31px;border-radius:8px}
   .srch svg{left:10px;width:13px;height:13px}
-  .tabs{padding:0 12px}
-  .tab{padding:7px 9px 10px;font-size:12px}
+  .tabs{padding:0 var(--pad-x)}
+  .tab{padding:7px 9px 9px;font-size:12px}
   .tab i{font-size:9.5px;margin-left:3px}
   .tab.on:after{left:9px;right:9px}
-  .grid{gap:8px}
-  .dh .art,.dh .art.lg{width:74px;height:74px}
+  .grid{gap:7px}
+  .dh .art,.dh .art.lg{width:70px;height:70px}
   .dh h3{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -797,7 +797,7 @@ body.side-off .side{display:none}
 /* ── 全站统一导航（與主站同款；iframe 內嵌時隱藏，由主站導航接管）── */
 .sitenav{position:sticky;top:0;z-index:60;background:rgba(10,13,17,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 html.embedded .sitenav{display:none}
-.snav-in{max-width:1240px;margin:0 auto;padding:0 24px;height:46px;display:flex;align-items:center;gap:16px}
+.snav-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-x);height:46px;display:flex;align-items:center;gap:16px}
 .sbrand{font-size:13px;letter-spacing:.04em;color:var(--faint);white-space:nowrap;flex:none}
 .sbrand b{color:var(--gold);font-weight:600;letter-spacing:.08em}
 .sbrand i{font-style:normal;opacity:.45;margin:0 6px}
@@ -821,9 +821,9 @@ html.embedded .sitenav{display:none}
 .stab.on{background:rgba(216,176,106,.15);color:var(--gold2)}
 .stab:hover:not(.on){color:var(--text)}
 .stab-link:not(.on):after{content:"↗";font-size:9.5px;opacity:.55;margin-left:5px}
-@media(max-width:600px){.snav-in{padding:0 12px;gap:8px}.sbrand em{display:none}.stab{padding:0 10px;font-size:12px}.stab-link:not(.on):after{display:none}}/* 有統一導航（46px）時，資料庫頂欄與側欄下移 */
+@media(max-width:600px){.snav-in{padding:0 var(--pad-x);gap:8px}.sbrand em{display:none}.stab{padding:0 10px;font-size:12px}.stab-link:not(.on):after{display:none}}/* 有統一導航（46px）時，資料庫頂欄與側欄下移 */
 .hd{top:46px}
-.side{top:158px;max-height:calc(100vh - 174px)}
+.side{top:158px;max-height:calc(100vh - 170px)}
 @media(max-width:900px){.side{top:145px}}
 html.embedded .hd{top:0}
 html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
