@@ -505,6 +505,10 @@ body.has-a2hs{padding-bottom:96px}
   .stab-more-menu .stab{justify-content:flex-start;width:100%;box-sizing:border-box}
   .stab-more-menu .stab-link:not(.on):after{margin-left:auto}
 }
+.qlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.qlinks a{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);color:var(--text);font-size:12.5px;text-decoration:none;letter-spacing:.02em;transition:border-color .15s,color .15s}
+.qlinks a:hover{border-color:var(--gold);color:var(--gold2)}
+@media(max-width:640px){.qlinks a{font-size:12px;padding:0 10px}}
 #viewDb{display:none;position:fixed;top:46px;left:0;right:0;bottom:0;background:var(--bg);z-index:1}
 body.db #viewDb{display:block}
 body.db{overflow:hidden}
@@ -628,6 +632,14 @@ body.rk>.hero,body.rk>.board{display:none}
     <h1>全服前 1000 名<em>全職業 · 逐人配裝</em></h1>
     <div class="sub"><span id="stamp">2026-12-15 10:15</span> 抓取 · 全服 <b id="kTotal">—</b> 人 · 點擊任一位玩家，展開配點、天賦、裝備、卡片與戰績</div>
       <div class="covnote" id="covNote" hidden></div>
+    <div class="qlinks" aria-label="快捷入口">
+      <a href="lab/index.html#hero" title="英雄卡掉落機率試算">英雄卡試算</a>
+      <a href="lab/index.html#drop" title="掉率與累積機率試算">掉率試算</a>
+      <a href="lab/index.html#rebirth" title="轉生配點預算">轉生試算</a>
+      <a href="notice.html" title="官方公告歷史">版本公告</a>
+      <a href="inspect.html" title="查看玩家裝備與卡片">查看裝備</a>
+      <a href="index.html#rk" title="全服 10 類榜單">全服榜單</a>
+    </div>
     <div class="kpis">
       <div class="kpi">
         <span>榜首戰力</span>
