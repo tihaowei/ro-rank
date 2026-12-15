@@ -8,13 +8,13 @@
 <meta name="theme-color" content="#0a0d11">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#0a0d11;--panel:#12171d;--panel2:#161c24;--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.12);--text:#e9e5dc;--dim:#939aa3;--muted:#939aa3;--faint:#5f666f;--gold:#d8b06a;--gold2:#f3dcae;--red:#d8624f;--teal:#54ab8d}
+:root{--bg:#0a0d11;--panel:#12171d;--panel2:#161c24;--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.12);--text:#e9e5dc;--dim:#939aa3;--muted:#939aa3;--faint:#5f666f;--gold:#d8b06a;--gold2:#f3dcae;--red:#d8624f;--teal:#54ab8d;--maxw:1400px;--pad-x:24px;--gap:12px;--radius:10px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 "Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--gold)}
 /* ── 全站统一导航（與 index / wiki / lab / inspect 同款）── */
 .sitenav{position:sticky;top:0;z-index:30;background:rgba(10,13,17,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.snav-in{max-width:1240px;margin:0 auto;padding:0 24px;height:46px;display:flex;align-items:center;gap:16px}
+.snav-in{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad-x);height:46px;display:flex;align-items:center;gap:16px}
 .sbrand{font-size:13px;letter-spacing:.04em;color:var(--faint);white-space:nowrap;flex:none}
 .sbrand b{color:var(--gold);font-weight:600;letter-spacing:.08em}
 .sbrand i{font-style:normal;opacity:.45;margin:0 6px}
@@ -49,7 +49,7 @@ a{color:var(--gold)}
 .chips a:hover{color:var(--gold2);border-color:rgba(216,176,106,.4)}
 .morebtn{display:inline-flex;align-items:center;height:28px;margin-top:8px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--gold2);font:inherit;font-size:12.5px;cursor:pointer}
 .morebtn:hover{border-color:rgba(216,176,106,.4)}
-.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+.wrap{max-width:min(var(--maxw),1080px);margin:0 auto;padding:18px var(--pad-x) 60px}
 h1{font-size:20px;margin:10px 0 4px}h1 em{font-style:normal;color:var(--dim);font-size:12px;margin-left:8px;font-weight:400}
 .sub{color:var(--dim);font-size:12px;margin-bottom:16px}
 section.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin:0 0 14px}
@@ -76,6 +76,23 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:11.5px;color:var(--dim);margin-top:8px}
 .empty{color:var(--dim);font-size:12.5px}
 .scroll{max-height:520px;overflow:auto}
+
+/* ===== Q6 布局：统一三档断点 ===== */
+/* LAYOUT:BP1280 */
+@media(max-width:1280px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:20px}
+}
+/* LAYOUT:BP900 */
+@media(max-width:900px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:14px}
+}
+/* LAYOUT:BP600 */
+@media(max-width:600px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:10px}
+}
 </style>
 </head>
 <body>
@@ -94,7 +111,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </div></header>
 <div class="wrap">
 <h1>公告 · 官方數據<em>來源：ro.hans-webgametw.com 官方接口</em></h1>
-<div class="sub">本頁由每日抓取腳本自動生成，最近生成時間 2026-12-16 01:21；數據僅原樣呈現官方接口返回值。</div>
+<div class="sub">本頁由每日抓取腳本自動生成，最近生成時間 2026-12-16 07:31；數據僅原樣呈現官方接口返回值。</div>
 
 <nav class="chips" aria-label="頁內快速跳轉">
   <a href="#sec-news">版本更新</a>
