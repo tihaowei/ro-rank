@@ -241,7 +241,7 @@ h4{margin:14px 0 6px;font-size:13.5px;color:var(--gold2);font-weight:600}
 <header class="sitenav"><div class="snav-in">
   <div class="sbrand"><b>RO 倖存者</b><i>·</i>HANS<em> 工具站</em></div>
   <nav class="stabs" aria-label="站內導航">
-    <a class="stab stab-pri" href="index.html">戰力榜</a>
+    <a class="stab stab-pri" href="index.html">戰力榜</a> <a class="stab stab-pri" href="index.html#rk">全服榜單</a>
     <a class="stab stab-pri on" href="inspect.html" aria-current="page">查看裝備</a>
     <button class="stab-more-btn" type="button" aria-expanded="false" aria-controls="stabMoreMenu">更多 <span aria-hidden="true">▾</span></button>
     <div class="stab-more-menu" id="stabMoreMenu">
@@ -968,6 +968,7 @@ function openUrl(name){
   try{
     var qs=new URLSearchParams(location.search);
     if(name)qs.set('name',name);else qs.delete('name');
+    if(TAB&&TAB!=='equip')qs.set('tab',TAB);else qs.delete('tab');
     var s=qs.toString();
     history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash);
   }catch(e){}
@@ -1246,6 +1247,15 @@ function renderDatalist(){
   });
 }
 
+function setTab(t){
+  if(t!=='equip'&&t!=='state'&&t!=='job')t='equip';
+  TAB=t;
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x.dataset.t===t);});
+  $('paneEquip').classList.toggle('on',t==='equip');
+  $('paneState').classList.toggle('on',t==='state');
+  $('paneJob').classList.toggle('on',t==='job');
+  try{var qs=new URLSearchParams(location.search); if(t!=='equip')qs.set('tab',t);else qs.delete('tab'); var s=qs.toString(); history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash);}catch(e){}
+}
 function init(data){
   DATA=data;BYNAME={};
   (DATA.players||[]).forEach(function(p){BYNAME[p.n]=p;});
@@ -1257,14 +1267,10 @@ function init(data){
   $('btnWatch').addEventListener('click',function(){addWatch();});
   $('q').addEventListener('input',function(){ if(CUR)showList(); renderRoster(); });
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){
-    b.addEventListener('click',function(){
-      TAB=b.dataset.t;
-      Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(x){x.classList.toggle('on',x===b);});
-      $('paneEquip').classList.toggle('on',TAB==='equip');
-      $('paneState').classList.toggle('on',TAB==='state');
-      $('paneJob').classList.toggle('on',TAB==='job');
-    });
+    b.addEventListener('click',function(){ setTab(b.dataset.t); });
   });
+  var it0='';try{it0=(new URLSearchParams(location.search)).get('tab')||'';}catch(e){}
+  if(it0)setTab(it0);
   window.addEventListener('hashchange',function(){
     var dn=deepName();
     if(dn){ $('q').value=dn; var sn=getSnap(dn); if(sn){ renderPlayer(sn,'快照 '+timeLabel(DATA.at)); } else { showList(); $('q').value=dn; renderRoster(); setMsg('未在前 100 名，點實時刷新'); } }
