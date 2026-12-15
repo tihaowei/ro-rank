@@ -14,12 +14,28 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 "Noto Sans S
 a{color:var(--gold)}
 /* ── 全站统一导航（與 index / wiki / lab / inspect 同款）── */
 .sitenav{position:sticky;top:0;z-index:30;background:rgba(10,13,17,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.snav-in{max-width:1080px;margin:0 auto;padding:0 16px;height:46px;display:flex;align-items:center;gap:16px}
+.snav-in{max-width:1240px;margin:0 auto;padding:0 24px;height:46px;display:flex;align-items:center;gap:16px}
 .sbrand{font-size:13px;letter-spacing:.04em;color:var(--faint);white-space:nowrap;flex:none}
 .sbrand b{color:var(--gold);font-weight:600;letter-spacing:.08em}
 .sbrand i{font-style:normal;opacity:.45;margin:0 6px}
 .sbrand em{font-style:normal;opacity:.5}
-.stabs{display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:4px;padding:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.stabs{display:flex;gap:2px;margin-left:auto;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:4px;padding:2px;overflow:visible;scrollbar-width:none;min-width:0;position:relative}
+.stab-pri{display:none}
+.stab-more{display:contents}
+.stab-more>summary{display:none}
+.stab-more-menu{display:flex;gap:2px}
+@media(max-width:899px){
+ .stab-pri{display:inline-flex}
+ .stab-more{display:block;position:relative}
+ .stab-more>summary{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;border-radius:3px;color:var(--muted);font-size:13px;letter-spacing:.02em;cursor:pointer;white-space:nowrap;list-style:none;user-select:none}
+ .stab-more>summary::-webkit-details-marker{display:none}
+ .stab-more.has-on>summary{color:var(--gold2)}
+ .stab-more[open]>summary{background:rgba(216,176,106,.15);color:var(--gold2)}
+ .stab-more-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);flex-direction:column;gap:2px;padding:4px;min-width:132px;background:#12171d;border:1px solid var(--line2);border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:60}
+ .stab-more[open]>.stab-more-menu{display:flex}
+ .stab-more-menu .stab{justify-content:flex-start;width:100%;box-sizing:border-box}
+ .stab-more-menu .stab-link:not(.on):after{margin-left:auto}
+}
 .stabs::-webkit-scrollbar{display:none}
 .stab{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 16px;background:none;border:0;border-radius:3px;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;letter-spacing:.02em;text-decoration:none;white-space:nowrap;box-sizing:border-box;line-height:1;flex:none}
 .stab.on{background:rgba(216,176,106,.15);color:var(--gold2)}
@@ -29,6 +45,7 @@ a{color:var(--gold)}
  .snav-in{padding:0 12px;gap:8px}
  .sbrand em{display:none}
  .stab{padding:0 10px;font-size:12px}
+ .stab-more>summary{padding:0 10px;font-size:12px}
  .stab-link:not(.on):after{display:none}
 }
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
@@ -69,16 +86,21 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <header class="sitenav"><div class="snav-in">
   <div class="sbrand"><b>RO 倖存者</b><i>·</i>HANS<em> 工具站</em></div>
   <nav class="stabs" aria-label="站內導航">
-    <a class="stab stab-link" href="index.html">戰力榜</a>
-    <a class="stab stab-link" href="index.html#db">資料庫</a>
-    <a class="stab stab-link" href="lab/index.html">計算器</a>
-    <a class="stab stab-link on" href="notice.html" aria-current="page">公告</a>
-    <a class="stab stab-link" href="inspect.html">查看裝備</a>
+    <a class="stab stab-pri" href="index.html">戰力榜</a>
+    <a class="stab stab-pri" href="notice.html" aria-current="page">公告</a>
+    <details class="stab-more has-on">
+      <summary>更多 <span aria-hidden="true">▾</span></summary>
+      <div class="stab-more-menu">
+        <a class="stab stab-link" href="index.html#db">資料庫</a>
+        <a class="stab stab-link" href="lab/index.html">計算器</a>
+        <a class="stab stab-link" href="inspect.html">查看裝備</a>
+      </div>
+    </details>
   </nav>
 </div></header>
 <div class="wrap">
 <h1>公告 · 官方數據<em>來源：ro.hans-webgametw.com 官方接口</em></h1>
-<div class="sub">本頁由每日抓取腳本自動生成，最近生成時間 2026-12-15 16:08；數據僅原樣呈現官方接口返回值。</div>
+<div class="sub">本頁由每日抓取腳本自動生成，最近生成時間 2026-12-15 16:42；數據僅原樣呈現官方接口返回值。</div>
 
 <nav class="chips" aria-label="頁內快速跳轉">
   <a href="#sec-news">版本更新</a>
@@ -132,6 +154,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       more.parentNode.removeChild(more);
     });
   }
+  /* 窄屏「更多」下拉：點擊其他地方自動收起 */
+  document.addEventListener('click',function(e){
+    Array.prototype.forEach.call(document.querySelectorAll('.stab-more[open]'),function(d){
+      if(!d.contains(e.target)) d.removeAttribute('open');
+    });
+  });
 })();
 </script>
 </body>
