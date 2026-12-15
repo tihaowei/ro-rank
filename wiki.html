@@ -32,6 +32,7 @@
   --gold:#d8b06a; --gold2:#f3dcae; --red:#d8624f; --teal:#54ab8d; --blue:#6d9fd6;
   --text:#e9e5dc; --muted:#939aa3; --faint:#5f666f;
   --r:14px;
+  --maxw:1400px; --pad-x:24px; --gap:12px; --radius:10px;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -61,7 +62,7 @@ img{display:block}
   background:linear-gradient(180deg,rgba(10,13,17,.98),rgba(10,13,17,.92));
   backdrop-filter:blur(14px); border-bottom:1px solid var(--line);
 }
-.hd-in{max-width:1240px;margin:0 auto;padding:13px 24px 11px;display:flex;align-items:center;gap:16px}
+.hd-in{max-width:var(--maxw);margin:0 auto;padding:13px 24px 11px;display:flex;align-items:center;gap:16px}
 /* 报告 #14：品牌改成 h1 后要清掉浏览器默认字号/字重，视觉与原来一致 */
 .brand{display:flex;align-items:baseline;gap:8px;flex:none;font-size:inherit;font-weight:400;line-height:1.2}
 .brand b{
@@ -96,7 +97,7 @@ img{display:block}
 .srch.on .clr{display:block}
 
 /* ---------- 分类标签 ---------- */
-.tabs{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs{max-width:var(--maxw);margin:0 auto;padding:0 24px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{
   position:relative;padding:9px 15px 12px;font-size:13.5px;color:var(--muted);
@@ -112,7 +113,12 @@ img{display:block}
 .tab.on i{color:rgba(216,176,106,.7)}
 
 /* ---------- 主体 ---------- */
-.main{max-width:1240px;margin:0 auto;padding:22px 24px 90px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;align-items:start}
+.main{max-width:var(--maxw);margin:0 auto;padding:22px var(--pad-x) 90px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;align-items:start}
+body.side-off .main{grid-template-columns:minmax(0,1fr)}
+body.side-off .side{display:none}
+#sidebtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);font-size:12px;white-space:nowrap;cursor:pointer}
+#sidebtn:hover{color:var(--gold2);border-color:rgba(216,176,106,.45)}
+#sidebtn[aria-expanded="true"]{background:rgba(216,176,106,.14);color:var(--gold2);border-color:rgba(216,176,106,.45)}
 /* 侧栏 sticky 时限制高度并允许内部滚动：
    市场页 4 组筛选（排序/部位/分级/档位）加起来超过 1100px，
    在 900px 高的屏幕里最下面的「檔位」会被切掉，得滚页面才够得到 */
@@ -187,7 +193,7 @@ img{display:block}
 .toolbar h2{font-size:19px;font-weight:600;letter-spacing:.5px}
 .toolbar h2 em{font-style:normal;color:var(--gold);font-size:13px;margin-left:8px;letter-spacing:1px}
 .toolbar p{font-size:11.5px;color:var(--faint)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .cell{
   position:relative;display:flex;gap:11px;padding:11px 12px;border-radius:11px;
   background:var(--panel);border:1px solid var(--line);cursor:pointer;
@@ -525,9 +531,9 @@ img{display:block}
 .sgrp2 h3:after{content:"";flex:1;height:1px;background:var(--line)}
 
 /* ---------- 移动端 ---------- */
-@media(max-width:960px){
+@media(max-width:900px){
   .main{grid-template-columns:minmax(0,1fr);gap:0;padding:14px 14px 80px}
-  /* 2026-12-15 布局优化（Q11-A）：≤960 隐藏侧栏，改「篩選」按鈕 + 底部抽屜，內容複用 #side */
+  /* 2026-12-15 布局优化（Q11-A）：≤900 隐藏侧栏，改「篩選」按鈕 + 底部抽屜，內容複用 #side */
   .side{display:none}
   .grid{grid-template-columns:1fr}
   .dr{width:100%;border-left:0}
@@ -542,11 +548,11 @@ img{display:block}
 }
 /* 13 個分頁在 1024–1100px 會超出 1320px 容器（實測 scrollWidth 1081 vs client 1024），
    收緊標籤內距與字距，讓 1024 寬也能一行放下而不依賴被隱藏的橫向滾動條 */
-@media(max-width:1100px){
+@media(max-width:1280px){
   .tab{padding:9px 11px 12px;font-size:13px;letter-spacing:0}
   .tab.on:after{left:11px;right:11px}
 }
-@media(max-width:560px){
+@media(max-width:600px){
   .hd-in{padding:10px 12px 8px;gap:9px}
   .brand em{display:none}
   .brand b{font-size:19px;letter-spacing:1.5px}
@@ -573,7 +579,7 @@ img{display:block}
 .fdbtn b{font-weight:600;font-size:11px;color:var(--faint)}
 .fdbtn.on i{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;
   border-radius:9px;background:rgba(216,176,106,.3);color:var(--gold2);font-size:10.5px;font-style:normal}
-@media(max-width:960px){
+@media(max-width:900px){
   .fdbtn{display:inline-flex}
   .siden{display:none}
 }
@@ -818,10 +824,28 @@ html.embedded .sitenav{display:none}
 @media(max-width:600px){.snav-in{padding:0 12px;gap:8px}.sbrand em{display:none}.stab{padding:0 10px;font-size:12px}.stab-link:not(.on):after{display:none}}/* 有統一導航（46px）時，資料庫頂欄與側欄下移 */
 .hd{top:46px}
 .side{top:158px;max-height:calc(100vh - 174px)}
-@media(max-width:960px){.side{top:145px}}
+@media(max-width:900px){.side{top:145px}}
 html.embedded .hd{top:0}
 html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
-@media(max-width:960px){html.embedded .side{top:99px}}
+@media(max-width:900px){html.embedded .side{top:99px}}
+
+/* ===== Q6 布局：统一三档断点 + 可折叠侧栏 ===== */
+/* LAYOUT:BP1280 */
+@media(max-width:1280px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:20px}
+}
+/* LAYOUT:BP900 */
+@media(max-width:900px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:14px}
+  #sidebtn{display:none}
+}
+/* LAYOUT:BP600 */
+@media(max-width:600px){
+  html,body{max-width:100%;overflow-x:clip}
+  :root{--pad-x:10px}
+}
 </style>
 </head>
 <body>
@@ -900,6 +924,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       <button class="clr" id="qx" aria-label="清除搜尋">✕</button>
     </div>
     <button class="ckbtn" id="ckbtn" title="快速跳轉（Ctrl+K）" aria-haspopup="dialog">快速跳轉<kbd>Ctrl K</kbd></button>
+    <button id="sidebtn" type="button" aria-controls="side" aria-expanded="true" title="收合／展開側欄">側欄</button>
   </div>
   <nav class="tabs" id="tabs"></nav>
 </header>
@@ -1335,9 +1360,9 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     })));
   }
   function renderSide() {
-    /* 窄屏（≤960）側欄隱藏：把 #side 即時搬進底部抽屜（drawer）載體，
+    /* 窄屏（≤900）側欄隱藏：把 #side 即時搬進底部抽屜（drawer）載體，
        讓「篩選」按鈕開啟時永遠顯示最新選項；桌機搬回 .main 第一個子節點 */
-    var sideEl = el('side'), fdct = el('fdct'), mQ = window.matchMedia ? window.matchMedia('(max-width:960px)') : null;
+    var sideEl = el('side'), fdct = el('fdct'), mQ = window.matchMedia ? window.matchMedia('(max-width:900px)') : null;
     if (fdct) {
       if (mQ && mQ.matches) {
         if (sideEl.parentNode !== fdct) fdct.appendChild(sideEl);
@@ -3306,8 +3331,8 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     routing = false;
   }
 
-  /* 跨斷點（960px）時把 #side 搬回桌機欄位或抽屜載體，並重繪選項 */
-  var _rzTimer = null, _mQ960 = window.matchMedia ? window.matchMedia('(max-width:960px)') : null;
+  /* 跨斷點（900px）時把 #side 搬回桌機欄位或抽屜載體，並重繪選項 */
+  var _rzTimer = null, _mQ960 = window.matchMedia ? window.matchMedia('(max-width:900px)') : null;
   function _onBreak() {
     clearTimeout(_rzTimer);
     _rzTimer = setTimeout(function () {
@@ -4489,6 +4514,12 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     try { el('fdbtn').focus({ preventScroll: true }); } catch (err) {}
   }
   if (el('fdbtn')) el('fdbtn').addEventListener('click', fdOpen);
+  /* Q6 側欄折疊：桌機由 #sidebtn 切換 body.side-off，並同步 aria-expanded */
+  var sideBtn = el('sidebtn');
+  if (sideBtn) sideBtn.addEventListener('click', function () {
+    var off = document.body.classList.toggle('side-off');
+    sideBtn.setAttribute('aria-expanded', off ? 'false' : 'true');
+  });
   if (el('fdmask')) el('fdmask').addEventListener('click', fdClose);
   if (el('fddone')) el('fddone').addEventListener('click', fdClose);
   if (el('fdclear')) el('fdclear').addEventListener('click', function () {
