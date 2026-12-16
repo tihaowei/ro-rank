@@ -1153,7 +1153,9 @@ function petOf(pet){
 
 var PROXIES=[
   function(u){return 'https://api.allorigins.win/raw?url='+encodeURIComponent(u);},
-  function(u){return 'https://corsproxy.io/?url='+encodeURIComponent(u);}
+  function(u){return 'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u);},
+  function(u){return 'https://corsproxy.io/?url='+encodeURIComponent(u);},
+  function(u){return 'https://cors.eu.org/'+u;}
 ];
 
 function fetchWithTimeout(url,ms){
@@ -1166,35 +1168,91 @@ function fetchWithTimeout(url,ms){
 
 function fetchOfficial(name){
   var target='https://ro.hans-webgametw.com/api/inspect?name='+encodeURIComponent(name);
-  var i=0;
-  function attempt(){
-    if(i>=PROXIES.length)return Promise.reject(new Error('all proxies failed'));
-    var url=PROXIES[i](target);i++;
-    return fetchWithTimeout(url,12000).then(function(j){
-      if(!j||typeof j!=='object')throw new Error('bad json');
-      if(!j.name||!j.p)throw new Error('bad payload');
-      return j;
-    }).catch(function(){return attempt();});
-  }
-  return attempt();
+  return new Promise(function(resolve,reject){
+    var left=PROXIES.length,done=false;
+    if(!left){reject(new Error('no proxy'));return;}
+    PROXIES.forEach(function(proxy){
+      fetchWithTimeout(proxy(target),12000).then(function(j){
+        if(done)return;
+        if(!j||typeof j!=='object'||!j.name||!j.p)throw new Error('bad payload');
+        done=true;resolve(j);
+      }).catch(function(){
+        left--;
+        if(left<=0&&!done){done=true;reject(new Error('all proxies failed'));}
+      });
+    });
+  });
 }
 
+function applyLive(j,name,label){
+  var pl=convertRaw(j);
+  if(!pl.n)pl.n=name;
+  var note='';
+  if(!pl.gear.length){
+    var snap=getSnap(name);
+    if(snap&&snap.gear&&snap.gear.length){
+      pl.gear=snap.gear; note='官方未回傳裝備（0 轉角色可能不下發），裝備欄使用快照補位。';
+    }else{
+      note='官方回傳成功，但此角色未下發裝備（0 轉角色可能不下發）。';
+    }
+  }
+  renderPlayer(pl,label);
+  if(note)setMsg(note);
+}
+function takeLiveLookup(name){
+  try{
+    var o=JSON.parse(sessionStorage.getItem('rorank_live_lookup')||'null');
+    if(o&&o.raw&&String(o.name||'').toLowerCase()===String(name||'').toLowerCase()&&(Date.now()-(o.at||0))<120000){
+      sessionStorage.removeItem('rorank_live_lookup');
+      return o.raw;
+    }
+  }catch(e){}
+  return null;
+}
+var LIVE_SEQ=0;
+function loadLive(name,opts){
+  name=(name||'').trim();if(!name)return;
+  opts=opts||{};
+  var cached=opts.manual?null:takeLiveLookup(name);
+  if(cached){
+    try{ applyLive(cached,name,'實時（排行榜搜尋 '+new Date().toTimeString().slice(0,8)+'）'); return; }catch(e){}
+  }
+  var seq=++LIVE_SEQ, btn=$('btnRefresh'); if(btn)btn.disabled=true;
+  setMsg('正在實時查詢（官方接口，最多 12 秒 × 2 代理）…');
+  fetchOfficial(name).then(function(j){
+    if(seq!==LIVE_SEQ)return;
+    if(btn)btn.disabled=false;
+    try{ applyLive(j,name,'實時（官方 /api/inspect '+new Date().toTimeString().slice(0,8)+'）'); }
+    catch(e){ setMsg('實時資料解析失敗：'+String(e&&e.message||e),true); }
+  }).catch(function(){
+    if(seq!==LIVE_SEQ)return;
+    if(btn)btn.disabled=false;
+    var snap=getSnap(name);
+    if(snap){
+      renderPlayer(snap,'快照 '+timeLabel(DATA.at));
+      setMsg('實時查詢失敗（查無此角色或官方暫時連不上），當前顯示 '+DATA.generatedAt+' 時快照。',true);
+    }else{
+      CUR=null; $('panels').style.display='none'; $('listPanel').style.display='block';
+      openUrl(name); renderRoster();
+      setMsg('實時查詢失敗：查無「'+name+'」或官方接口暫時連不上（名字要完全相同）。',true);
+    }
+  });
+}
 function doQuery(name,opts){
   name=(name||'').trim();if(!name)return;
   opts=opts||{};
   var snap=getSnap(name);
-  if(snap){
+  if(snap&&!opts.live){
     renderPlayer(snap,'快照 '+timeLabel(DATA.at));
     if(!opts.silent)setMsg('顯示日更快照（'+DATA.generatedAt+' 生成）');
     return;
   }
-  if(DATA&&DATA.players&&DATA.players.length){
-    setMsg('未在前 100 名，點實時刷新');
+  if(snap&&opts.live)renderPlayer(snap,'快照 '+timeLabel(DATA.at));
+  if(!snap){
+    CUR=null; $('panels').style.display='none'; $('listPanel').style.display='block';
+    openUrl(name); renderRoster();
   }
-  CUR=null; $('panels').style.display='none';
-  $('listPanel').style.display='block';
-  openUrl(name);
-  renderRoster();
+  loadLive(name,{manual:!!opts.manual});
 }
 
 function timeLabel(ms){
@@ -1206,29 +1264,7 @@ function timeLabel(ms){
 
 function doRefresh(){
   var name=getName();if(!name)return;
-  var btn=$('btnRefresh');btn.disabled=true;setMsg('正在實時刷新（官方接口，最多 12 秒 × 2 代理）…');
-  fetchOfficial(name).then(function(j){
-    btn.disabled=false;
-    try{
-      var pl=convertRaw(j);
-      if(!pl.n)pl.n=name;
-      renderPlayer(pl,'實時（官方 /api/inspect '+new Date().toTimeString().slice(0,8)+'）');
-      if(!pl.gear.length){
-        var snap=getSnap(name);
-        if(snap&&snap.gear&&snap.gear.length){
-          pl.gear=snap.gear;renderEquip(pl);
-          setMsg('官方未回傳裝備（0 轉角色可能不下發），裝備欄使用快照補位。');
-        }else{
-          setMsg('官方回傳成功，但此角色未下發裝備（0 轉角色可能不下發）。');
-        }
-      }
-    }catch(e){ setMsg('實時資料解析失敗：'+String(e&&e.message||e),true); }
-  }).catch(function(){
-    btn.disabled=false;
-    var snap=getSnap(name);
-    var suffix=snap?('，當前顯示 '+DATA.generatedAt+' 時快照'):'';
-    setMsg('实时刷新失败，当前显示'+(snap?' '+(DATA?DATA.generatedAt:'')+' 時快照':'（無此玩家快照）'),true);
-  });
+  loadLive(name,{manual:true});
 }
 
 function renderWatch(){
@@ -1288,15 +1324,26 @@ function init(data){
   if(it0)setTab(it0);
   window.addEventListener('hashchange',function(){
     var dn=deepName();
-    if(dn){ $('q').value=dn; var sn=getSnap(dn); if(sn){ renderPlayer(sn,'快照 '+timeLabel(DATA.at)); } else { showList(); $('q').value=dn; renderRoster(); setMsg('未在前 100 名，點實時刷新'); } }
-    else showList();
+    var liveNow=false;try{liveNow=(new URLSearchParams(location.search)).get('live')==='1';}catch(e){}
+    if(dn){
+      $('q').value=dn; var sn=getSnap(dn);
+      if(sn){
+        renderPlayer(sn,'快照 '+timeLabel(DATA.at));
+        if(liveNow)loadLive(dn); else setMsg('顯示日更快照（'+DATA.generatedAt+' 生成）');
+      }else{ showList(); $('q').value=dn; renderRoster(); openUrl(dn); loadLive(dn); }
+    }else showList();
   });
+  var wantLive=false;try{wantLive=(new URLSearchParams(location.search)).get('live')==='1';}catch(e){}
   var dn=deepName();
   if(dn){
     $('q').value=dn;
     var sn=getSnap(dn);
-    if(sn){ renderPlayer(sn,'快照 '+timeLabel(DATA.at)); setMsg('顯示日更快照（'+DATA.generatedAt+' 生成）'); }
-    else{ showList(); $('q').value=dn; renderRoster(); setMsg('未在前 100 名，點實時刷新'); }
+    if(sn){
+      renderPlayer(sn,'快照 '+timeLabel(DATA.at));
+      if(wantLive)loadLive(dn); else setMsg('顯示日更快照（'+DATA.generatedAt+' 生成）');
+    }else{
+      showList(); $('q').value=dn; renderRoster(); openUrl(dn); loadLive(dn);
+    }
   }else{
     showList();
   }
