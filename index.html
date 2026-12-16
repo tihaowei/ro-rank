@@ -897,7 +897,9 @@ body.rk>.hero,body.rk>.board{display:none}
     if(e.key === 'Enter'){
       e.preventDefault();
       if(hi >= 0){ openHi(); return; }
-      if(view.length){ open(PS.indexOf(view[0])); }
+      if(view.length){ open(PS.indexOf(view[0])); return; }
+      var nm = this.value.trim();
+      if(nm){ location.href = 'inspect.html?name=' + encodeURIComponent(nm) + '&live=1'; }
       return;
     }
     if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
@@ -1403,14 +1405,6 @@ body.rk>.hero,body.rk>.board{display:none}
         return {data:raw, upstreamAt:up, fetchedAt:Date.now()};
       });
     }
-    function fetchLiveInspect(name){
-      return ensureLiveData().then(function(d){
-        var players = (d.inspect && d.inspect.players) || {};
-        var raw = players[String(name || '').toLowerCase()];
-        if(!raw || !raw.name || !raw.p) throw new Error('即時角色資料尚未收錄「' + name + '」');
-        return raw;
-      });
-    }
     if(!JOBNAME.super_novice) JOBNAME.super_novice = '超級初心者';
     var PSM = null;
     function psIndex(name){
@@ -1726,24 +1720,8 @@ body.rk>.hero,body.rk>.board{display:none}
       for(i=0;i<PS.length;i++){ if(hit(PS[i].n, true)){ pickPs = i; break; } }
       if(pickPs < 0) for(i=0;i<PS.length;i++){ if(hit(PS[i].n, false)){ pickPs = i; break; } }
       if(pickPs >= 0){ rkOpenPs(pickPs); return; }
-      RK.searching = true;
-      var keep = info ? info.textContent : '';
-      if(info) info.textContent = '線上查詢…';
-      if(input) input.classList.add('searching');
-      fetchLiveInspect(raw).then(function(j){
-        resetSearchUi(input, info, keep);
-        if(!j || !j.name || !j.p){
-          rkToast('也比對不到「' + raw + '」（名字要完全相同，且對方要進過遊戲）');
-          return;
-        }
-        var nm = j.name || raw;
-        try{ sessionStorage.setItem('rorank_live_lookup', JSON.stringify({name:nm, at:Date.now(), raw:j})); }catch(e){}
-        rkToast('榜上沒有，已線上查到「' + nm + '」');
-        setTimeout(function(){ location.href = 'inspect.html?name=' + encodeURIComponent(nm) + '&live=1'; }, 500);
-      }).catch(function(e){
-        resetSearchUi(input, info, keep);
-        rkToast('查詢失敗：' + String((e && e.message) || e));
-      });
+      rkToast('榜上沒有「' + raw + '」，前往線上查詢…');
+      setTimeout(function(){ location.href = 'inspect.html?name=' + encodeURIComponent(raw) + '&live=1'; }, 300);
     }
     function loadRk(){
       var cat = RK.cat, job = RK.job, want = cat + '|' + job;
