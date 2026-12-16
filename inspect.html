@@ -45,7 +45,13 @@ h1{font-size:19px;margin:6px 0 3px}h1 em{font-style:normal;color:var(--dim);font
 .bar input[type=text]{flex:1;min-width:180px;height:32px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;color:var(--text);padding:0 9px;font:inherit}
 .bar button{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:rgba(216,176,106,.14);color:var(--gold2);font:inherit;font-size:12.5px;cursor:pointer}
 .bar select{height:32px;background:var(--panel2);border:1px solid var(--line);border-radius:4px;color:var(--text);padding:0 6px;font:inherit}
+.bar a.tbtn{display:inline-flex;align-items:center;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:rgba(216,176,106,.08);color:var(--gold2);font:inherit;font-size:12.5px;text-decoration:none}
+.bar a.tbtn:hover{background:rgba(216,176,106,.18)}
 .msg{font-size:12px;color:var(--dim);min-height:18px;margin:2px 2px 8px}
+.sugg{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:-4px 0 8px;font-size:11.5px;color:var(--dim)}
+.sugg .slab{opacity:.85}
+.sugg .sugg-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:3px 9px;font:inherit;font-size:11.5px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sugg .sugg-btn:hover{border-color:var(--gold);color:var(--gold)}
 .msg.err{color:var(--red)}
 .watch{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
 .watch .chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12.5px;cursor:pointer}
@@ -363,7 +369,7 @@ h4{margin:14px 0 6px;font-size:13.5px;color:var(--gold2);font-weight:600}
 })();
 </script>
 <h1>戰力榜・查看裝備<em>數據來源：HANS 官方接口，非官方只讀查看器</em></h1>
-<div class="sub">榜單取官網戰力榜 Top 1000 日更快照；點選玩家自動查詢線上資料，查不到時沿用日更快照或 WS 裝備（可能較舊）。</div>
+<div class="sub">榜單取官網戰力榜 Top 1000 日更快照；榜外角色只要官方有公開資料，輸入完整名字即可即時查詢；查不到時會列出榜內相近名字。點選榜內玩家自動查詢線上資料，查不到時沿用日更快照或 WS 裝備（可能較舊）。</div>
 
 <div class="layout">
 <aside class="rank-side">
@@ -372,10 +378,12 @@ h4{margin:14px 0 6px;font-size:13.5px;color:var(--gold2);font-weight:600}
     <datalist id="names"></datalist>
     <button id="btnQuery" type="button">查詢</button>
     <button id="btnRefresh" type="button">線上更新</button>
+    <a id="btnTarget" class="tbtn" target="_blank" rel="noopener">目標站開啟</a>
     <button id="btnWatch" type="button">加入關注</button>
     <label class="watchopt"><input id="watchOnly" type="checkbox"> 只看關注</label>
   </div>
   <div id="msg" class="msg"></div>
+  <div id="sugg" class="sugg"></div>
   <div id="watch" class="watch"></div>
 
   <div id="listPanel">
@@ -442,7 +450,7 @@ function getSnap(name){
   return null;
 }
 
-function setMsg(t,err){var m=$('msg');m.textContent=t||'';m.className='msg'+(err?' err':'');}
+function setMsg(t,err){var m=$('msg');m.textContent=t||'';m.className='msg'+(err?' err':'');var sg=$('sugg');if(sg)sg.innerHTML='';}
 
 function cardInfo(cid){return (DATA.cards&&DATA.cards[String(cid)])||null;}
 function gsOf(cid,lap,job){
@@ -476,7 +484,7 @@ function cardIdOf(c){ // 8 位帶周目前綴 → 4 位基礎 id
 function cardLapOf(c){return Math.floor(parseInt(c,10)/1000000)+1;}
 
 function renderPlayer(pl,srcLabel,opts){
-  opts=opts||{};
+  opts=opts||{};updateTarget(pl&&pl.n);
   CUR=pl;SELSLOT=null;TREE_JOB=null;TREE_BR=0;unpinTip();
   if(!pl.r){var rr=rowOf(pl.n);if(rr)pl.r=rr.r;}
   renderHead(pl,srcLabel);
@@ -1090,6 +1098,50 @@ function fmtNum(n){if(n==null||n==='')return '—';var x=Number(n);if(isNaN(x))r
 var S2T={'剑':'劍','职':'職','业':'業','战':'戰','装':'裝','备':'備','态':'態','术':'術','师':'師','骑':'騎','猎':'獵','盗':'盜','贼':'賊','枪':'槍','铁':'鐵','炼':'煉','级':'級','转':'轉','数':'數','关':'關','击':'擊','杀':'殺','无':'無','尽':'盡','线':'線','时':'時','间':'間','开':'開','发':'發','贤':'賢','学':'學','长':'長','医':'醫','药':'藥','咏':'詠','诗':'詩','舞':'舞','娘':'娘','客':'客','法':'法','牧':'牧','商':'商','人':'人','弓':'弓','刺':'刺','忍':'忍','枪':'槍','手':'手','跆':'跆','拳':'拳','道':'道','超':'超','初':'初','生':'生'};
 function norm(s){s=String(s==null?'':s);var o='';for(var i=0;i<s.length;i++){var c=s.charAt(i);o+=(S2T[c]||c);}return o.toLowerCase();}
 function rowOf(name){return ROWBY[String(name||'').toLowerCase()]||null;}
+function levDist(a,b){
+  a=String(a||'');b=String(b||'');
+  var m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  var prev=[],cur=[],i,j;
+  for(j=0;j<=n;j++)prev[j]=j;
+  for(i=1;i<=m;i++){
+    cur[0]=i;
+    for(j=1;j<=n;j++){
+      var c=(a.charAt(i-1)===b.charAt(j-1))?0:1;
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+c);
+    }
+    var t=prev;prev=cur;cur=t;
+  }
+  return prev[n];
+}
+function fuzzyNames(name){
+  var q=norm(String(name||'').trim());if(!q)return [];
+  var out=[],seen={};
+  function add(nm,sc){
+    if(!nm||seen[nm])return;seen[nm]=1;out.push([sc,nm]);
+  }
+  for(var i=0;i<ROWS.length;i++){
+    var nm=ROWS[i].n,nn=norm(nm),sc=0;
+    if(nn===q)sc=1;
+    else if(nn.indexOf(q)>=0||q.indexOf(nn)>=0)sc=0.78;
+    else{
+      var d=levDist(q,nn),mx=Math.max(q.length,nn.length);
+      sc=mx?1-d/mx:0;
+    }
+    if(sc>=0.34)add(nm,sc);
+  }
+  out.sort(function(a,b){return b[0]-a[0]||a[1].localeCompare(b[1]);});
+  return out.slice(0,6).map(function(x){return x[1];});
+}
+function showSuggest(name){
+  var box=$('sugg');if(!box)return;box.innerHTML='';
+  var arr=fuzzyNames(name);if(!arr.length)return;
+  box.appendChild(el('span','slab','你想找：'));
+  arr.forEach(function(nm){
+    var b=el('button','sugg-btn',nm);b.type='button';b.title='查詢 '+nm;
+    b.addEventListener('click',function(){$('q').value=nm;doQuery(nm);});
+    box.appendChild(b);
+  });
+}
 function curList(){
   if(CUR&&LIST.length){for(var i=0;i<LIST.length;i++){if(LIST[i].n===CUR.n)return LIST;}}
   return LIST.length?LIST:ROWS;
@@ -1389,12 +1441,79 @@ function fetchLiveData(){
   return LIVE_P;
 }
 
+var TB_BASE='https://textdb.online/';
+var TB_SLOT='rorank_live_slot_',TB_SLOTS=16;
+var TARGET_PANEL='http://112.126.70.26:3000/panel.html?name=';
+function updateTarget(name){
+  var a=$('btnTarget');if(!a)return;
+  a.href=TARGET_PANEL+encodeURIComponent(name||'');
+  a.title=name?('在目標站查看 '+name+' 的即時配裝'):'在目標站開啟即時配裝';
+}
+function tbFetch(url,ms){
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var timer=setTimeout(function(){if(ctl)ctl.abort();},ms);
+  return fetch(url,{signal:ctl?ctl.signal:undefined,cache:'no-store'})
+    .then(function(r){clearTimeout(timer);if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
+    .catch(function(e){clearTimeout(timer);throw e;});
+}
+function tbRead(key){return tbFetch(TB_BASE+key+'?t='+Date.now(),15000);}
+function tbWrite(key,val){
+  var url=TB_BASE+'update/?key='+encodeURIComponent(key)+'&value='+encodeURIComponent(val);
+  return tbFetch(url,30000).catch(function(){return '';});
+}
+function tbJson(key,def){
+  return tbRead(key).then(function(t){try{return t?JSON.parse(t):def;}catch(e){return def;}},function(){return def;});
+}
+function relayCacheGet(name){
+  try{var raw=sessionStorage.getItem('rorank_relay_v1:'+name.toLowerCase());if(!raw)return null;
+    var c=JSON.parse(raw);if(c&&c.data&&Date.now()-c.t<600000)return c.data;}catch(e){}
+  return null;
+}
+function relayCacheSet(name,data){try{sessionStorage.setItem('rorank_relay_v1:'+name.toLowerCase(),JSON.stringify({t:Date.now(),data:data}));}catch(e){}}
+function slotKey(i){return TB_SLOT+i;}
+function fetchRelayInspect(name){
+  var cached=relayCacheGet(name);if(cached)return Promise.resolve(cached);
+  var rid='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  var ps=[];for(var i=0;i<TB_SLOTS;i++)ps.push(tbJson(slotKey(i),null));
+  return Promise.all(ps).then(function(slots){
+    var pick=-1;
+    for(var i=0;i<slots.length;i++){
+      var v=slots[i];
+      if(!v||v.state!=='req'||(Date.now()-v.t>60000)){pick=i;break;}
+    }
+    if(pick<0)throw new Error('busy');
+    var key=slotKey(pick),req={state:'req',n:name,t:Date.now(),id:rid};
+    return tbWrite(key,JSON.stringify(req)).then(function(){
+      return new Promise(function(resolve,reject){
+        var tries=0,done=false,busy=false,iv=null;
+        function finish(err,val){if(done)return;done=true;if(iv)clearInterval(iv);if(err)reject(err);else resolve(val);}
+        function poll(){
+          if(done||busy)return;busy=true;tries++;
+          tbJson(key,null).then(function(v){
+            busy=false;if(done)return;
+            if(v&&v.id===rid&&v.state==='ans'){
+              if(v.ok&&v.data&&v.data.name&&v.data.p){relayCacheSet(name,v.data);finish(null,v.data);}
+              else if(v.error==='notfound')finish(new Error('notfound'));
+              else finish(new Error('bad relay payload'));
+              return;
+            }
+            if(tries>=35)finish(new Error('timeout'));
+          },function(){busy=false;if(tries>=35)finish(new Error('timeout'));});
+        }
+        poll();iv=setInterval(poll,1200);
+      });
+    });
+  });
+}
 function fetchOfficial(name){
+  var key=String(name||'').toLowerCase();
   return fetchLiveData().then(function(d){
     var players=(d.inspect&&d.inspect.players)||{};
-    var j=players[String(name||'').toLowerCase()];
-    if(!j||!j.name||!j.p)throw new Error('not found');
-    return j;
+    var j=players[key];
+    if(j&&j.name&&j.p)return j;
+    return fetchRelayInspect(name);
+  },function(){
+    return fetchRelayInspect(name);
   });
 }
 
@@ -1431,30 +1550,33 @@ function loadLive(name,opts){
   if(!opts.manual&&LIVE_TRIED[name])return Promise.resolve(false);
   LIVE_TRIED[name]=true;
   var seq=++LIVE_SEQ,btn=$('btnRefresh');if(btn)btn.disabled=true;
-  if(opts.manual||opts.show)setMsg('正在查詢線上角色資料…');
+  if(opts.manual||opts.show)setMsg('正在查詢線上角色資料（約需 10–30 秒，可先按「目標站開啟」）…');
   return fetchOfficial(name).then(function(j){
     if(seq!==LIVE_SEQ)return false;
     if(btn)btn.disabled=false;
     try{applyLive(j,name,'');return true;}
     catch(e){setMsg('線上資料解析失敗：'+String(e&&e.message||e),true);return false;}
-  }).catch(function(){
+  }).catch(function(e){
     if(seq!==LIVE_SEQ)return false;
     if(btn)btn.disabled=false;
-    if(opts.lookup){setMsg('查無「'+name+'」：線上資料目前只收錄各榜前段玩家，名字需完全相同。',true);return false;}
+    var nf=!!(e&&e.message==='notfound');
+    var fail=nf?('查無「'+name+'」：官方沒有這個角色的公開資料（可能改名、刪除，或被 GM 隱藏）。可按「目標站開啟」查看原始面板，或從下方相近名字選擇。'):'查詢服務暫時無法連線（即時 worker 未啟動或目標站無回應）。可按「目標站開啟」直接查看，或稍後再試。';
+    if(opts.lookup){setMsg(fail,true);showSuggest(name);return false;}
     var local=getLocal(name)||(CUR&&CUR.n===name?CUR:null);
     if(CUR&&CUR.n===name){
-      setMsg('線上資料未收錄此角色，顯示目前'+(CUR.srcKind==='ws'?' WS 裝備':'日更快照')+'。',true);
+      setMsg((nf?'線上資料未收錄此角色':'查詢服務暫時無法連線')+'，顯示目前'+(CUR.srcKind==='ws'?' WS 裝備':'日更快照')+'。',true);
     }else if(local){
       renderPlayer(local,srcLabelFor(local,rowOf(name)),{noUrl:false});
-      setMsg('線上資料未收錄此角色，顯示目前快照。',true);
+      setMsg(nf?'線上資料未收錄此角色，顯示目前快照。':'查詢服務暫時無法連線，顯示目前快照。',true);
     }else{
-      setMsg('查無「'+name+'」：線上資料目前只收錄各榜前段玩家，名字需完全相同。',true);
+      setMsg(fail,true);showSuggest(name);
     }
     return false;
   });
 }
 function doLiveLookup(name,opts){
   name=(name||'').trim();if(!name)return Promise.resolve(false);
+  updateTarget(name);
   return loadLive(name,{manual:true,lookup:true,show:true});
 }
 function doQuery(name,opts){
