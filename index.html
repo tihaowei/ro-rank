@@ -671,7 +671,7 @@ body.rk>.hero,body.rk>.board{display:none}
       <div class="chips" id="rkJobs"></div>
     </div>
     <div id="rkList"><div class="rk-empty">載入榜單中…</div></div>
-    <div class="rk-row-tip">點擊任一位玩家：已收錄者展開配點／裝備詳情；其餘開啟「查看裝備」頁並讀取官方即時資料。支援 <kbd>←</kbd> <kbd>→</kbd> 切換相鄰名次。</div>
+    <div class="rk-row-tip">點擊任一位玩家：已收錄者展開配點／裝備詳情；其餘開啟「查看裝備」頁並讀取線上伺服器存檔。支援 <kbd>←</kbd> <kbd>→</kbd> 切換相鄰名次。</div>
     <div class="rk-note" id="rkNote"></div>
     <div class="rk-foot">
       <span class="rk-cp" id="rkCopy" role="button" tabindex="0">複製此榜連結</span>
@@ -1655,12 +1655,35 @@ body.rk>.hero,body.rk>.board{display:none}
     var RKSTAGES = ['普隆德拉原野','普隆德拉地下水道','失事輪','柏伊亞嵐島','斐揚森林','斐揚洞穴','普隆德拉城','獸人村','夢羅克金字塔','迷宮森林','聖誕節','元宵燈會','吉芬地下迷宮','時計塔地下','深淵之湖'];
     var JOBF = {bard:'舞孃'};
     var RK_CACHE_KEY = 'rorank_rank_live_v1';
-    var PROXIES = [
-      function(u){ return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
-      function(u){ return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u); },
-      function(u){ return 'https://corsproxy.io/?url=' + encodeURIComponent(u); },
-      function(u){ return 'https://cors.eu.org/' + u; }
-    ];
+    var LIVE_URL = 'https://raw.githubusercontent.com/tihaowei/ro-rank/live-data/live/data.json';
+    var LIVE_MEM = {data:null, promise:null, at:0};
+    function ensureLiveData(){
+      if(LIVE_MEM.data && Date.now() - LIVE_MEM.at < 60000) return Promise.resolve(LIVE_MEM.data);
+      if(LIVE_MEM.promise) return LIVE_MEM.promise;
+      LIVE_MEM.promise = fetchJson(LIVE_URL + '?t=' + Date.now(), 15000).then(function(d){
+        if(!d || !d.cats || !d.inspect) throw new Error('即時資料格式錯誤');
+        LIVE_MEM.data = d; LIVE_MEM.at = Date.now(); LIVE_MEM.promise = null;
+        return d;
+      }).catch(function(e){ LIVE_MEM.promise = null; throw e; });
+      return LIVE_MEM.promise;
+    }
+    function fetchLiveRank(cat, job){
+      return ensureLiveData().then(function(d){
+        var c = d.cats[cat];
+        var raw = c && c.jobs && c.jobs[job];
+        if(!raw || !Array.isArray(raw.rows)) throw new Error('即時榜單尚無此分類');
+        var up = +raw.at || +c.at || 0; if(up && up < 1e12) up *= 1000;
+        return {data:raw, upstreamAt:up, fetchedAt:Date.now()};
+      });
+    }
+    function fetchLiveInspect(name){
+      return ensureLiveData().then(function(d){
+        var players = (d.inspect && d.inspect.players) || {};
+        var raw = players[String(name || '').toLowerCase()];
+        if(!raw || !raw.name || !raw.p) throw new Error('即時角色資料尚未收錄「' + name + '」');
+        return raw;
+      });
+    }
     if(!JOBNAME.super_novice) JOBNAME.super_novice = '超級初心者';
     var PSM = null;
     function psIndex(name){
@@ -1705,43 +1728,6 @@ body.rk>.hero,body.rk>.board{display:none}
       return fetch(url, {signal: ctl ? ctl.signal : undefined, cache:'no-store', headers:{'Accept':'application/json'}})
         .then(function(r){ clearTimeout(timer); if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .catch(function(e){ clearTimeout(timer); throw e; });
-    }
-    function fetchLiveRank(cat, job){
-      var target = 'https://ro.hans-webgametw.com/api/rank?cat=' + encodeURIComponent(cat) +
-        '&job=' + encodeURIComponent(job) + '&limit=100';
-      return new Promise(function(resolve, reject){
-        var left = PROXIES.length, done = false;
-        if(!left){ reject(new Error('即時排行榜代理均無回應')); return; }
-        PROXIES.forEach(function(proxy){
-          fetchJson(proxy(target), 12000).then(function(j){
-            if(done) return;
-            if(!j || !Array.isArray(j.rows)) throw new Error('官方榜單格式錯誤');
-            var up = +j.at || 0; if(up && up < 1e12) up *= 1000;
-            done = true;
-            resolve({data:j, upstreamAt:up, fetchedAt:Date.now()});
-          }).catch(function(){
-            left--;
-            if(left <= 0 && !done){ done = true; reject(new Error('即時排行榜代理均無回應')); }
-          });
-        });
-      });
-    }
-    function fetchLiveInspect(name){
-      var target = 'https://ro.hans-webgametw.com/api/inspect?name=' + encodeURIComponent(name);
-      return new Promise(function(resolve, reject){
-        var left = PROXIES.length, done = false;
-        if(!left){ reject(new Error('官方查詢代理均無回應')); return; }
-        PROXIES.forEach(function(proxy){
-          fetchJson(proxy(target), 15000).then(function(j){
-            if(done) return;
-            if(!j || typeof j !== 'object') throw new Error('官方查詢格式錯誤');
-            done = true; resolve(j);
-          }).catch(function(){
-            left--;
-            if(left <= 0 && !done){ done = true; reject(new Error('官方查詢代理均無回應')); }
-          });
-        });
-      });
     }
     function rkCacheAll(){
       try{
@@ -1829,16 +1815,16 @@ body.rk>.hero,body.rk>.board{display:none}
     }
     function rkSourceInfo(){
       if(!RK.data){
-        return {label:(RK.loading ? '讀取中…' : (RK.err ? '暫無即時資料' : '—')), cls:'snapshot'};
+        return {label:(RK.loading ? '讀取中…' : (RK.err ? '暫無線上資料' : '—')), cls:'snapshot'};
       }
       var stamp = (RK.live && (RK.live.upstreamAt || RK.live.at)) || RK.data.at ||
         (RK.snap && Date.parse(RK.snap.fetchedAt)) || 0;
       var when = rkTime(stamp);
       if(RK.source === 'live' && RK.live && !RK.live.stale)
-        return {label:'即時資料 · ' + (when || '剛剛') + ' 更新', cls:''};
+        return {label:'線上資料 · ' + (when || '剛剛') + ' 更新', cls:''};
       if(RK.source === 'stale' || (RK.live && RK.live.stale))
-        return {label:'即時資料（暫時連不上官方，顯示 ' + (when || '上次') + ' 的資料）', cls:'stale'};
-      return {label:'靜態快照 ' + (when || '—') + '（即時接口不可用）', cls:'snapshot'};
+        return {label:'線上資料（暫時連不上，顯示 ' + (when || '上次') + ' 的資料）', cls:'stale'};
+      return {label:'內建快照 ' + (when || '—'), cls:'snapshot'};
     }
     function rkToast(text){
       var el = document.getElementById('rkToast');
@@ -1891,10 +1877,10 @@ body.rk>.hero,body.rk>.board{display:none}
       var prev = document.getElementById('rkPrev'), next = document.getElementById('rkNext');
       var note = document.getElementById('rkNote');
       if(note){
-        note.innerHTML = '<span>' + esc(catDesc(RK.cat)) + '只算正式帳號（訪客不上榜），每 30 秒更新。藍框是你的角色。' +
+        note.innerHTML = '<span>' + esc(catDesc(RK.cat)) + '只算正式帳號（訪客不上榜），約每 10 分鐘同步。藍框是你的角色。' +
           (RK.loading ? ' 更新中…' : '') + '</span>' +
           '<span class="rk-src">狀態：' + esc(src.label) + '。資料來源：' +
-          'HANS 官方 /api/rank，經 CORS 代理讀取；暫時連不上時回退上次快取或本地快照。</span>';
+          'HANS 官方 /api/rank，由線上資料分支提供；連不上時回退上次快取或內建快照。</span>';
       }
       if(!d){
         meta.textContent = catLabel(RK.cat) + ' · ' + (RK.job === 'all' ? '全服' : jobLabel(RK.job) + '系') +
@@ -2032,7 +2018,7 @@ body.rk>.hero,body.rk>.board{display:none}
       fetchLiveInspect(raw).then(function(j){
         resetSearchUi(input, info, keep);
         if(!j || !j.name || !j.p){
-          rkToast('線上也沒有「' + raw + '」（名字要完全相同，且對方要進過遊戲）');
+          rkToast('也比對不到「' + raw + '」（名字要完全相同，且對方要進過遊戲）');
           return;
         }
         var nm = j.name || raw;
