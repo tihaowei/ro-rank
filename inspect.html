@@ -234,6 +234,7 @@ h4{margin:14px 0 6px;font-size:13.5px;color:var(--gold2);font-weight:600}
 .qtip .setblk .sb-h{font-size:11.5px}.qtip .setblk .sb-r{font-size:10.5px}
 /* 卡片全文 */
 .cd .cdesc{font-size:11.5px;color:var(--text);opacity:.82;line-height:1.55;margin-top:2px}
+.cd .coeff{font-size:11px;color:var(--gold2);margin-top:3px;font-weight:600}
 .qtip .qt-desc{font-size:11px;line-height:1.6;color:var(--text);opacity:.86;margin:2px 0 4px;max-height:180px;overflow:auto}
 .qtip .qt-desc.dim{opacity:.55}
 /* 上一名 / 下一名 */
@@ -780,15 +781,18 @@ function cardTipFill(cid,lap,pl,box){
   h+='<div><div class="qt-n">'+esc(cardTitle(info,lap))+'</div>';
   h+='<div class="qt-s">'+esc(cardLapSuffix(lap)||'一周目')+' · GS '+(gsOf(cid,lap,pl&&pl.j||'')!=null?('+'+gsOf(cid,lap,pl.j||'')):'—')+'</div></div></div>';
   if(info&&info.s)h+='<div class="qt-row">可鑲嵌於：'+esc(cardSlotOf(info))+'</div>';
+  var co=DATA.cocard&&DATA.cocard[String(cid)];
   h+='<div class="qt-k">卡片效果</div>';
   if(info&&info.b&&info.b.length){info.b.forEach(function(x){h+='<div class="qt-row">· '+esc(x)+'</div>';});}
   else h+='<div class="qt-row">（無效果資料）</div>';
   var full=cardDescOf(cid,lap);
-  if(full){
+  if(co){
+    h+='<div class="qt-k">官方特殊效果 · '+esc(co.name)+'</div><div class="qt-desc">'+esc(full||co.desc||'')+'</div>';
+  } else if(full){
     h+='<div class="qt-k">本週目全文</div><div class="qt-desc">'+esc(full)+'</div>';
   }
   var nx=cardDescOf(cid,nextLapOf(lap));
-  if(nx&&nx!==full){
+  if(nx&&nx!==full&&nx!==(co&&co.desc)){
     h+='<div class="qt-k">下一檔（'+esc(lapLabel(nextLapOf(lap)))+'）</div><div class="qt-desc dim">'+esc(nx)+'</div>';
   }
   t.innerHTML=h;
@@ -929,7 +933,10 @@ function selectSlot(sl){
     var cn=el('div','cn',info?info.n:('未收錄 #'+cid));
     var sm=el('small',null,lapLabel(lap));cn.appendChild(sm);cb.appendChild(cn);
     var full=cardDescOf(cid,lap);
+    var co=DATA.cocard&&DATA.cocard[String(cid)];
+    if(co)cb.appendChild(el('div','coeff','官方特殊效果 · '+co.name+' · '+lapLabel(lap)));
     if(full)cb.appendChild(el('div','cdesc',full));
+    else if(co&&co.desc)cb.appendChild(el('div','cdesc',co.desc));
     else if(info&&info.b&&info.b.length){cb.appendChild(el('div','ce',info.b.join('；')));}
     var gsv=gsOf(cid,lap,pl.j||'');
     if(gsv!=null){
