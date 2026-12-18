@@ -387,6 +387,24 @@ body.side-off .side{display:none}
 }
 .cdgt.on{background:rgba(216,176,106,.1);border-color:rgba(216,176,106,.35);color:var(--gold);font-weight:700}
 .cdgt:hover{color:var(--gold)}
+/* 2026-12-18 卡片圖鑑蒸餾：側欄篩選與列表各周目 GS */
+.cdchk{display:flex;align-items:center;gap:7px;width:100%;padding:6px 8px;border-radius:7px;
+  border:1px solid transparent;font-size:12px;color:var(--muted);cursor:pointer;line-height:1.4}
+.cdchk:hover{background:rgba(255,255,255,.045);color:var(--text)}
+.cdchk.on{background:linear-gradient(90deg,rgba(216,176,106,.14),rgba(216,176,106,.06));
+  border-color:rgba(216,176,106,.26);color:var(--gold2);font-weight:600}
+.cdchk input{flex:none;accent-color:var(--gold);margin:0}
+.cdchk span{flex:1 1 auto;min-width:0}
+.cdchk em{font-style:normal;font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;flex:none}
+.cdinrow{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--faint)}
+.cdnum,.cdsel{width:100%;min-width:0;height:30px;padding:0 8px;border-radius:6px;
+  background:rgba(255,255,255,.035);border:1px solid var(--line2);color:var(--text);
+  font:inherit;font-size:12px}
+.cdnum:focus,.cdsel:focus{outline:none;border-color:rgba(216,176,106,.55)}
+.cdhint{font-size:10.5px;color:var(--faint);line-height:1.55;margin:5px 2px 0}
+.cdlaps{display:block;margin-top:4px;font-size:10.5px;color:var(--muted);line-height:1.45}
+.cdlaps b{font-weight:600;color:var(--faint);margin-right:5px;font-size:10px}
+.cdlaps span{font-variant-numeric:tabular-nums;color:var(--gold2)}
 .more{text-align:center;padding:18px;font-size:12px;color:var(--faint)}
 .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--faint);font-size:13px;line-height:2}
 .empty b{display:block;color:var(--muted);font-size:15px;margin-bottom:4px;font-weight:500}
@@ -1217,9 +1235,9 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
   }
 
   /* ---------------- 状态 ---------------- */
-  var S = { t: 'cd', q: '', f: {}, n: 72, cdGroup: true, cdExp: {}, cdScale: 'job', balQ: '', balCat: 'all', balA: null, balB: null };
+  var S = { t: 'cd', q: '', f: {}, n: 72, cdGroup: true, cdExp: {}, cdScale: 'job', cdLaps: false, balQ: '', balCat: 'all', balA: null, balB: null };
   var DEF = {
-    cd: { sl: 'all', br: 'all', ch: 'all' },
+    cd: { sl: 'all', br: 'all', ch: 'all', stage: 'all', spec: 'all', gsMin: '' },
     it: { sl: 'all', jb: 'all' },
     sg: { ch: 'all' },
     mn: { b: 'all', sg: 'all' },
@@ -1233,7 +1251,8 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
   };
   function resetF() {
     S.f = {};
-    for (var k in DEF[S.t]) S.f[k] = 'all';
+    for (var k in DEF[S.t]) S.f[k] = DEF[S.t][k];
+    S.cdLaps = false;
     S.n = 72;
   }
   resetF();
@@ -1424,6 +1443,17 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       return ['sl', k, SLOT[k] || k, c[k]];
     })));
   }
+  function updateFdBadge() {
+    var fdBtn = el('fdbtn');
+    if (!fdBtn) return;
+    var nOn = 0;
+    if (S.f) Object.keys(S.f).forEach(function (k) { if (S.f[k] && S.f[k] !== 'all') nOn++; });
+    if (S.cardLv && String(S.cardLv) !== '6' && S.t === 'cd') nOn++;
+    if (S.cdScale && S.cdScale !== 'job' && S.t === 'cd') nOn++;
+    fdBtn.classList.toggle('on', nOn > 0);
+    var bd = el('fdbadge');
+    if (bd) bd.textContent = nOn ? String(nOn) : '';
+  }
   function renderSide() {
     /* 窄屏（≤900）側欄隱藏：把 #side 即時搬進底部抽屜（drawer）載體，
        讓「篩選」按鈕開啟時永遠顯示最新選項；桌機搬回 .main 第一個子節點 */
@@ -1436,16 +1466,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
         if (mainEl) mainEl.insertBefore(sideEl, mainEl.firstChild);
       }
     }
-    var fdBtn = el('fdbtn');
-    if (fdBtn) {
-      var nOn = 0;
-      if (S.f) Object.keys(S.f).forEach(function (k) { if (S.f[k] && S.f[k] !== 'all') nOn++; });
-      if (S.cardLv && String(S.cardLv) !== '6' && S.t === 'cd') nOn++;
-      if (S.cdScale && S.cdScale !== 'job' && S.t === 'cd') nOn++;
-      fdBtn.classList.toggle('on', nOn > 0);
-      var bd = el('fdbadge');
-      if (bd) bd.textContent = nOn ? String(nOn) : '';
-    }
+    updateFdBadge();
     if (S.q) {
       el('side').innerHTML = '<div class="sgrp"><h4>搜尋<\/h4>' + opts([['x', 'all', '全部結果', '']]) + '<\/div>';
       return;
@@ -1530,11 +1551,34 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
         ['br', 'all', '全部', D.cd.length], ['br', 'normal', '普通', nb],
         ['br', 'mini', '小BOSS', nm], ['br', 'mvp', 'MVP', nv], ['br', 'raid', '副本限定', nr]
       ]) + '<\/div>';
+      /* 2026-12-18 卡片圖鑑蒸餾：官方特殊效果 / 最低 GS / 關卡副本 */
+      var nSpec = D.cd.filter(function (x) { return D.cocard && D.cocard[String(x.i)]; }).length;
+      var curLvNow = S.cardLv || 6;
+      h += '<div class="sgrp"><h4>官方特殊效果<\/h4>' +
+        '<label class="cdchk' + (S.f.spec === 'has' ? ' on' : '') + '"><input type="checkbox" id="cdSpec"' +
+        (S.f.spec === 'has' ? ' checked' : '') + '><span>有官方特殊效果<\/span><em>' + nSpec + '<\/em><\/label>' +
+        '<p class="cdhint">僅計官方 RO_CMB 收錄的卡片。<\/p><\/div>';
+      h += '<div class="sgrp"><h4>最低 GS<\/h4><div class="cdinrow">' +
+        '<input class="cdnum" id="cdGsMin" type="number" min="0" step="1" inputmode="numeric" placeholder="不限" aria-label="最低 GS" value="' +
+        esc(S.f.gsMin || '') + '"><span>以上<\/span><\/div>' +
+        '<p class="cdhint">' + esc(lvLabel(curLvNow)) + ' · ' +
+        esc(S.cdScale === 'job' ? '按職業' : scaleDef(S.cdScale)[1]) + '；留空=不限，缺 GS 資料不列。<\/p><\/div>';
+      var stgOpts = ['<option value="all">全部關卡 / 副本<\/option>'];
+      D.sg.forEach(function (s) {
+        var cnt = (SGC[s.i] || []).length;
+        stgOpts.push('<option value="' + esc(s.i) + '"' +
+          (String(S.f.stage) === String(s.i) ? ' selected' : '') + '>第' + s.ch + '章 · ' + esc(s.n) +
+          '（' + cnt + '）<\/option>');
+      });
+      h += '<div class="sgrp"><h4>關卡 / 副本<\/h4><select id="cdStage" class="cdsel" aria-label="關卡或副本">' +
+        stgOpts.join('') + '<\/select><\/div>';
       /* 分组查看：按部位分组，每组内按 GS 分数排序 */
       h += '<div class="sgrp"><h4>檢視<\/h4>' +
         '<div class="cdgrp-toggle">' +
         '<button class="cdgt' + (S.cdGroup ? ' on' : '') + '" data-cdgroup="1">按部位分組 · GS 排序<\/button>' +
         '<button class="cdgt' + (!S.cdGroup ? ' on' : '') + '" data-cdgroup="0">攤平列表<\/button>' +
+        '<button class="cdgt' + (S.cdLaps ? ' on' : '') + '" data-cdlaps="1" aria-pressed="' +
+        (S.cdLaps ? 'true' : 'false') + '">展開各周目 GS（1–6）<\/button>' +
         '<\/div><\/div>';
       /* Q4：GS 尺度（近戰／遠程／魔法）——與現有按職業 GS 並存，切換只改取分職業系 */
       h += '<div class="sgrp"><h4>GS 尺度<\/h4><div class="cdgrp-toggle">' +
@@ -1742,6 +1786,13 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
         if (lvNow >= 8 && lvNow <= 12 && !x.plus) return false;
         if (f.ch !== 'all' && cardChapters(x).indexOf(Number(f.ch)) < 0) return false;
         if (f.sl !== 'all' && x.sl !== f.sl) return false;
+        if (f.stage && f.stage !== 'all' && (SGC[f.stage] || []).indexOf(x.i) < 0) return false;
+        if (f.spec === 'has' && !(D.cocard && D.cocard[String(x.i)])) return false;
+        var minGs = cdMinGsValue();
+        if (minGs !== null) {
+          var gsV = cardGsStrict(x, scaleJob(), lvNow);
+          if (gsV === null || gsV === undefined || gsV < minGs) return false;
+        }
         if (f.br === 'raid') return x.src.some(function (s) { return s[0] === 'raid'; });
         if (f.br !== 'all' && x.br !== f.br) return false;
         return true;
@@ -1905,6 +1956,37 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
     }
     return cardDev6(c, job);
   }
+  function cardLapGs(c, lap) {
+    if (!(c.dev6 && c.dev6.length === 6)) return null;
+    return pickGs(c.dev6[lap - 1], scaleJob());
+  }
+  function cdLapsLine(c) {
+    var vals = [];
+    for (var i = 1; i <= 6; i++) {
+      var v = cardLapGs(c, i);
+      vals.push(v === null || v === undefined ? '—' : num(v));
+    }
+    return '<span class="cdlaps"><b>1–6周 GS<\/b><span>' + vals.join(' / ') + '<\/span><\/span>';
+  }
+  function cdMinGsValue() {
+    var raw = S.f && S.f.gsMin;
+    if (raw === '' || raw === null || raw === undefined) return null;
+    var n = Number(raw);
+    return isFinite(n) && n >= 0 ? n : null;
+  }
+  /* 最低 GS 篩選用：只取「當前檔位」的實際值；該檔位沒有資料回 null，不以六周目或一周目代填 */
+  function cardGsStrict(c, job, lv) {
+    if (lv >= 31) {
+      var h = c.high && c.high[String(lv)];
+      return h !== undefined ? pickGs(h, job) : null;
+    }
+    if (lv >= 8 && lv <= 12) {
+      var p = c.plus && c.plus[String(lv)];
+      return p !== undefined ? pickGs(p, job) : null;
+    }
+    if (c.dev6 && c.dev6.length >= 6) return pickGs(c.dev6[lv - 1], job);
+    return null;
+  }
   /* 档位后缀名 */
   function lvLabel(lv) {
     if (lv >= 1 && lv <= 6 && D.lr && D.lr.labels) return D.lr.labels[lv - 1];
@@ -2013,6 +2095,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       return '<button class="cell" ' + go + '><span class="th card v-' + x.br + '">' + cardThumb(x.i, x.n) + '<\/span>' +
         '<span class="tx"><span class="nm"><b>' + esc(x.n) + '<\/b><\/span>' +
         '<span class="sub">' + esc(x.b[0] || '無附加效果') + '<\/span>' +
+        (S.cdLaps ? cdLapsLine(x) : '') +
         '<span class="mt">' + tag(x.jn) + coTag + devTag6(x) + mktTag + gsTag(x) + (x.br !== 'normal' ? tag(BR[x.br], x.br === 'mvp' ? 'r' : 'g') : '') +
         (x.src.some(function (s) { return s[0] === 'raid'; }) ? tag('副本', 'b') : '') + '<\/span><\/span><\/button>';
     }
@@ -4484,7 +4567,7 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
 
   /* ---------------- 事件 ---------------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-tab],[data-f],[data-go],[data-lap],[data-clap],[data-colap],[data-tn],[data-cdgroup],[data-cdscale],[data-grp],[data-mkt],[data-xpsort],[data-seal],[data-balcat],[data-retry]');
+    var t = e.target.closest('[data-tab],[data-f],[data-go],[data-lap],[data-clap],[data-colap],[data-tn],[data-cdgroup],[data-cdlaps],[data-cdscale],[data-grp],[data-mkt],[data-xpsort],[data-seal],[data-balcat],[data-retry]');
     if (!t) return;
     if (t.hasAttribute('data-retry')) { renderView(); return; }
     /* 經驗：切換排序 */
@@ -4515,6 +4598,12 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       S.cdExp = {};
       renderSide(); renderBody();
       window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    /* 卡片图鉴：展开/收起各周目 GS（1–6，随当前 GS 尺度） */
+    if (t.hasAttribute('data-cdlaps')) {
+      S.cdLaps = !S.cdLaps;
+      renderSide(); renderBody();
       return;
     }
     /* Q4：切換 GS 尺度（近戰／遠程／魔法／按職業），列表與詳情同步 */
@@ -4797,11 +4886,31 @@ html.embedded .side{top:112px;max-height:calc(100vh - 128px)}
       FZ_FUSE.q = t.value;
       var fw = el('fzcard');
       if (fw) fw.innerHTML = fzCardSelect();
+    } else if (t.id === 'cdGsMin') {
+      S.f.gsMin = t.value.trim();
+      S.n = 72;
+      renderBody();
+      updateFdBadge();
     }
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (!t || !t.getAttribute) return;
+    if (t.id === 'cdSpec') {
+      S.f.spec = t.checked ? 'has' : 'all';
+      S.n = 72; renderSide(); renderBody();
+      return;
+    }
+    if (t.id === 'cdStage') {
+      S.f.stage = t.value || 'all';
+      S.n = 72; renderSide(); renderBody();
+      return;
+    }
+    if (t.id === 'cdGsMin') {
+      S.f.gsMin = t.value.trim();
+      S.n = 72; updateFdBadge();
+      return;
+    }
     var bk = t.getAttribute('data-balcmp');
     if (bk === 'a' || bk === 'b') {
       if (bk === 'a') S.balA = t.value; else S.balB = t.value;
