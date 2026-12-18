@@ -344,11 +344,11 @@ h4{margin:14px 0 6px;font-size:13.5px;color:var(--gold2);font-weight:600}
   <div class="sbrand"><b>RO 倖存者</b><i>·</i>HANS<em> 工具站</em></div>
   <nav class="stabs" aria-label="站內導航">
     <a class="stab stab-pri" href="index.html">戰力榜</a> <a class="stab stab-pri" href="index.html#rk">全服榜單</a>
-    <a class="stab stab-pri on" href="inspect.html" aria-current="page">查看裝備</a>
+    <a class="stab stab-link stab-pri" href="wiki.html">圖鑑</a>
     <button class="stab-more-btn" type="button" aria-expanded="false" aria-controls="stabMoreMenu">更多 <span aria-hidden="true">▾</span></button>
     <div class="stab-more-menu" id="stabMoreMenu">
-      <a class="stab stab-link" href="index.html#db">資料庫</a>
-      <a class="stab stab-link" href="lab/index.html">計算器</a>
+      <a class="stab stab-link" href="lab/index.html">工具</a>
+      <a class="stab stab-link on" href="inspect.html" aria-current="page">查看裝備</a>
       <a class="stab stab-link" href="notice.html">公告</a>
     </div>
   </nav>
@@ -425,6 +425,7 @@ h4{margin:14px 0 6px;font-size:13.5px;color:var(--gold2);font-weight:600}
 'use strict';
 var DATA=null, BYNAME={}, CUR=null, SELSLOT=null, TAB='equip', MATH=null;
 var RANK=null, ROWS=[], ROWBY={}, LIST=[], DETAILS={}, DETAIL_LOADED=false, DETAIL_P=null;
+var LOADED={}, LOAD_P={}, CHUNK_P={};
 var SHOWN=100, FILTER_JOB='', WATCH_ONLY=false, LIVE_TRIED={}, LIVE_SEQ=0;
 var JOB_ORDER=['swordsman','archer','thief','mage','acolyte','merchant','ninja','gunslinger','taekwon','super_novice'];
 var TREE_JOB=null, TREE_BR=0;
@@ -446,9 +447,46 @@ function saveWatch(a){try{localStorage.setItem(WATCH_KEY,JSON.stringify(a));}cat
 function getName(){var v=($('q').value||'').trim();return v;}
 
 function getSnap(name){
-  if(!DATA)return null;
-  for(var i=0;i<DATA.players.length;i++){if(DATA.players[i].n===name)return DATA.players[i];}
-  return null;
+  if(!name)return null;
+  return DETAILS[name]||(CUR&&CUR.n===name?CUR:null);
+}
+
+function _loadJson(url){
+  return fetch(url).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  });
+}
+function _ensureKb(key,url,applyFn){
+  if(LOADED[key])return Promise.resolve();
+  if(LOAD_P[key])return LOAD_P[key];
+  LOAD_P[key]=_loadJson(url).then(function(d){
+    applyFn(d||{});LOADED[key]=true;LOAD_P[key]=null;
+  }).catch(function(e){LOAD_P[key]=null;throw e;});
+  return LOAD_P[key];
+}
+function ensureGear(){
+  return _ensureKb('gear','assets/inspect_gear.json',function(d){
+    DATA.cards=d.cards||{};DATA.gs=d.gs||{};DATA.itemdefs=d.itemdefs||{};
+  });
+}
+function ensureTalents(){
+  return _ensureKb('talents','assets/inspect_talents.json',function(d){
+    DATA.talents=d.talents||{};
+  });
+}
+function ensureTrees(){
+  return _ensureKb('trees','assets/inspect_trees.json',function(d){
+    DATA.trees=d.trees||{};
+  });
+}
+function ensureDesc(){
+  return _ensureKb('desc','assets/inspect_desc.json',function(d){
+    DATA.cdesc=d.cdesc||{};DATA.cocard=d.cocard||{};
+  });
+}
+function ensureAllKB(){
+  return Promise.all([ensureGear(),ensureTalents(),ensureDesc()]);
 }
 
 function setMsg(t,err){var m=$('msg');m.textContent=t||'';m.className='msg'+(err?' err':'');var sg=$('sugg');if(sg)sg.innerHTML='';}
@@ -491,7 +529,7 @@ function renderPlayer(pl,srcLabel,opts){
   renderHead(pl,srcLabel);
   renderEquip(pl);
   renderState(pl);
-  renderJobTree(pl);
+  if(TAB==='job')prepareJobTree(pl);
   $('panels').style.display='block';
   $('emptyDetail').style.display='none';
   document.body.classList.add('mdetail');
@@ -1010,6 +1048,15 @@ function treeNameLvMap(pl){
   });
   return m;
 }
+function prepareJobTree(pl){
+  var pane=$('paneJob');if(!pane||!pl)return;
+  if(LOADED.trees){renderJobTree(pl);return;}
+  pane.innerHTML='<div class="empty">正在載入天賦樹…</div>';
+  ensureTrees().then(function(){if(CUR===pl)renderJobTree(pl);}).catch(function(e){
+    if(CUR!==pl)return;
+    pane.innerHTML='';pane.appendChild(el('div','empty','天賦樹載入失敗：'+String(e&&e.message||e)));
+  });
+}
 function renderJobTree(pl){
   var pane=$('paneJob');if(!pane)return;
   pane.innerHTML='';
@@ -1249,13 +1296,25 @@ function getLocal(name){
   var sn=getSnap(name);if(sn)return sn;
   return DETAILS[name]||null;
 }
-function ensureDetails(){
-  if(DETAIL_LOADED)return Promise.resolve(DETAILS);
-  if(DETAIL_P)return DETAIL_P;
-  DETAIL_P=fetchWithTimeout('assets/inspect_rank_details.json',20000).then(function(d){
-    DETAILS=(d&&d.players)||{};DETAIL_LOADED=true;DETAIL_P=null;return DETAILS;
-  }).catch(function(e){DETAIL_P=null;throw e;});
-  return DETAIL_P;
+function ensureDetails(name){
+  if(!name)return Promise.resolve(DETAILS);
+  if(DETAILS[name])return Promise.resolve(DETAILS[name]);
+  var row=rowOf(name);
+  if(!row||row.c==null)return Promise.resolve(null);
+  var ci=row.c|0;
+  if(!CHUNK_P[ci]){
+    var url='assets/inspect_players/p'+(ci<10?'0':'')+ci+'.json';
+    CHUNK_P[ci]=_loadJson(url).then(function(d){
+      var ps=(d&&d.players)||[];
+      if(Object.prototype.toString.call(ps)==='[object Array]'){
+        ps.forEach(function(p){if(p&&p.n)DETAILS[p.n]=p;});
+      }else{
+        Object.keys(ps).forEach(function(k){DETAILS[k]=ps[k];});
+      }
+      CHUNK_P[ci]=null;return DETAILS;
+    }).catch(function(e){CHUNK_P[ci]=null;throw e;});
+  }
+  return CHUNK_P[ci].then(function(){return DETAILS[name]||null;});
 }
 function maybeAutoLive(row,pl,opts){
   if(!row)return;
@@ -1271,22 +1330,24 @@ function selectName(name,opts){
       var rec=JSON.parse(rawLookup);
       if(rec&&rec.name&&String(rec.name).toLowerCase()===name.toLowerCase()&&rec.raw&&rec.raw.p){
         sessionStorage.removeItem('rorank_live_lookup');
-        return Promise.resolve(!!applyLive(rec.raw,name,''));
+        return ensureAllKB().then(function(){return !!applyLive(rec.raw,name,'');}).catch(function(e){
+          setMsg('載入角色資料失敗：'+String(e&&e.message||e),true);return false;
+        });
       }
     }
   }catch(e){}
   var row=rowOf(name);
   if(!row)return doLiveLookup(name,opts);
-  var pl=getSnap(name)||DETAILS[name];
+  var pl=getSnap(name);
   function show(p){
     renderPlayer(p,srcLabelFor(p,row));
     maybeAutoLive(row,p,opts);
     return true;
   }
-  if(pl)return Promise.resolve(show(pl));
+  if(pl&&LOADED.gear&&LOADED.talents&&LOADED.desc)return Promise.resolve(show(pl));
   setMsg('正在載入玩家資料…');
-  return ensureDetails().then(function(){
-    var p2=DETAILS[name];
+  return Promise.all([ensureDetails(name),ensureAllKB()]).then(function(a){
+    var p2=a[0]||DETAILS[row.n]||DETAILS[name];
     if(p2)return show(p2);
     return loadLive(name,{manual:true,lookup:false});
   }).catch(function(e){
@@ -1560,7 +1621,8 @@ function loadLive(name,opts){
   LIVE_TRIED[name]=true;
   var seq=++LIVE_SEQ,btn=$('btnRefresh');if(btn)btn.disabled=true;
   if(opts.manual||opts.show)setMsg('正在查詢線上角色資料（約需 10–30 秒，可先按「目標站開啟」）…');
-  return fetchOfficial(name).then(function(j){
+  return Promise.all([fetchOfficial(name),ensureAllKB()]).then(function(a){
+    var j=a[0];
     if(seq!==LIVE_SEQ)return false;
     if(btn)btn.disabled=false;
     try{applyLive(j,name,'');return true;}
@@ -1652,13 +1714,14 @@ function setTab(t){
   $('paneEquip').classList.toggle('on',t==='equip');
   $('paneState').classList.toggle('on',t==='state');
   $('paneJob').classList.toggle('on',t==='job');
+  if(t==='job'&&CUR)prepareJobTree(CUR);
   try{var qs=new URLSearchParams(location.search); if(t!=='equip')qs.set('tab',t);else qs.delete('tab'); var s=qs.toString(); history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash);}catch(e){}
 }
 function init(data,rank){
   DATA=data;RANK=rank||{rows:[]};ROWS=RANK.rows||[];ROWBY={};LIST=ROWS;SHOWN=100;FILTER_JOB='';WATCH_ONLY=false;
-  DETAILS={};DETAIL_LOADED=false;DETAIL_P=null;LIVE_TRIED={};
+  DETAILS={};CHUNK_P={};LIVE_TRIED={};
   ROWS.forEach(function(r){ROWBY[String(r.n).toLowerCase()]=r;});
-  BYNAME={};(DATA.players||[]).forEach(function(p){BYNAME[p.n]=p;});
+  BYNAME={};
   var meta=$('rankMeta');if(meta)meta.textContent='共 '+ROWS.length+' 名 · 官方日更快照 '+timeLabel(DATA.at);
   renderJobChips();renderDatalist();renderWatch();renderRoster();
   var qEl=$('q');
@@ -1690,7 +1753,7 @@ function init(data,rank){
   else{showList(true);}
 }
 
-var P_TOP=fetch('assets/inspect_top.json').then(function(r){
+var P_TOP=fetch('assets/inspect_meta.json').then(function(r){
   if(!r.ok)throw new Error('HTTP '+r.status);
   return r.json();
 });
